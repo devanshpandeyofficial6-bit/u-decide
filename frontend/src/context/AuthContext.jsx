@@ -2,9 +2,35 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
 import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth } from '../lib/api';
 
 const AuthContext = createContext(null);
+const PREVIEW_THEME_KEY = 'udecide_preview_theme';
 
 export function AuthProvider({ children }) {
   const [auth, setAuthState] = useState(() => getAuth());
+  const [previewTheme, setPreviewThemeState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PREVIEW_THEME_KEY);
+      return saved === 'seller' ? 'seller' : 'buyer';
+    } catch {
+      return 'buyer';
+    }
+  });
+
+  // Active theme automatically follows user mode (seller -> amber, buyer -> teal)
+  const activeTheme = auth?.mode === 'seller'
+    ? 'seller'
+    : auth?.mode === 'buyer'
+    ? 'buyer'
+    : previewTheme;
+
+  // Apply data-role attribute on <html> so the entire app's palette shifts smoothly
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-role', activeTheme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', activeTheme === 'seller' ? '#D97706' : '#0F766E');
+    }
+  }, [activeTheme]);
 
   // Keep session profile fresh with HttpOnly cookie verification on load
   useEffect(() => {
@@ -84,12 +110,22 @@ export function AuthProvider({ children }) {
   }, []);
 
   const setMode = useCallback((mode) => {
+    if (mode === 'buyer' || mode === 'seller') {
+      setPreviewThemeState(mode);
+      try { localStorage.setItem(PREVIEW_THEME_KEY, mode); } catch { /* ignore */ }
+    }
     setAuthState((prev) => {
       if (!prev) return prev;
       const next = { ...prev, mode };
       persistAuth(next);
       return next;
     });
+  }, []);
+
+  const setPreviewTheme = useCallback((theme) => {
+    if (theme !== 'buyer' && theme !== 'seller') return;
+    setPreviewThemeState(theme);
+    try { localStorage.setItem(PREVIEW_THEME_KEY, theme); } catch { /* ignore */ }
   }, []);
 
   return (
@@ -99,6 +135,8 @@ export function AuthProvider({ children }) {
         isLoggedIn: Boolean(auth?.id),
         mode: auth?.mode || null,
         role: auth?.role || 'user',
+        activeTheme,
+        setPreviewTheme,
         login,
         register,
         logout,

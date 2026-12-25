@@ -41,7 +41,7 @@ function MobileNavItem({ to, children, onClick }) {
 }
 
 export default function Navbar() {
-  const { auth, isLoggedIn, mode, role, logout } = useAuth();
+  const { auth, isLoggedIn, mode, role, activeTheme, setMode, logout } = useAuth();
   const { cartCount } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -56,22 +56,29 @@ export default function Navbar() {
     navigate('/browse');
   };
 
+  const quickSwitchMode = (nextMode) => {
+    setMode(nextMode);
+    showToast(nextMode === 'seller' ? 'Seller Studio · Amber theme' : 'Buyer Space · Teal theme');
+    closeMenu();
+    navigate(nextMode === 'seller' ? '/sell' : '/browse');
+  };
+
   const handleSwitchRole = () => {
     closeMenu();
     navigate('/choose-role');
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl transition-colors duration-500">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <NavLink to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="transition-transform group-hover:scale-105">
+          <div className="transition-transform group-hover:scale-105 group-hover:-rotate-3">
             <BrandMark size={36} />
           </div>
           <div className="flex flex-col leading-none">
             <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
-            <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--color-amber)] sm:block">
-              Fair Deals Daily
+            <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--color-accent)] sm:block">
+              {activeTheme === 'seller' ? 'Seller Studio' : 'Buyer Space'}
             </span>
           </div>
         </NavLink>
@@ -100,14 +107,34 @@ export default function Navbar() {
           {isLoggedIn ? (
             <>
               {mode && (
-                <button
-                  type="button"
-                  onClick={handleSwitchRole}
-                  className="hidden sm:inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-amber)]/30 bg-[var(--color-amber-soft)]/80 px-3 py-1.5 text-xs font-bold text-[var(--color-amber-deep)] transition hover:bg-[var(--color-amber-soft)]"
+                <div
+                  className="hidden sm:inline-flex items-center rounded-full border border-[var(--color-border)] bg-white/85 p-0.5 shadow-xs"
+                  role="group"
+                  aria-label="Switch Buyer or Seller mode"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
-                  {mode === 'seller' ? 'Selling' : 'Buying'} · Switch
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => quickSwitchMode('buyer')}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
+                      mode === 'buyer'
+                        ? 'bg-[#0F766E] text-white shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#0F766E]'
+                    }`}
+                  >
+                    Buy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => quickSwitchMode('seller')}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
+                      mode === 'seller'
+                        ? 'bg-[#D97706] text-white shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#D97706]'
+                    }`}
+                  >
+                    Sell
+                  </button>
+                </div>
               )}
               {role === 'admin' && (
                 <span className="hidden lg:inline-flex rounded-full border border-[var(--color-accent)]/25 bg-[var(--color-mint-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent-deep)]">

@@ -5,34 +5,86 @@
   --font-display: 'Playfair Display', 'Georgia', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Mol-Bhaav Brand System: Teal · Mint · Warm Off-White · Warm Amber */
-  --color-bg: #F6F5F0;
+  /* Base palette tokens — overridden dynamically by html[data-role="buyer|seller"] */
+  --color-bg: #F4F7F6;
   --color-card: #FFFEFB;
   --color-surface: #FFFFFF;
   --color-surface-mint: #EBF6F3;
   --color-fg: #102A27;
   --color-muted: #526B67;
-  --color-border: #D9E5E1;
+  --color-border: #D5E4E0;
 
-  /* Primary Teal */
+  /* Primary active accent (Teal in Buyer mode, Warm Amber in Seller mode) */
   --color-accent: #0F766E;
   --color-accent-hover: #0D645E;
   --color-accent-deep: #115E59;
   --color-accent-light: #14B8A6;
 
-  /* Fresh Mint */
+  /* Secondary highlight (Mint in Buyer mode, Golden Cream in Seller mode) */
   --color-mint: #5EEAD4;
   --color-mint-soft: #CCFBF1;
 
-  /* Warm Amber */
+  /* Fixed semantic companion tokens */
+  --color-teal: #0F766E;
+  --color-teal-soft: #CCFBF1;
   --color-amber: #D97706;
   --color-amber-bright: #F59E0B;
   --color-amber-soft: #FEF3C7;
   --color-amber-deep: #B45309;
 
-  /* Semantic */
   --color-sale: #C2410C;
   --color-success: #0F766E;
+
+  /* Glow & ambient RGB helpers */
+  --accent-rgb: 15, 118, 110;
+  --glow-a: rgba(94, 234, 212, 0.28);
+  --glow-b: rgba(15, 118, 110, 0.14);
+  --glow-c: rgba(20, 184, 166, 0.12);
+  --shadow-tint: rgba(15, 118, 110, 0.16);
+}
+
+/* ── BUYER MODE → TEAL / MINT / OFF-WHITE ────────────────────────────── */
+html[data-role="buyer"] {
+  --color-bg: #F3F7F6;
+  --color-card: #FFFEFB;
+  --color-surface-mint: #E6F5F2;
+  --color-fg: #0F2926;
+  --color-muted: #4D6B66;
+  --color-border: #D2E3DF;
+  --color-accent: #0F766E;
+  --color-accent-hover: #0D645E;
+  --color-accent-deep: #115E59;
+  --color-accent-light: #14B8A6;
+  --color-mint: #5EEAD4;
+  --color-mint-soft: #CCFBF1;
+  --color-success: #0F766E;
+  --accent-rgb: 15, 118, 110;
+  --glow-a: rgba(94, 234, 212, 0.30);
+  --glow-b: rgba(15, 118, 110, 0.15);
+  --glow-c: rgba(245, 158, 11, 0.06);
+  --shadow-tint: rgba(15, 118, 110, 0.18);
+}
+
+/* ── SELLER MODE → WARM AMBER / GOLD / IVORY ─────────────────────────── */
+html[data-role="seller"] {
+  --color-bg: #FAF6EE;
+  --color-card: #FFFCF6;
+  --color-surface-mint: #FDF1DA;
+  --color-fg: #2B1D0C;
+  --color-muted: #786042;
+  --color-border: #ECDCC2;
+  --color-accent: #D97706;
+  --color-accent-hover: #B45309;
+  --color-accent-deep: #9A4105;
+  --color-accent-light: #F59E0B;
+  --color-mint: #FCD34D;
+  --color-mint-soft: #FEF3C7;
+  --color-success: #0F766E;
+  --accent-rgb: 217, 119, 6;
+  --glow-a: rgba(252, 211, 77, 0.32);
+  --glow-b: rgba(217, 119, 6, 0.16);
+  --glow-c: rgba(20, 184, 166, 0.06);
+  --shadow-tint: rgba(180, 83, 9, 0.18);
 }
 
 html {
@@ -53,43 +105,46 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
+  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
 }
 
-/* Soft editorial ambient wash: teal + mint + warm amber on alabaster off-white */
+/* Animated ambient editorial aurora mesh reacting to active role */
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -10%;
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(50vw 42vh at 90% -6%, rgba(94, 234, 212, 0.20), transparent 62%),
-    radial-gradient(42vw 38vh at -4% 18%, rgba(15, 118, 110, 0.08), transparent 62%),
-    radial-gradient(36vw 34vh at 80% 90%, rgba(245, 158, 11, 0.09), transparent 65%),
+    radial-gradient(45vw 40vh at 88% 4%, var(--glow-a), transparent 62%),
+    radial-gradient(42vw 38vh at 4% 20%, var(--glow-b), transparent 62%),
+    radial-gradient(38vw 34vh at 72% 88%, var(--glow-c), transparent 65%),
     var(--color-bg);
+  transition: background 0.65s ease;
+  animation: auroraDrift 18s ease-in-out infinite alternate;
 }
 
-/* Subtle paper grain dot texture */
+/* Subtle dot grain texture */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.45;
-  background-image: radial-gradient(rgba(16, 42, 39, 0.032) 1px, transparent 1px);
+  opacity: 0.42;
+  background-image: radial-gradient(rgba(var(--accent-rgb), 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 ::selection {
-  background: rgba(94, 234, 212, 0.42);
+  background: rgba(var(--accent-rgb), 0.22);
   color: var(--color-fg);
 }
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(15, 118, 110, 0.20); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(15, 118, 110, 0.36); }
+::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.25); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.42); }
 
 .font-display {
   font-family: var(--font-display);
@@ -98,7 +153,7 @@ body::after {
 }
 .font-mono { font-family: var(--font-mono); }
 
-/* Brand gradient text: deep teal → luminous teal */
+/* Dynamic primary gradient text (Teal for Buyer, Amber for Seller) */
 .grad-text {
   background-image: linear-gradient(108deg, var(--color-accent-deep) 0%, var(--color-accent) 52%, var(--color-accent-light) 100%);
   -webkit-background-clip: text;
@@ -106,95 +161,212 @@ body::after {
   color: transparent;
 }
 
-/* Warm amber highlight text for bargains & prices */
+/* Companion amber highlight text */
 .amber-text {
-  background-image: linear-gradient(110deg, var(--color-amber-deep) 0%, var(--color-amber) 55%, var(--color-amber-bright) 100%);
+  background-image: linear-gradient(110deg, #9A4105 0%, #D97706 55%, #F59E0B 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Hero wordmark gradient: forest teal → bright teal → warm amber glint */
+/* Teal companion highlight text */
+.teal-text {
+  background-image: linear-gradient(110deg, #115E59 0%, #0F766E 55%, #14B8A6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero wordmark gradient adapts cleanly to active mode */
 .hero-grad-text {
-  background-image: linear-gradient(115deg, #115E59 0%, #0F766E 42%, #14B8A6 75%, #D97706 100%);
+  background-image: linear-gradient(
+    115deg,
+    var(--color-accent-deep) 0%,
+    var(--color-accent) 44%,
+    var(--color-accent-light) 78%,
+    var(--color-mint) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Warm ivory card surface with hairline sage border & soft ambient shadow */
+/* Warm frosted surface card */
 .glass {
-  background: rgba(255, 254, 251, 0.92);
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
   border: 1px solid var(--color-border);
   box-shadow:
-    0 1px 2px rgba(16, 42, 39, 0.04),
-    0 4px 12px -4px rgba(16, 42, 39, 0.05),
-    0 18px 40px -24px rgba(15, 118, 110, 0.14);
+    0 1px 2px rgba(16, 24, 24, 0.04),
+    0 6px 18px -6px var(--shadow-tint),
+    0 20px 44px -26px var(--shadow-tint);
+  transition: background-color 0.45s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .glass-hover {
-  transition: border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  transition: border-color 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 .glass-hover:hover {
-  border-color: rgba(15, 118, 110, 0.38);
+  border-color: rgba(var(--accent-rgb), 0.42);
   transform: translateY(-3px);
   box-shadow:
-    0 2px 6px rgba(16, 42, 39, 0.05),
-    0 20px 36px -18px rgba(15, 118, 110, 0.20),
-    0 0 0 1px rgba(94, 234, 212, 0.35);
+    0 4px 10px rgba(16, 24, 24, 0.05),
+    0 24px 44px -18px var(--shadow-tint),
+    0 0 0 1px rgba(var(--accent-rgb), 0.14);
 }
 
-/* Primary CTA — rich teal gradient */
+/* Primary CTA — adapts seamlessly between Teal & Amber */
 .btn-grad {
   position: relative;
-  background-image: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+  overflow: hidden;
+  background-image: linear-gradient(135deg, var(--color-accent-light) -15%, var(--color-accent) 42%, var(--color-accent-deep) 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 18px -6px rgba(15, 118, 110, 0.50), inset 0 1px 0 rgba(204, 251, 241, 0.35);
-  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 8px 22px -6px rgba(var(--accent-rgb), 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: filter 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-image 0.45s ease;
 }
+.btn-grad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.26) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+}
+.btn-grad:hover::after { transform: translateX(120%); }
 .btn-grad:hover {
   filter: brightness(1.06);
-  transform: translateY(-1.5px);
-  box-shadow: 0 12px 26px -8px rgba(15, 118, 110, 0.55), inset 0 1px 0 rgba(204, 251, 241, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(var(--accent-rgb), 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
-.btn-grad:active { transform: translateY(0); }
+.btn-grad:active { transform: translateY(0) scale(0.985); }
 .btn-grad:disabled { opacity: 0.52; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* Secondary warm amber CTA — for bargain/offer & highlight actions */
+/* Fixed Warm Amber CTA (seller / bargain highlight) */
 .btn-amber {
-  background-image: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 18px -6px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(254, 243, 199, 0.45);
-  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 8px 20px -6px rgba(217, 119, 6, 0.48), inset 0 1px 0 rgba(254, 243, 199, 0.45);
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-amber:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1.5px);
-  box-shadow: 0 12px 24px -8px rgba(217, 119, 6, 0.50);
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -8px rgba(217, 119, 6, 0.55);
 }
-.btn-amber:active { transform: translateY(0); }
+.btn-amber:active { transform: translateY(0) scale(0.985); }
 
-/* Brand price-tag pinhole accent */
-.tag-hole {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  border: 2px solid rgba(15, 118, 110, 0.25);
-  background: var(--color-bg);
-  z-index: 2;
+/* ── 3D SCENE & MOTION GRAPHICS PRIMITIVES ───────────────────────────── */
+.perspective-1200 { perspective: 1200px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; }
+
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  will-change: transform;
 }
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.42),
+    rgba(var(--accent-rgb), 0.12) 40%,
+    transparent 70%
+  );
+  z-index: 20;
+}
+.tilt-card:hover .tilt-glare { opacity: 1; }
 
 .accent-ring {
   position: absolute;
   border-radius: 999px;
-  border: 1px solid rgba(15, 118, 110, 0.12);
+  border: 1.5px solid rgba(var(--accent-rgb), 0.18);
   pointer-events: none;
+  transition: border-color 0.45s ease;
 }
 
-/* Shimmer skeleton loader */
+@keyframes orbitSpin {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+@keyframes orbitSpinReverse {
+  from { transform: rotateX(64deg) rotateY(18deg) rotateZ(360deg); }
+  to { transform: rotateX(64deg) rotateY(18deg) rotateZ(0deg); }
+}
+.animate-orbit {
+  animation: orbitSpin 18s linear infinite;
+  transform-style: preserve-3d;
+}
+.animate-orbit-rev {
+  animation: orbitSpinReverse 24s linear infinite;
+  transform-style: preserve-3d;
+}
+
+/* True 6-face 3D rotating cube */
+@keyframes cubeSpin3d {
+  0% { transform: rotateX(-16deg) rotateY(0deg); }
+  50% { transform: rotateX(16deg) rotateY(180deg); }
+  100% { transform: rotateX(-16deg) rotateY(360deg); }
+}
+.cube-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: cubeSpin3d 18s linear infinite;
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  border: 1.5px solid rgba(var(--accent-rgb), 0.28);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.90), rgba(var(--accent-rgb), 0.08));
+  box-shadow: inset 0 0 28px rgba(var(--accent-rgb), 0.12);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: visible;
+  transition: border-color 0.45s ease, background 0.45s ease;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -12px, 16px); }
+}
+.animate-floaty { animation: floaty 6.2s ease-in-out infinite; }
+
+@keyframes auroraDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-2%, 2%, 0) scale(1.06); }
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.65; }
+}
+.animate-pulse-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+
+/* Shimmer skeleton loader adapts to theme */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -202,50 +374,40 @@ body::after {
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgba(220, 232, 228, 0.65) 25%,
-    rgba(235, 246, 243, 0.95) 50%,
-    rgba(220, 232, 228, 0.65) 75%
+    rgba(var(--accent-rgb), 0.09) 25%,
+    rgba(var(--accent-rgb), 0.18) 50%,
+    rgba(var(--accent-rgb), 0.09) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.45s ease-in-out infinite;
 }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-.animate-floaty { animation: floaty 6.5s ease-in-out infinite; }
-
-@keyframes spin-slow {
-  from { transform: rotateY(0deg) rotateX(6deg); }
-  to { transform: rotateY(360deg) rotateX(6deg); }
-}
-.animate-spin-slow {
-  animation: spin-slow 20s linear infinite;
-  transform-style: preserve-3d;
-}
-
-/* Smooth GPU-accelerated page & reveal transitions */
+/* Smooth GPU page & stagger transitions */
 .fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .page-transition {
-  animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes pageEnter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before,
   .fade-up,
   .page-transition,
   .animate-floaty,
-  .animate-spin-slow,
+  .animate-orbit,
+  .animate-orbit-rev,
+  .animate-marquee,
+  .animate-pulse-dot,
+  .cube-3d,
   .skeleton {
     animation: none !important;
     transition: none !important;

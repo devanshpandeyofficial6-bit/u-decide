@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { formatPrice, isNewListing } from '../lib/format';
 import { ImageWithFallback, Badge } from './ui';
+import TiltCard from './TiltCard';
 
 export default function ListingCard({ listing }) {
   const { auth, mode } = useAuth();
@@ -49,7 +50,8 @@ export default function ListingCard({ listing }) {
   };
 
   return (
-    <article className="glass glass-hover group relative flex flex-col overflow-hidden rounded-2xl">
+    <TiltCard maxTilt={6} scale={1.015} className="h-full rounded-2xl">
+      <article className="glass group relative flex h-full flex-col overflow-hidden rounded-2xl">
       <Link to={`/listing/${listing.id}`} className="flex flex-1 flex-col">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-surface-mint)]">
           <ImageWithFallback
@@ -146,6 +148,7 @@ export default function ListingCard({ listing }) {
           </button>
         </div>
       )}
-    </article>
+      </article>
+    </TiltCard>
   );
 }

@@ -7,7 +7,7 @@ import BrandMark from '../components/BrandMark';
 
 export default function Login() {
   const [tab, setTab] = useState('login');
-  const { login, register } = useAuth();
+  const { login, register, activeTheme, setPreviewTheme } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -51,35 +51,67 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-16">
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/4 top-1/4 h-96 w-96 rounded-full bg-[var(--color-mint)]/25 blur-[120px]" />
-        <div className="absolute right-1/4 bottom-1/4 h-80 w-80 rounded-full bg-[var(--color-amber-bright)]/15 blur-[110px]" />
-      </div>
-
-      <Link to="/" className="absolute left-6 top-6 flex items-center gap-2.5 sm:left-10 sm:top-10">
+      <Link to="/" className="absolute left-6 top-6 flex items-center gap-2.5 sm:left-10 sm:top-10 group">
         <BrandMark size={36} />
         <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
       </Link>
 
+      {/* Top-right live theme toggle */}
+      <div className="absolute right-6 top-6 sm:right-10 sm:top-10 inline-flex items-center rounded-full border border-[var(--color-border)] bg-white/80 p-1 backdrop-blur">
+        <button
+          type="button"
+          onClick={() => setPreviewTheme('buyer')}
+          className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+            activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
+          }`}
+        >
+          Buyer
+        </button>
+        <button
+          type="button"
+          onClick={() => setPreviewTheme('seller')}
+          className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+            activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
+          }`}
+        >
+          Seller
+        </button>
+      </div>
+
       <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
-        {/* Brand showcase */}
+        {/* True 6-face 3D rotating cube + orbiting rings */}
         <div className="order-2 hidden flex-col items-center justify-center text-center lg:order-1 lg:flex">
-          <div className="relative h-64 w-64" style={{ perspective: '900px' }}>
-            <div className="absolute inset-0 animate-spin-slow">
-              <div className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-mint)]/80 bg-white/95 p-12 shadow-[0_24px_50px_-20px_rgba(15,118,110,0.22)]">
-                <BrandMark size={136} />
+          <div className="perspective-1200 relative flex h-80 w-80 items-center justify-center">
+            <div className="animate-orbit pointer-events-none absolute h-72 w-72 rounded-full border border-dashed border-[var(--color-accent)]/35" />
+            <div className="animate-orbit-rev pointer-events-none absolute h-60 w-60 rounded-full border border-[var(--color-amber)]/35" />
+
+            <div className="cube-3d h-36 w-36">
+              <div className="cube-face" style={{ transform: 'translateZ(72px)' }}>
+                <BrandMark size={74} />
               </div>
-              <div
-                className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 opacity-50"
-                style={{ transform: 'translateZ(50px)' }}
-              >
-                <BrandMark size={92} />
+              <div className="cube-face" style={{ transform: 'rotateY(180deg) translateZ(72px)' }}>
+                <BrandMark size={74} tone={activeTheme === 'seller' ? 'teal' : 'amber'} />
+              </div>
+              <div className="cube-face" style={{ transform: 'rotateY(90deg) translateZ(72px)' }}>
+                <span className="font-display text-sm grad-text">Buy</span>
+              </div>
+              <div className="cube-face" style={{ transform: 'rotateY(-90deg) translateZ(72px)' }}>
+                <span className="font-display text-sm amber-text">Sell</span>
+              </div>
+              <div className="cube-face" style={{ transform: 'rotateX(90deg) translateZ(72px)' }}>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] grad-text">Fair</span>
+              </div>
+              <div className="cube-face" style={{ transform: 'rotateX(-90deg) translateZ(72px)' }}>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] amber-text">Deals</span>
               </div>
             </div>
           </div>
-          <Badge tone="teal" className="mt-10">Argon2id + HttpOnly Sessions</Badge>
+
+          <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'} className="mt-4">
+            Argon2id + HttpOnly Sessions
+          </Badge>
           <p className="mt-3 max-w-xs text-sm text-[var(--color-muted)]">
-            Where every price is a conversation. Sign in once to buy, negotiate, and sell effortlessly.
+            Where every price is a conversation. Toggle Buyer/Seller anytime to shift your entire workspace.
           </p>
         </div>
 
@@ -99,7 +131,7 @@ export default function Login() {
                 : 'Create a free account in less than a minute.'}
             </p>
 
-            <div className="mt-6 mb-6 inline-flex rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)]/70 p-1 text-sm">
+            <div className="mt-6 mb-6 inline-flex rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)]/80 p-1 text-sm">
               <button
                 type="button"
                 onClick={() => setTab('login')}
