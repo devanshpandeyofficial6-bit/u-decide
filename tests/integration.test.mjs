@@ -97,7 +97,7 @@ test('requireRole enforces RBAC properly', () => {
 
 // ── 4. Brotli compression middleware ─────────────────────────────────────
 test('brotliCompression compresses JSON responses larger than 1KB', async () => {
-  const largePayload = { items: Array.from({ length: 60 }, (_, i) => ({ id: i, title: 'Mol-Bhaav listing item description text' })) };
+  const largePayload = { items: Array.from({ length: 60 }, (_, i) => ({ id: i, title: 'U-decide listing item description text' })) };
   const rawSize = Buffer.byteLength(JSON.stringify(largePayload));
 
   const headers = {};

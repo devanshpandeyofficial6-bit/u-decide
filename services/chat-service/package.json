@@ -1,7 +1,7 @@
 {
   "name": "chat-service",
   "version": "2.0.0",
-  "description": "Mol-Bhaav chat service — Mongo aggregation, pagination, Redis cache, auth/RBAC, idempotency, OTel",
+  "description": "U-decide chat service — Mongo aggregation, pagination, Redis cache, auth/RBAC, idempotency, OTel",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

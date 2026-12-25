@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const SERVICE_NAME = process.env.SERVICE_NAME || 'molbhaav-service';
+const SERVICE_NAME = process.env.SERVICE_NAME || 'udecide-service';
 const INSTANCE_ID = process.env.HOSTNAME || crypto.randomBytes(4).toString('hex');
 const LOG_LEVEL = (process.env.LOG_LEVEL || 'info').toLowerCase();
 

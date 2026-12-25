@@ -16,9 +16,9 @@ export default function ChooseRole() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-5 py-16 text-center">
-      <Badge tone="teal" className="mb-4">Welcome to Mol-Bhaav</Badge>
+      <Badge tone="teal" className="mb-4">Welcome to U-decide</Badge>
       <h1 className="fade-up font-display text-3xl sm:text-4xl leading-tight text-[var(--color-fg)]">
-        How are you using <GradWord>Mol-Bhaav</GradWord> today?
+        How are you using <GradWord>U-decide</GradWord> today?
       </h1>
       <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
         Switch between buying and selling anytime from the top navigation bar.

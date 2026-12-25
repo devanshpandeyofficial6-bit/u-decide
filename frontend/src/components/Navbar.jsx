@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import logoMark from '../assets/logo-mark.png';
+import BrandMark from './BrandMark';
 
 function NavItem({ to, children }) {
   return (
@@ -65,11 +65,11 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <NavLink to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-mint)]/60 bg-[var(--color-surface-mint)] p-1 shadow-sm transition group-hover:scale-105">
-            <img src={logoMark} alt="Mol-Bhaav" width="28" height="28" className="h-full w-full object-contain" />
+          <div className="transition-transform group-hover:scale-105">
+            <BrandMark size={36} />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-display text-lg tracking-tight grad-text">Mol-Bhaav</span>
+            <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
             <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--color-amber)] sm:block">
               Fair Deals Daily
             </span>

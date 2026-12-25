@@ -3,13 +3,18 @@ import { useAuth } from './AuthContext';
 
 const CartContext = createContext(null);
 
-function cartKey(userId) { return userId ? `molbhaav_cart_${userId}` : null; }
-function wishlistKey(userId) { return userId ? `molbhaav_wishlist_${userId}` : null; }
+function cartKey(userId) { return userId ? `udecide_cart_${userId}` : null; }
+function wishlistKey(userId) { return userId ? `udecide_wishlist_${userId}` : null; }
 
-function readIdList(key, legacyKey) {
+function readIdList(key, prevKey, legacyKey) {
   if (!key) return [];
   try {
-    const raw = JSON.parse(localStorage.getItem(key) || (legacyKey && localStorage.getItem(legacyKey)) || '[]');
+    const raw = JSON.parse(
+      localStorage.getItem(key) ||
+      (prevKey && localStorage.getItem(prevKey)) ||
+      (legacyKey && localStorage.getItem(legacyKey)) ||
+      '[]'
+    );
     return Array.isArray(raw) ? [...new Set(raw.map(String))] : [];
   } catch {
     return [];
@@ -24,12 +29,12 @@ function writeIdList(key, ids) {
 export function CartProvider({ children }) {
   const { auth } = useAuth();
   const userId = auth?.id;
-  const [cartIds, setCartIds] = useState(() => readIdList(cartKey(userId), userId ? `tagg_cart_${userId}` : null));
-  const [wishlistIds, setWishlistIds] = useState(() => readIdList(wishlistKey(userId), userId ? `tagg_wishlist_${userId}` : null));
+  const [cartIds, setCartIds] = useState(() => readIdList(cartKey(userId), userId ? `molbhaav_cart_${userId}` : null, userId ? `tagg_cart_${userId}` : null));
+  const [wishlistIds, setWishlistIds] = useState(() => readIdList(wishlistKey(userId), userId ? `molbhaav_wishlist_${userId}` : null, userId ? `tagg_wishlist_${userId}` : null));
 
   useEffect(() => {
-    setCartIds(readIdList(cartKey(userId), userId ? `tagg_cart_${userId}` : null));
-    setWishlistIds(readIdList(wishlistKey(userId), userId ? `tagg_wishlist_${userId}` : null));
+    setCartIds(readIdList(cartKey(userId), userId ? `molbhaav_cart_${userId}` : null, userId ? `tagg_cart_${userId}` : null));
+    setWishlistIds(readIdList(wishlistKey(userId), userId ? `molbhaav_wishlist_${userId}` : null, userId ? `tagg_wishlist_${userId}` : null));
   }, [userId]);
 
   const persistCart = useCallback((ids) => {

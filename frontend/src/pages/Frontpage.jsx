@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GradWord, AmberWord, Badge, Button } from '../components/ui';
-import logoMark from '../assets/logo-mark.png';
+import BrandMark from '../components/BrandMark';
 
 function FloatingListingCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s' }) {
   const toneStyles = {
@@ -82,11 +82,9 @@ export default function Frontpage() {
         {/* Minimal brand bar */}
         <header className="flex items-center justify-between py-6 sm:py-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-mint)]/70 bg-white/90 p-1.5 shadow-sm">
-              <img src={logoMark} alt="Mol-Bhaav" width="28" height="28" className="h-full w-full object-contain" />
-            </div>
+            <BrandMark size={40} />
             <div className="leading-none">
-              <span className="block font-display text-xl tracking-tight grad-text">Mol-Bhaav</span>
+              <span className="block font-display text-xl tracking-tight grad-text">U-decide</span>
               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-amber)]">
                 Marketplace
               </span>
@@ -120,7 +118,7 @@ export default function Frontpage() {
             </h1>
 
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--color-muted)] sm:text-lg">
-              Mol-Bhaav brings the warmth of real bargaining to a calm, modern marketplace.
+              U-decide brings the warmth of real bargaining to a calm, modern marketplace.
               Chat directly with owners, lock in a private deal, and check out safely.
             </p>
 
@@ -204,7 +202,7 @@ export default function Frontpage() {
             One account, <GradWord>buy or</GradWord> <AmberWord>sell</AmberWord>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
-            Switch between Buying and Selling modes anytime — Mol-Bhaav tailors your navigation, cart, and order tools around what you need.
+            Switch between Buying and Selling modes anytime — U-decide tailors your navigation, cart, and order tools around what you need.
           </p>
         </div>
 

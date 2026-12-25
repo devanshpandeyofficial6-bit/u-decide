@@ -1,7 +1,7 @@
 {
   "name": "user-service",
   "version": "2.0.0",
-  "description": "Mol-Bhaav user service — Argon2id auth, RBAC, HttpOnly cookies, Redis caching, OTel, metrics",
+  "description": "U-decide user service — Argon2id auth, RBAC, HttpOnly cookies, Redis caching, OTel, metrics",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

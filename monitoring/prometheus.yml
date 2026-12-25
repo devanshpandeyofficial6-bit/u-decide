@@ -6,17 +6,17 @@ rule_files:
   - /etc/prometheus/alerts.yml
 
 scrape_configs:
-  - job_name: 'molbhaav-user-service'
+  - job_name: 'udecide-user-service'
     metrics_path: /metrics/users
     static_configs:
       - targets: ['gateway:80']
 
-  - job_name: 'molbhaav-listing-service'
+  - job_name: 'udecide-listing-service'
     metrics_path: /metrics/listings
     static_configs:
       - targets: ['gateway:80']
 
-  - job_name: 'molbhaav-chat-service'
+  - job_name: 'udecide-chat-service'
     metrics_path: /metrics/chat
     static_configs:
       - targets: ['gateway:80']

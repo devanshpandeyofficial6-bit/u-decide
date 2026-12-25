@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Input, Button, ErrorText, Badge } from '../components/ui';
-import logoMark from '../assets/logo-mark.png';
+import BrandMark from '../components/BrandMark';
 
 export default function Login() {
   const [tab, setTab] = useState('login');
@@ -57,10 +57,8 @@ export default function Login() {
       </div>
 
       <Link to="/" className="absolute left-6 top-6 flex items-center gap-2.5 sm:left-10 sm:top-10">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-mint)]/70 bg-white/90 p-1 shadow-sm">
-          <img src={logoMark} alt="" width="28" height="28" className="h-full w-full object-contain" />
-        </div>
-        <span className="font-display text-lg tracking-tight grad-text">Mol-Bhaav</span>
+        <BrandMark size={36} />
+        <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
       </Link>
 
       <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
@@ -68,14 +66,14 @@ export default function Login() {
         <div className="order-2 hidden flex-col items-center justify-center text-center lg:order-1 lg:flex">
           <div className="relative h-64 w-64" style={{ perspective: '900px' }}>
             <div className="absolute inset-0 animate-spin-slow">
-              <div className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-mint)]/80 bg-white/95 p-10 shadow-[0_24px_50px_-20px_rgba(15,118,110,0.22)]">
-                <img src={logoMark} alt="" className="h-full w-full object-contain" />
+              <div className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-mint)]/80 bg-white/95 p-12 shadow-[0_24px_50px_-20px_rgba(15,118,110,0.22)]">
+                <BrandMark size={136} />
               </div>
               <div
                 className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 opacity-50"
                 style={{ transform: 'translateZ(50px)' }}
               >
-                <img src={logoMark} alt="" className="h-2/3 w-2/3 object-contain" />
+                <BrandMark size={92} />
               </div>
             </div>
           </div>
@@ -90,9 +88,9 @@ export default function Login() {
           <div className="glass fade-up relative overflow-hidden rounded-3xl p-7 sm:p-10">
             <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)] leading-tight">
               {tab === 'login' ? (
-                <>Welcome back to <span className="grad-text">Mol-Bhaav</span></>
+                <>Welcome back to <span className="grad-text">U-decide</span></>
               ) : (
-                <>Join <span className="grad-text">Mol-Bhaav</span></>
+                <>Join <span className="grad-text">U-decide</span></>
               )}
             </h1>
             <p className="mt-2 text-sm text-[var(--color-muted)]">

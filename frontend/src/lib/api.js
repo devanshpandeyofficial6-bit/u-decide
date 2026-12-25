@@ -8,7 +8,8 @@ export const API = {
   chat: import.meta.env.VITE_CHAT_API || '/api/chat',
 };
 
-const AUTH_KEY = 'molbhaav_auth';
+const AUTH_KEY = 'udecide_auth';
+const PREV_AUTH_KEY = 'molbhaav_auth';
 const LEGACY_AUTH_KEY = 'tagg_auth';
 const DEFAULT_TIMEOUT_MS = 12000;
 
@@ -21,7 +22,7 @@ export function getCookie(name) {
 
 export function getAuth() {
   try {
-    const raw = localStorage.getItem(AUTH_KEY) || localStorage.getItem(LEGACY_AUTH_KEY);
+    const raw = localStorage.getItem(AUTH_KEY) || localStorage.getItem(PREV_AUTH_KEY) || localStorage.getItem(LEGACY_AUTH_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : null;
@@ -41,11 +42,13 @@ export function setAuth(auth) {
     csrfToken: auth.csrfToken || null,
   };
   localStorage.setItem(AUTH_KEY, JSON.stringify(safe));
+  localStorage.removeItem(PREV_AUTH_KEY);
   localStorage.removeItem(LEGACY_AUTH_KEY);
 }
 
 export function clearAuth() {
   localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PREV_AUTH_KEY);
   localStorage.removeItem(LEGACY_AUTH_KEY);
 }
 
@@ -121,7 +124,7 @@ export async function apiFetch(url, options = {}) {
       if (externalSignal?.aborted) throw err;
       throw new ApiError('Request timed out. Please check your connection and try again.', 408, 'TIMEOUT');
     }
-    throw new ApiError('Could not reach Mol-Bhaav servers. Please make sure the backend is running.', 0, 'NETWORK');
+    throw new ApiError('Could not reach U-decide servers. Please make sure the backend is running.', 0, 'NETWORK');
   } finally {
     clearTimeout(timeoutId);
     if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);

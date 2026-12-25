@@ -1,4 +1,4 @@
-name: Mol-Bhaav CI/CD (Test, Build, Deploy & Automated Rollback)
+name: U-decide CI/CD (Test, Build, Deploy & Automated Rollback)
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build Docker image (${{ matrix.service.name }})
-        run: docker build -t molbhaav/${{ matrix.service.name }}:${{ github.sha }} ${{ matrix.service.path }}
+        run: docker build -t udecide/${{ matrix.service.name }}:${{ github.sha }} ${{ matrix.service.path }}
 
   deploy-with-auto-rollback:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.KUBE_CONFIG_AVAILABLE == 'true'
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -e
           for DEPLOY in user-service listing-service chat-service frontend; do
-            kubectl set image deployment/$DEPLOY $DEPLOY=molbhaav/$DEPLOY:${{ github.sha }}
+            kubectl set image deployment/$DEPLOY $DEPLOY=udecide/$DEPLOY:${{ github.sha }}
             if ! kubectl rollout status deployment/$DEPLOY --timeout=180s; then
               echo "::error::Rollout failed for $DEPLOY — triggering automated rollback!"
               /bin/sh ./scripts/rollback.sh "rollout-failed-$DEPLOY"

@@ -97,7 +97,7 @@ function getSummary() {
   }
   const cacheTotal = state.cacheHits + state.cacheMisses;
   return {
-    service: process.env.SERVICE_NAME || 'molbhaav-service',
+    service: process.env.SERVICE_NAME || 'udecide-service',
     uptimeSec: Math.round((Date.now() - state.startedAt) / 1000),
     requests: {
       total: state.totalRequests,
@@ -120,7 +120,7 @@ function getSummary() {
 }
 
 function toPrometheus() {
-  const svc = process.env.SERVICE_NAME || 'molbhaav-service';
+  const svc = process.env.SERVICE_NAME || 'udecide-service';
   const lines = [
     '# HELP http_requests_total Total HTTP requests processed',
     '# TYPE http_requests_total counter',

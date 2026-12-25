@@ -1,16 +1,14 @@
 import { Link } from 'react-router-dom';
-import logoMark from '../assets/logo-mark.png';
+import BrandMark from './BrandMark';
 
 export default function Footer() {
   return (
     <footer className="mt-20 border-t border-[var(--color-border)] bg-[var(--color-card)]/75">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-mint)]/60 bg-[var(--color-surface-mint)] p-1">
-            <img src={logoMark} alt="" width="28" height="28" className="h-full w-full object-contain" />
-          </div>
+          <BrandMark size={36} />
           <div>
-            <div className="font-display text-base grad-text">Mol-Bhaav</div>
+            <div className="font-display text-base grad-text">U-decide</div>
             <div className="text-xs text-[var(--color-muted)]">Where every price is a conversation.</div>
           </div>
         </div>
@@ -23,7 +21,7 @@ export default function Footer() {
         </div>
 
         <div className="text-[11px] font-medium text-[var(--color-muted)]/80">
-          © {new Date().getFullYear()} Mol-Bhaav Marketplace
+          © {new Date().getFullYear()} U-decide Marketplace
         </div>
       </div>
     </footer>

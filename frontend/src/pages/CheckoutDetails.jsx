@@ -20,10 +20,17 @@ import {
 import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
 function getSavedShipping() {
-  try { return JSON.parse(localStorage.getItem('molbhaav_shipping') || localStorage.getItem('tagg_shipping') || 'null'); } catch { return null; }
+  try {
+    return JSON.parse(
+      localStorage.getItem('udecide_shipping') ||
+      localStorage.getItem('molbhaav_shipping') ||
+      localStorage.getItem('tagg_shipping') ||
+      'null'
+    );
+  } catch { return null; }
 }
 function saveShipping(phone, address) {
-  localStorage.setItem('molbhaav_shipping', JSON.stringify({ phone, address }));
+  localStorage.setItem('udecide_shipping', JSON.stringify({ phone, address }));
 }
 
 export default function CheckoutDetails({ mode: checkoutMode }) {

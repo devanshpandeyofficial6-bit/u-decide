@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: molbhaav-db-backup
+  name: udecide-db-backup
 spec:
   schedule: "0 2 * * *" # Daily at 02:00 UTC
   successfulJobsHistoryLimit: 3
@@ -44,4 +44,4 @@ spec:
           volumes:
             - name: backup-storage
               persistentVolumeClaim:
-                claimName: molbhaav-backups-pvc
+                claimName: udecide-backups-pvc
