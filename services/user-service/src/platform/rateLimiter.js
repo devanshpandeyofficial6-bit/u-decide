@@ -1,18 +1,41 @@
 const rateLimit = require('express-rate-limit');
-const { getRedis, isRedisReady } = require('./redis');
+const { logger } = require('./logger');
+
+const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+let sharedRlClient = null;
+
+function getRateLimitRedis() {
+  if (process.env.REDIS_DISABLED === 'true') return null;
+  if (!sharedRlClient) {
+    try {
+      const Redis = require('ioredis');
+      sharedRlClient = new Redis(REDIS_URL, {
+        enableOfflineQueue: true,
+        maxRetriesPerRequest: 3,
+        connectTimeout: 5000,
+        commandTimeout: 3000,
+        retryStrategy(times) {
+          return Math.min(times * 250, 3000);
+        },
+      });
+      sharedRlClient.on('error', (err) => {
+        logger.debug('ratelimit_redis_error', { error: err.message });
+      });
+    } catch {
+      return null;
+    }
+  }
+  return sharedRlClient;
+}
 
 function buildStore(prefix) {
-  if (process.env.REDIS_DISABLED === 'true') return undefined;
+  const client = getRateLimitRedis();
+  if (!client) return undefined;
   try {
     const { RedisStore } = require('rate-limit-redis');
-    const client = getRedis();
-    if (!client) return undefined;
     return new RedisStore({
       prefix: `rl:${prefix}:`,
-      sendCommand: async (...args) => {
-        if (!isRedisReady()) throw new Error('Redis unavailable');
-        return client.call(...args);
-      },
+      sendCommand: (...args) => client.call(...args),
     });
   } catch {
     return undefined;
