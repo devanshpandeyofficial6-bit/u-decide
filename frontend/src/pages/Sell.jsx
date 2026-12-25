@@ -86,7 +86,7 @@ export default function Sell() {
           Tag something for <GradWord>sale</GradWord>
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Add clear details and a great photo — buyers can message you with <AmberWord>offers</AmberWord> right away.
+          Add clear details and a great photo so buyers can message you with <AmberWord>offers</AmberWord> right away.
         </p>
 
         <form onSubmit={onSubmit} className="mt-7 space-y-5">
@@ -121,8 +121,8 @@ export default function Sell() {
               List up to 3 public spots where buyers can collect this item in person.
             </p>
             <div className="space-y-2.5">
-              <Input placeholder="Spot 1 — e.g. Metro Station Gate 2" maxLength={255} value={form.pickupLocation1} onChange={set('pickupLocation1')} />
-              <Input placeholder="Spot 2 — e.g. City Mall Main Entrance" maxLength={255} value={form.pickupLocation2} onChange={set('pickupLocation2')} />
+              <Input placeholder="Spot 1: e.g. Metro Station Gate 2" maxLength={255} value={form.pickupLocation1} onChange={set('pickupLocation1')} />
+              <Input placeholder="Spot 2: e.g. City Mall Main Entrance" maxLength={255} value={form.pickupLocation2} onChange={set('pickupLocation2')} />
               <Input placeholder="Spot 3" maxLength={255} value={form.pickupLocation3} onChange={set('pickupLocation3')} />
             </div>
           </fieldset>

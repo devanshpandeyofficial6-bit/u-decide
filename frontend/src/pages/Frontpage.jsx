@@ -72,7 +72,7 @@ const FEATURES = [
   {
     num: '02',
     title: 'Negotiate like a human',
-    desc: 'Send private offers right inside chat. Accepted prices apply automatically at checkout — just for you.',
+    desc: 'Send private offers right inside chat. Accepted prices apply automatically at checkout, just for you.',
     tone: 'amber',
   },
   {
@@ -295,7 +295,7 @@ export default function Frontpage() {
             <span className="alt-grad-text">sell</span> anytime
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
-            Switch between Buyer and Seller modes whenever you want — the whole workspace adapts around you.
+            Switch between Buyer and Seller modes whenever you want. The whole workspace adapts around you.
           </p>
         </div>
 

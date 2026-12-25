@@ -60,7 +60,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           const item = listings?.[0];
           if (!item) { setLoadError('Listing not found.'); return; }
           if (item.is_sold) { setLoadError('Sorry, that listing was just sold.'); return; }
-          if (String(item.user_id) === String(auth.id)) { setLoadError("That's your own listing — you can't buy it."); return; }
+          if (String(item.user_id) === String(auth.id)) { setLoadError("That's your own listing, so you can't buy it."); return; }
           setItems([item]);
         } else {
           const filtered = (listings || []).filter((l) => !l.is_sold);
@@ -165,7 +165,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           Delivery &amp; <GradWord>contact</GradWord> details
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Share where your item should go — you’ll review and confirm payment next.
+          Share where your item should go. You’ll review and confirm payment next.
         </p>
 
         <div className="mt-6 space-y-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 p-4">

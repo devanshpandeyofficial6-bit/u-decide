@@ -185,7 +185,7 @@ export default function ListingDetail() {
             <div className="mt-6 border-t border-[var(--color-border)] pt-5">
               <p className="mb-4 text-xs text-[var(--color-muted)]">
                 {isOwner
-                  ? 'You own this listing — seller management tools stay available in either mode.'
+                  ? 'You own this listing, so seller management tools stay available in either mode.'
                   : 'Moderator / admin management tools.'}
               </p>
               <div className="flex flex-wrap gap-3">
@@ -412,7 +412,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
           idempotent: true,
           body: JSON.stringify({ buyerId, price: amount }),
         });
-        showToast(`Offer accepted — buyer now sees ${formatPrice(amount)}`);
+        showToast(`Offer accepted. Buyer now sees ${formatPrice(amount)}`);
         onOfferAccepted?.();
       } else {
         showToast('Offer declined');

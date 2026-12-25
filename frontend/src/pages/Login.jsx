@@ -42,7 +42,7 @@ export default function Login() {
     setRegBusy(true);
     try {
       const me = await register(regData.name, regData.email, regData.password);
-      showToast(`Account created — welcome, ${me.name || me.email}`);
+      showToast(`Account created. Welcome, ${me.name || me.email}`);
       navigate('/choose-role');
     } catch (err) {
       setRegError(err.message);
