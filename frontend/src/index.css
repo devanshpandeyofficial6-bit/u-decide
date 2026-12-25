@@ -240,6 +240,26 @@ body::after {
   color: transparent;
 }
 
+/* Dynamic complementary gradient text — exact mirror of .grad-text (Amber for Buyer, Teal for Seller) */
+.alt-grad-text {
+  background-image: linear-gradient(110deg, #9C5604 0%, #E89A2D 55%, #F3B353 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-role="seller"] .alt-grad-text {
+  background-image: linear-gradient(110deg, #082E32 0%, #0D5C63 55%, #3BB8A1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="dark"][data-role="buyer"] .alt-grad-text {
+  background-image: linear-gradient(110deg, #E89A2D 0%, #F3B353 60%, #FDE68A 100%);
+}
+html[data-theme="dark"][data-role="seller"] .alt-grad-text {
+  background-image: linear-gradient(110deg, #0D5C63 0%, #3BB8A1 60%, #99F6E4 100%);
+}
+
 /* Companion amber highlight text */
 .amber-text {
   background-image: linear-gradient(110deg, #9A4105 0%, #D97706 55%, #F59E0B 100%);

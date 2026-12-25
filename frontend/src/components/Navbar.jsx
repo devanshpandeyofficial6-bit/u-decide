@@ -116,8 +116,8 @@ export default function Navbar() {
                     onClick={() => quickSwitchMode('buyer')}
                     className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
                       mode === 'buyer'
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-[var(--color-muted)] hover:text-[#0F766E]'
+                        ? 'bg-[#0D5C63] text-white shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#3BB8A1]'
                     }`}
                   >
                     Buy
@@ -127,8 +127,8 @@ export default function Navbar() {
                     onClick={() => quickSwitchMode('seller')}
                     className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
                       mode === 'seller'
-                        ? 'bg-[#D97706] text-white shadow-xs'
-                        : 'text-[var(--color-muted)] hover:text-[#D97706]'
+                        ? 'bg-[#E89A2D] text-[#082E32] shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#E89A2D]'
                     }`}
                   >
                     Sell

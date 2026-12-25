@@ -64,7 +64,7 @@ export default function Login() {
             type="button"
             onClick={() => setPreviewTheme('buyer')}
             className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
+              activeTheme === 'buyer' ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
             }`}
           >
             Buyer
@@ -73,7 +73,7 @@ export default function Login() {
             type="button"
             onClick={() => setPreviewTheme('seller')}
             className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
+              activeTheme === 'seller' ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
             }`}
           >
             Seller

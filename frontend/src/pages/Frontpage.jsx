@@ -16,10 +16,14 @@ const MARQUEE_ITEMS = [
   'Real local deals',
 ];
 
-function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s', parallaxX = 0, parallaxY = 0 }) {
+function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s', parallaxX = 0, parallaxY = 0, isDark = false }) {
   const isAmber = tone === 'amber';
-  const bg = isAmber ? '#FEF3C7' : '#CCFBF1';
-  const fg = isAmber ? '#B45309' : '#0F766E';
+  const bg = isDark
+    ? (isAmber ? 'rgba(232, 154, 45, 0.18)' : 'rgba(59, 184, 161, 0.18)')
+    : (isAmber ? '#FDF2E1' : '#E1EFF0');
+  const fg = isDark
+    ? (isAmber ? '#F3B353' : '#53CBB5')
+    : (isAmber ? '#9C5604' : '#0D5C63');
 
   return (
     <div
@@ -80,9 +84,10 @@ const FEATURES = [
 ];
 
 export default function Frontpage() {
-  const { isLoggedIn, mode, activeTheme, setPreviewTheme } = useAuth();
+  const { isLoggedIn, mode, activeTheme, isDark, setPreviewTheme } = useAuth();
   const navigate = useNavigate();
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const isSeller = activeTheme === 'seller';
 
   const ctaLabel = isLoggedIn ? (mode ? 'Enter marketplace' : 'Choose your mode') : 'Get started free';
   const ctaTo = isLoggedIn ? (mode ? '/browse' : '/choose-role') : '/login';
@@ -118,9 +123,9 @@ export default function Frontpage() {
                 type="button"
                 onClick={() => setPreviewTheme('buyer')}
                 className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                  activeTheme === 'buyer'
-                    ? 'bg-[#0F766E] text-white shadow-sm'
-                    : 'text-[var(--color-muted)] hover:text-[#0F766E]'
+                  !isSeller
+                    ? 'bg-[#0D5C63] text-white shadow-sm'
+                    : 'text-[var(--color-muted)] hover:text-[#3BB8A1]'
                 }`}
               >
                 Buyer
@@ -129,9 +134,9 @@ export default function Frontpage() {
                 type="button"
                 onClick={() => setPreviewTheme('seller')}
                 className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                  activeTheme === 'seller'
-                    ? 'bg-[#D97706] text-white shadow-sm'
-                    : 'text-[var(--color-muted)] hover:text-[#D97706]'
+                  isSeller
+                    ? 'bg-[#E89A2D] text-[#082E32] shadow-sm'
+                    : 'text-[var(--color-muted)] hover:text-[#E89A2D]'
                 }`}
               >
                 Seller
@@ -154,9 +159,9 @@ export default function Frontpage() {
         {/* Split editorial hero with 3D orbital stage */}
         <div className="grid flex-1 items-center gap-12 py-6 lg:grid-cols-[1.08fr_0.92fr] lg:py-10">
           <div className="fade-up max-w-2xl">
-            <Badge tone="teal" className="mb-5 px-3.5 py-1.5 text-[11px]">
+            <Badge tone={isSeller ? 'amber' : 'teal'} className="mb-5 px-3.5 py-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)] animate-pulse-dot" />
-              {activeTheme === 'seller' ? 'Seller Mode' : 'Buyer Mode'}
+              {isSeller ? 'Seller Mode' : 'Buyer Mode'}
             </Badge>
 
             <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.3rem]">
@@ -166,18 +171,18 @@ export default function Frontpage() {
 
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--color-muted)] sm:text-lg">
               A calm, modern marketplace where{' '}
-              <span className="font-semibold teal-text">buyers</span> and{' '}
-              <span className="font-semibold amber-text">sellers</span> connect directly.
+              <span className="font-semibold grad-text">buyers</span> and{' '}
+              <span className="font-semibold alt-grad-text">sellers</span> connect directly.
               Chat, negotiate, and close fair deals with real people.
             </p>
 
             {/* Mobile theme switcher */}
-            <div className="mt-6 inline-flex sm:hidden items-center rounded-full border border-[var(--color-border)] bg-white/85 p-1 shadow-xs">
+            <div className="mt-6 inline-flex sm:hidden items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1 shadow-xs">
               <button
                 type="button"
                 onClick={() => setPreviewTheme('buyer')}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                  activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
+                  !isSeller ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
                 }`}
               >
                 Buyer
@@ -186,7 +191,7 @@ export default function Frontpage() {
                 type="button"
                 onClick={() => setPreviewTheme('seller')}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                  activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
+                  isSeller ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
                 }`}
               >
                 Seller
@@ -208,7 +213,7 @@ export default function Frontpage() {
                 <div className="text-[11px] font-semibold text-[var(--color-muted)]">Chat &amp; offers</div>
               </div>
               <div>
-                <div className="font-display text-xl amber-text sm:text-2xl">Local</div>
+                <div className="font-display text-xl alt-grad-text sm:text-2xl">Local</div>
                 <div className="text-[11px] font-semibold text-[var(--color-muted)]">Pickup or ship</div>
               </div>
               <div>
@@ -222,8 +227,11 @@ export default function Frontpage() {
           <div className="perspective-1200 relative flex min-h-[380px] flex-col items-center justify-center sm:min-h-[450px]">
             {/* Ambient subtle orbital rings behind the 3D logo stage */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center preserve-3d">
-              <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/20 sm:h-[420px] sm:w-[420px]" />
-              <div className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border border-[var(--color-amber)]/25 sm:h-[330px] sm:w-[330px]" />
+              <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/28 sm:h-[420px] sm:w-[420px]" />
+              <div
+                className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border sm:h-[330px] sm:w-[330px]"
+                style={{ borderColor: isSeller ? 'rgba(59, 184, 161, 0.30)' : 'rgba(232, 154, 45, 0.30)' }}
+              />
             </div>
 
             <div className="relative z-10 w-full flex justify-center">
@@ -232,7 +240,8 @@ export default function Frontpage() {
 
             <FloatingDealCard
               className="left-0 -top-2 hidden -rotate-3 sm:block sm:left-0"
-              tone="teal"
+              tone={isSeller ? 'amber' : 'teal'}
+              isDark={isDark}
               tag="Electronics"
               title="Sony WH-1000XM4"
               price="₹11,500"
@@ -244,7 +253,8 @@ export default function Frontpage() {
 
             <FloatingDealCard
               className="right-0 -bottom-2 hidden rotate-3 sm:block sm:right-0"
-              tone="amber"
+              tone={isSeller ? 'teal' : 'amber'}
+              isDark={isDark}
               tag="Deal Accepted"
               title="Teak Study Desk"
               price="₹5,200"
@@ -262,7 +272,12 @@ export default function Frontpage() {
         <div className="animate-marquee flex items-center gap-10">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, i) => (
             <span key={`${label}-${i}`} className="inline-flex items-center gap-3 whitespace-nowrap text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-muted)]">
-              <span className={`h-2 w-2 rounded-full ${i % 2 === 0 ? 'bg-[#0F766E]' : 'bg-[#D97706]'}`} />
+              <span
+                className="h-2 w-2 rounded-full transition-colors duration-500"
+                style={{
+                  backgroundColor: (i % 2 === 0) !== isSeller ? '#0D5C63' : '#E89A2D',
+                }}
+              />
               {label}
             </span>
           ))}
@@ -276,8 +291,8 @@ export default function Frontpage() {
             Designed around your role
           </Badge>
           <h2 className="font-display text-3xl sm:text-4xl text-[var(--color-fg)]">
-            One account, <span className="teal-text">buy</span> or{' '}
-            <span className="amber-text">sell</span> anytime
+            One account, <span className="grad-text">buy</span> or{' '}
+            <span className="alt-grad-text">sell</span> anytime
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
             Switch between Buyer and Seller modes whenever you want — the whole workspace adapts around you.
@@ -285,21 +300,31 @@ export default function Frontpage() {
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {FEATURES.map((f) => (
-            <TiltCard key={f.title} maxTilt={7} className="rounded-3xl">
-              <div className="glass h-full rounded-3xl p-7">
-                <div className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl font-display text-base font-bold ${
-                  f.tone === 'amber'
-                    ? 'bg-[#FEF3C7] text-[#B45309]'
-                    : 'bg-[#CCFBF1] text-[#0F766E]'
-                }`}>
-                  {f.num}
+          {FEATURES.map((f, i) => {
+            const useAlt = (i === 1);
+            const useAmberBox = useAlt ? !isSeller : isSeller;
+            return (
+              <TiltCard key={f.title} maxTilt={7} className="rounded-3xl">
+                <div className="glass h-full rounded-3xl p-7">
+                  <div
+                    className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl font-display text-base font-bold transition-colors duration-500"
+                    style={{
+                      backgroundColor: isDark
+                        ? (useAmberBox ? 'rgba(232, 154, 45, 0.18)' : 'rgba(59, 184, 161, 0.18)')
+                        : (useAmberBox ? '#FDF2E1' : '#E1EFF0'),
+                      color: isDark
+                        ? (useAmberBox ? '#F3B353' : '#53CBB5')
+                        : (useAmberBox ? '#9C5604' : '#0D5C63'),
+                    }}
+                  >
+                    {f.num}
+                  </div>
+                  <h3 className="font-display text-xl text-[var(--color-fg)]">{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{f.desc}</p>
                 </div>
-                <h3 className="font-display text-xl text-[var(--color-fg)]">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{f.desc}</p>
-              </div>
-            </TiltCard>
-          ))}
+              </TiltCard>
+            );
+          })}
         </div>
 
         {/* Bottom dual-tone CTA banner */}
@@ -313,7 +338,7 @@ export default function Frontpage() {
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 shrink-0">
-            <Button size="lg" variant="amber" onClick={() => { setPreviewTheme('seller'); navigate('/login'); }}>
+            <Button size="lg" variant={isSeller ? 'outline' : 'amber'} onClick={() => { setPreviewTheme('seller'); navigate('/login'); }}>
               Start selling
             </Button>
             <Button size="lg" onClick={() => { setPreviewTheme('buyer'); navigate('/browse'); }}>
