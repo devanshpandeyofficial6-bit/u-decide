@@ -305,6 +305,10 @@ router.get('/orders/confirm', authenticate, async (req, res) => {
       return res.json({ orders, listings: listingsResult.rows });
     }
 
+    if (!stripe) {
+      return res.status(503).json({ error: 'Online checkout is not configured yet' });
+    }
+
     const session = await stripeBreaker.exec(() =>
       stripe.checkout.sessions.retrieve(sessionId)
     );
@@ -448,6 +452,10 @@ router.post('/checkout/cart', authenticate, writeLimiter, idempotency('checkout-
       ...l,
       effectivePrice: l.negotiated_price != null ? Number(l.negotiated_price) : Number(l.price),
     }));
+
+    if (!stripe) {
+      return res.status(503).json({ error: 'Online checkout is not configured yet' });
+    }
 
     const session = await stripeBreaker.exec(() =>
       stripe.checkout.sessions.create({
@@ -755,6 +763,10 @@ router.post('/:id/checkout', authenticate, writeLimiter, idempotency('checkout-s
     }
 
     const effectivePrice = listing.negotiated_price != null ? Number(listing.negotiated_price) : Number(listing.price);
+
+    if (!stripe) {
+      return res.status(503).json({ error: 'Online checkout is not configured yet' });
+    }
 
     const session = await stripeBreaker.exec(() =>
       stripe.checkout.sessions.create({
