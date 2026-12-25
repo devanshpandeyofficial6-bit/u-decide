@@ -37,21 +37,22 @@ export default function ChooseRole() {
           <button
             type="button"
             onClick={() => pick('buyer')}
-            className="glass flex h-full w-full cursor-pointer flex-col items-start gap-4 rounded-3xl border-[#0F766E]/25 bg-gradient-to-br from-[#FFFEFB] via-[#FFFEFB] to-[#CCFBF1]/55 p-8 text-left shadow-lg transition hover:border-[#0F766E]/55"
+            className="glass flex h-full w-full cursor-pointer flex-col items-start gap-4 rounded-3xl border-[#0F766E]/35 p-8 text-left shadow-lg transition hover:border-[#14B8A6]"
+            style={{ backgroundImage: 'linear-gradient(135deg, var(--color-card) 20%, rgba(20, 184, 166, 0.14) 100%)' }}
           >
             <div className="flex w-full items-center justify-between">
               <BrandMark size={46} tone="teal" />
-              <span className="rounded-full bg-[#CCFBF1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              <span className="rounded-full bg-[#0F766E]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#14B8A6]">
                 Buyer Mode
               </span>
             </div>
             <div>
-              <span className="font-display text-2xl text-[#0F2926]">I want to Buy</span>
-              <p className="mt-2 text-sm leading-relaxed text-[#4D6B66]">
+              <span className="font-display text-2xl text-[var(--color-fg)]">I want to Buy</span>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
                 Browse curated listings, negotiate private prices in chat, and check out with complete peace of mind.
               </p>
             </div>
-            <span className="mt-auto pt-2 text-sm font-bold text-[#0F766E]">Start browsing →</span>
+            <span className="mt-auto pt-2 text-sm font-bold teal-text">Start browsing →</span>
           </button>
         </TiltCard>
 
@@ -64,21 +65,22 @@ export default function ChooseRole() {
           <button
             type="button"
             onClick={() => pick('seller')}
-            className="glass flex h-full w-full cursor-pointer flex-col items-start gap-4 rounded-3xl border-[#D97706]/25 bg-gradient-to-br from-[#FFFCF6] via-[#FFFCF6] to-[#FEF3C7]/75 p-8 text-left shadow-lg transition hover:border-[#D97706]/55"
+            className="glass flex h-full w-full cursor-pointer flex-col items-start gap-4 rounded-3xl border-[#D97706]/35 p-8 text-left shadow-lg transition hover:border-[#F59E0B]"
+            style={{ backgroundImage: 'linear-gradient(135deg, var(--color-card) 20%, rgba(245, 158, 11, 0.15) 100%)' }}
           >
             <div className="flex w-full items-center justify-between">
               <BrandMark size={46} tone="amber" />
-              <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#B45309]">
+              <span className="rounded-full bg-[#D97706]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F59E0B]">
                 Seller Mode
               </span>
             </div>
             <div>
-              <span className="font-display text-2xl text-[#2B1D0C]">I want to Sell</span>
-              <p className="mt-2 text-sm leading-relaxed text-[#786042]">
+              <span className="font-display text-2xl text-[var(--color-fg)]">I want to Sell</span>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
                 Post items in seconds, accept buyer offers, and track all your sales &amp; earnings in one place.
               </p>
             </div>
-            <span className="mt-auto pt-2 text-sm font-bold text-[#D97706]">Enter Seller Studio →</span>
+            <span className="mt-auto pt-2 text-sm font-bold amber-text">Continue →</span>
           </button>
         </TiltCard>
       </div>

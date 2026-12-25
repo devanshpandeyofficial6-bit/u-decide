@@ -87,6 +87,85 @@ html[data-role="seller"] {
   --shadow-tint: rgba(180, 83, 9, 0.18);
 }
 
+/* ── DARK MODE: BUYER ────────────────────────────────────────────────── */
+html[data-theme="dark"][data-role="buyer"] {
+  --color-bg: #071413;
+  --color-card: #0D1F1E;
+  --color-surface: #122927;
+  --color-surface-mint: #122E2B;
+  --color-fg: #E9F6F3;
+  --color-muted: #93B5AE;
+  --color-border: #1D3D3A;
+  --color-accent: #14B8A6;
+  --color-accent-hover: #2DD4BF;
+  --color-accent-deep: #0F766E;
+  --color-accent-light: #5EEAD4;
+  --color-mint: #5EEAD4;
+  --color-mint-soft: rgba(45, 212, 191, 0.16);
+  --color-success: #2DD4BF;
+  --accent-rgb: 20, 184, 166;
+  --glow-a: rgba(45, 212, 191, 0.16);
+  --glow-b: rgba(15, 118, 110, 0.22);
+  --glow-c: rgba(245, 158, 11, 0.06);
+  --shadow-tint: rgba(0, 0, 0, 0.55);
+}
+
+/* ── DARK MODE: SELLER ───────────────────────────────────────────────── */
+html[data-theme="dark"][data-role="seller"] {
+  --color-bg: #141009;
+  --color-card: #1F180D;
+  --color-surface: #2A2011;
+  --color-surface-mint: #2D2211;
+  --color-fg: #FBF3E4;
+  --color-muted: #C2A880;
+  --color-border: #3F301B;
+  --color-accent: #F59E0B;
+  --color-accent-hover: #FBBF24;
+  --color-accent-deep: #D97706;
+  --color-accent-light: #FCD34D;
+  --color-mint: #FCD34D;
+  --color-mint-soft: rgba(245, 158, 11, 0.16);
+  --color-success: #2DD4BF;
+  --accent-rgb: 245, 158, 11;
+  --glow-a: rgba(251, 191, 36, 0.16);
+  --glow-b: rgba(217, 119, 6, 0.20);
+  --glow-c: rgba(20, 184, 166, 0.06);
+  --shadow-tint: rgba(0, 0, 0, 0.58);
+}
+
+/* Dark surface refinements for utility classes using light backgrounds */
+html[data-theme="dark"] .cube-face {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(var(--accent-rgb), 0.16));
+  border-color: rgba(var(--accent-rgb), 0.42);
+}
+html[data-theme="dark"] .tilt-glare {
+  background: radial-gradient(
+    260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.16),
+    rgba(var(--accent-rgb), 0.14) 45%,
+    transparent 72%
+  );
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/85,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/95 {
+  background-color: var(--color-card) !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+}
+html[data-theme="dark"] .teal-text {
+  background-image: linear-gradient(110deg, #2DD4BF 0%, #5EEAD4 60%, #99F6E4 100%);
+}
+html[data-theme="dark"] .amber-text {
+  background-image: linear-gradient(110deg, #F59E0B 0%, #FBBF24 60%, #FDE68A 100%);
+}
+
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;

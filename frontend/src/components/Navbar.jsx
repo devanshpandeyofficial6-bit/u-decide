@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import BrandMark from './BrandMark';
+import ThemeToggle from './ThemeToggle';
 
 function NavItem({ to, children }) {
   return (
@@ -104,6 +105,7 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeToggle />
           {isLoggedIn ? (
             <>
               {mode && (

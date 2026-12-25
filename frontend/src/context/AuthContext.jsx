@@ -3,6 +3,7 @@ import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth }
 
 const AuthContext = createContext(null);
 const PREVIEW_THEME_KEY = 'udecide_preview_theme';
+const COLOR_SCHEME_KEY = 'udecide_color_scheme';
 
 export function AuthProvider({ children }) {
   const [auth, setAuthState] = useState(() => getAuth());
@@ -14,23 +15,48 @@ export function AuthProvider({ children }) {
       return 'buyer';
     }
   });
+  const [colorScheme, setColorSchemeState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(COLOR_SCHEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+      return 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
-  // Active theme automatically follows user mode (seller -> amber, buyer -> teal)
+  // Active role theme automatically follows user mode
   const activeTheme = auth?.mode === 'seller'
     ? 'seller'
     : auth?.mode === 'buyer'
     ? 'buyer'
     : previewTheme;
 
-  // Apply data-role attribute on <html> so the entire app's palette shifts smoothly
+  const isDark = colorScheme === 'dark';
+
+  // Apply data-role + data-theme attributes on <html> so palette & light/dark shift smoothly
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-role', activeTheme);
+    root.setAttribute('data-theme', colorScheme);
+    root.style.colorScheme = colorScheme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', activeTheme === 'seller' ? '#D97706' : '#0F766E');
+      if (colorScheme === 'dark') {
+        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#071514');
+      } else {
+        meta.setAttribute('content', activeTheme === 'seller' ? '#D97706' : '#0F766E');
+      }
     }
-  }, [activeTheme]);
+  }, [activeTheme, colorScheme]);
+
+  const toggleColorScheme = useCallback(() => {
+    setColorSchemeState((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(COLOR_SCHEME_KEY, next); } catch { /* ignore */ }
+      return next;
+    });
+  }, []);
 
   // Keep session profile fresh with HttpOnly cookie verification on load
   useEffect(() => {
@@ -136,6 +162,9 @@ export function AuthProvider({ children }) {
         mode: auth?.mode || null,
         role: auth?.role || 'user',
         activeTheme,
+        colorScheme,
+        isDark,
+        toggleColorScheme,
         setPreviewTheme,
         login,
         register,

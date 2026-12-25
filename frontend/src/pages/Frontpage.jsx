@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { GradWord, Badge, Button } from '../components/ui';
 import BrandMark from '../components/BrandMark';
 import TiltCard from '../components/TiltCard';
+import ThemeToggle from '../components/ThemeToggle';
 
 const MARQUEE_ITEMS = [
   'Buy directly from owners',
@@ -148,6 +149,7 @@ export default function Frontpage() {
             >
               Browse
             </Link>
+            <ThemeToggle />
             <Button size="sm" onClick={() => navigate(ctaTo)}>
               {isLoggedIn ? 'Open app' : 'Sign in'}
             </Button>
@@ -338,7 +340,7 @@ export default function Frontpage() {
         </div>
 
         {/* Bottom dual-tone CTA banner */}
-        <div className="glass mt-16 flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#E6F5F2] via-[#FFFEFB] to-[#FEF3C7]/75 p-8 text-center sm:flex-row sm:p-12 sm:text-left">
+        <div className="glass mt-16 flex flex-col items-center justify-between gap-6 rounded-3xl p-8 text-center sm:flex-row sm:p-12 sm:text-left" style={{ backgroundImage: 'linear-gradient(135deg, var(--color-surface-mint) 0%, var(--color-card) 55%, var(--color-mint-soft) 100%)' }}>
           <div>
             <h3 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)]">
               Ready to make your first <GradWord>fair deal</GradWord>?

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Input, Button, ErrorText, Badge } from '../components/ui';
 import BrandMark from '../components/BrandMark';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function Login() {
   const [tab, setTab] = useState('login');
@@ -56,26 +57,29 @@ export default function Login() {
         <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
       </Link>
 
-      {/* Top-right live theme toggle */}
-      <div className="absolute right-6 top-6 sm:right-10 sm:top-10 inline-flex items-center rounded-full border border-[var(--color-border)] bg-white/80 p-1 backdrop-blur">
-        <button
-          type="button"
-          onClick={() => setPreviewTheme('buyer')}
-          className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-            activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
-          }`}
-        >
-          Buyer
-        </button>
-        <button
-          type="button"
-          onClick={() => setPreviewTheme('seller')}
-          className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-            activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
-          }`}
-        >
-          Seller
-        </button>
+      {/* Top-right live mode & dark toggle */}
+      <div className="absolute right-6 top-6 sm:right-10 sm:top-10 flex items-center gap-2">
+        <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1 backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setPreviewTheme('buyer')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
+            }`}
+          >
+            Buyer
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewTheme('seller')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
+            }`}
+          >
+            Seller
+          </button>
+        </div>
+        <ThemeToggle />
       </div>
 
       <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
