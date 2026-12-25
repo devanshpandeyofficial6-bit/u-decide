@@ -1,0 +1,193 @@
+# Render Blueprint for U-decide (https://render.com/docs/blueprint-spec)
+# Deploy from GitHub: New -> Blueprint -> select devanshpandeyofficial6-bit/u-decide
+# Branch: feat/molbhaav-v4-production
+
+databases:
+  - name: udecide-users-db
+    databaseName: users_db
+    user: udecide_user
+    plan: free
+
+  - name: udecide-listings-db
+    databaseName: listings_db
+    user: udecide_listing
+    plan: free
+
+services:
+  # Shared Redis (cache, rate limiting, idempotency, BullMQ queue)
+  - type: keyvalue
+    name: udecide-redis
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+  # 1. User Service (Auth, RBAC, Profiles)
+  - type: web
+    name: udecide-user-service
+    runtime: docker
+    dockerfilePath: ./services/user-service/Dockerfile
+    dockerContext: ./services/user-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: SERVICE_NAME
+        value: user-service
+      - key: DATABASE_URL
+        fromDatabase:
+          name: udecide-users-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  # 2. Listing Service (Listings, Search, Orders, Checkout)
+  - type: web
+    name: udecide-listing-service
+    runtime: docker
+    dockerfilePath: ./services/listing-service/Dockerfile
+    dockerContext: ./services/listing-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3002"
+      - key: SERVICE_NAME
+        value: listing-service
+      - key: DATABASE_URL
+        fromDatabase:
+          name: udecide-listings-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: udecide-user-service
+          envVarKey: JWT_SECRET
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_BUCKET_NAME
+        sync: false
+      - key: ASYNC_IMAGE_JOBS
+        value: "false" # Set to "true" if running the paid background worker below
+
+  # 3. Chat Service (Buyer-Seller Messaging & Offers)
+  - type: web
+    name: udecide-chat-service
+    runtime: docker
+    dockerfilePath: ./services/chat-service/Dockerfile
+    dockerContext: ./services/chat-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3003"
+      - key: SERVICE_NAME
+        value: chat-service
+      - key: MONGO_URI
+        sync: false # Paste your MongoDB Atlas connection string
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: udecide-user-service
+          envVarKey: JWT_SECRET
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  # 4. Background Worker (Image processing & order notifications)
+  - type: worker
+    name: udecide-listing-worker
+    runtime: docker
+    dockerfilePath: ./services/listing-service/Dockerfile
+    dockerContext: ./services/listing-service
+    dockerCommand: node src/worker.js
+    plan: starter
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVICE_NAME
+        value: listing-worker
+      - key: DATABASE_URL
+        fromDatabase:
+          name: udecide-listings-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_BUCKET_NAME
+        sync: false
+
+  # 5. React Frontend (Static Site with SPA fallback)
+  - type: web
+    name: udecide-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_USERS_API
+        sync: false # e.g. https://udecide-user-service.onrender.com/api/users
+      - key: VITE_LISTINGS_API
+        sync: false # e.g. https://udecide-listing-service.onrender.com/api/listings
+      - key: VITE_CHAT_API
+        sync: false # e.g. https://udecide-chat-service.onrender.com/api/chat
