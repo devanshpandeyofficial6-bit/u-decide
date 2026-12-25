@@ -60,9 +60,10 @@ export default function LogoStage3D({ className = '', compact = false }) {
     >
       {/* Interactive 3D Stage Card — native dark & light surface */}
       <div
-        className="preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-xl transition-all duration-300 ease-out"
+        className="logo-stage-card preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-xl"
         style={{
           transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+          transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
           backgroundColor: isDark
             ? (isSeller ? 'rgba(31, 24, 13, 0.88)' : 'rgba(8, 46, 50, 0.88)')
             : 'rgba(255, 254, 251, 0.90)',
@@ -86,7 +87,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
         <svg
           key={replayKey}
           viewBox="30 0 490 246"
-          className="relative z-10 w-full h-auto overflow-visible"
+          className="logo-smooth-colors relative z-10 w-full h-auto overflow-visible"
           role="img"
           aria-label="U-decide animated logo"
         >

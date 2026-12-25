@@ -39,16 +39,28 @@ function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, or
       >
         <div
           className="flex h-16 w-full items-center justify-between rounded-xl px-3.5 sm:h-20"
-          style={{ backgroundColor: bg }}
+          style={{
+            backgroundColor: bg,
+            transition: 'background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
         >
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: fg }}>
+          <span
+            className="text-[10px] font-bold uppercase tracking-[0.14em]"
+            style={{ color: fg, transition: 'color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+          >
             {tag}
           </span>
-          <span className="h-2.5 w-2.5 rounded-full animate-pulse-dot" style={{ backgroundColor: fg }} />
+          <span
+            className="h-2.5 w-2.5 rounded-full animate-pulse-dot"
+            style={{ backgroundColor: fg, transition: 'background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+          />
         </div>
         <p className="mt-3 truncate text-xs font-bold text-[var(--color-fg)] sm:text-sm">{title}</p>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-mono text-sm font-bold sm:text-base" style={{ color: fg }}>
+          <span
+            className="font-mono text-sm font-bold sm:text-base"
+            style={{ color: fg, transition: 'color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+          >
             {price}
           </span>
           {original && (
@@ -113,19 +125,26 @@ export default function Frontpage() {
           </Link>
 
           <nav className="flex items-center gap-3 sm:gap-4">
-            {/* Live Buyer (Teal) / Seller (Amber) Theme Switcher */}
+            {/* Live Buyer / Seller sliding pill switcher */}
             <div
-              className="hidden sm:inline-flex items-center rounded-full border border-[var(--color-border)] bg-white/80 p-1 shadow-xs backdrop-blur"
+              className="relative hidden sm:grid grid-cols-2 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/85 p-1 shadow-xs backdrop-blur"
               role="group"
               aria-label="Preview role theme"
             >
+              <span
+                aria-hidden="true"
+                className="role-switch-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full shadow-sm"
+                style={{
+                  transform: isSeller ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
+                  backgroundColor: isSeller ? '#E89A2D' : '#0D5C63',
+                  transition: 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              />
               <button
                 type="button"
                 onClick={() => setPreviewTheme('buyer')}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                  !isSeller
-                    ? 'bg-[#0D5C63] text-white shadow-sm'
-                    : 'text-[var(--color-muted)] hover:text-[#3BB8A1]'
+                className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold transition-colors duration-300 ${
+                  !isSeller ? 'text-white' : 'text-[var(--color-muted)] hover:text-[#3BB8A1]'
                 }`}
               >
                 Buyer
@@ -133,10 +152,8 @@ export default function Frontpage() {
               <button
                 type="button"
                 onClick={() => setPreviewTheme('seller')}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                  isSeller
-                    ? 'bg-[#E89A2D] text-[#082E32] shadow-sm'
-                    : 'text-[var(--color-muted)] hover:text-[#E89A2D]'
+                className={`relative z-10 cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold transition-colors duration-300 ${
+                  isSeller ? 'text-[#082E32]' : 'text-[var(--color-muted)] hover:text-[#E89A2D]'
                 }`}
               >
                 Seller

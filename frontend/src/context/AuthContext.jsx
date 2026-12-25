@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth } from '../lib/api';
 
 const AuthContext = createContext(null);
@@ -58,13 +58,29 @@ export function AuthProvider({ children }) {
     });
   }, [activeTheme, colorScheme]);
 
+  const transitionTimerRef = useRef(null);
+  const triggerThemeTransition = useCallback(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = setTimeout(() => {
+      root.classList.remove('theme-transitioning');
+      transitionTimerRef.current = null;
+    }, 620);
+  }, []);
+
+  useEffect(() => () => {
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+  }, []);
+
   const toggleColorScheme = useCallback(() => {
+    triggerThemeTransition();
     setColorSchemeState((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem(COLOR_SCHEME_KEY, next); } catch { /* ignore */ }
       return next;
     });
-  }, []);
+  }, [triggerThemeTransition]);
 
   // Keep session profile fresh with HttpOnly cookie verification on load
   useEffect(() => {
@@ -145,6 +161,7 @@ export function AuthProvider({ children }) {
 
   const setMode = useCallback((mode) => {
     if (mode === 'buyer' || mode === 'seller') {
+      triggerThemeTransition();
       setPreviewThemeState(mode);
       try { localStorage.setItem(PREVIEW_THEME_KEY, mode); } catch { /* ignore */ }
     }
@@ -154,13 +171,14 @@ export function AuthProvider({ children }) {
       persistAuth(next);
       return next;
     });
-  }, []);
+  }, [triggerThemeTransition]);
 
   const setPreviewTheme = useCallback((theme) => {
     if (theme !== 'buyer' && theme !== 'seller') return;
+    triggerThemeTransition();
     setPreviewThemeState(theme);
     try { localStorage.setItem(PREVIEW_THEME_KEY, theme); } catch { /* ignore */ }
-  }, []);
+  }, [triggerThemeTransition]);
 
   return (
     <AuthContext.Provider
