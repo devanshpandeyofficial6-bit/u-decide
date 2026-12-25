@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth } from '../lib/api';
+import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth, isCrossOriginUrl } from '../lib/api';
 
 const AuthContext = createContext(null);
 const PREVIEW_THEME_KEY = 'udecide_preview_theme';
@@ -66,10 +66,17 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  // Keep session profile fresh with HttpOnly cookie verification on load
+  // Keep session profile fresh with cookie / Bearer verification on load
   useEffect(() => {
     const existing = getAuth();
     if (!existing?.id) return;
+    const crossOrigin = isCrossOriginUrl(API.users) || isCrossOriginUrl(API.listings) || isCrossOriginUrl(API.chat);
+    // Clear stale pre-fix cross-origin sessions that have no Bearer token so the user logs in cleanly once
+    if (crossOrigin && !existing.token) {
+      wipeAuth();
+      setAuthState(null);
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
@@ -82,6 +89,7 @@ export function AuthProvider({ children }) {
           role: me.role || 'user',
           mode: existing.mode ?? null,
           csrfToken: existing.csrfToken || null,
+          token: existing.token || null,
         };
         persistAuth(merged);
         setAuthState(merged);
@@ -108,6 +116,7 @@ export function AuthProvider({ children }) {
       role: me.role || 'user',
       mode: null,
       csrfToken: res.csrfToken || null,
+      token: res.token || null,
     };
     persistAuth(nextAuth);
     setAuthState(nextAuth);
@@ -127,6 +136,7 @@ export function AuthProvider({ children }) {
       role: res.role || 'user',
       mode: null,
       csrfToken: res.csrfToken || null,
+      token: res.token || null,
     };
     persistAuth(nextAuth);
     setAuthState(nextAuth);
