@@ -1,0 +1,69 @@
+name: Mol-Bhaav CI/CD (Test, Build, Deploy & Automated Rollback)
+
+on:
+  push:
+    branches: [main, feat/molbhaav-v4-production]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install frontend dependencies & build + Brotli precompress
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          node scripts/precompress.mjs
+
+      - name: Syntax-check all backend services
+        run: |
+          for f in $(find services -name "*.js"); do
+            node --check "$f"
+          done
+
+      - name: Run platform unit & integration tests
+        run: node --test tests/integration.test.mjs
+
+  build-images:
+    needs: test-and-verify
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - { name: user-service, path: ./services/user-service }
+          - { name: listing-service, path: ./services/listing-service }
+          - { name: chat-service, path: ./services/chat-service }
+          - { name: frontend, path: ./frontend }
+          - { name: gateway, path: ./gateway }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image (${{ matrix.service.name }})
+        run: docker build -t molbhaav/${{ matrix.service.name }}:${{ github.sha }} ${{ matrix.service.path }}
+
+  deploy-with-auto-rollback:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.KUBE_CONFIG_AVAILABLE == 'true'
+    needs: build-images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rollout with automatic rollback on failure
+        run: |
+          set -e
+          for DEPLOY in user-service listing-service chat-service frontend; do
+            kubectl set image deployment/$DEPLOY $DEPLOY=molbhaav/$DEPLOY:${{ github.sha }}
+            if ! kubectl rollout status deployment/$DEPLOY --timeout=180s; then
+              echo "::error::Rollout failed for $DEPLOY — triggering automated rollback!"
+              /bin/sh ./scripts/rollback.sh "rollout-failed-$DEPLOY"
+              exit 1
+            fi
+          done

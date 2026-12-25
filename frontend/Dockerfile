@@ -7,38 +7,24 @@ RUN npm ci
 
 COPY . .
 
-# Vite bakes VITE_* env vars into the JS bundle at BUILD time (not runtime),
-# so they're exposed as build args here. Defaults match docker-compose
-# service ports. For a Kubernetes deploy, override at build time, e.g.:
-#   docker build \
-#     --build-arg VITE_USERS_API=http://localhost:30001/api/users \
-#     --build-arg VITE_LISTINGS_API=http://localhost:30002/api/listings \
-#     --build-arg VITE_CHAT_API=http://localhost:30003/api/chat \
-#     -t frontend:local ./frontend
-ARG VITE_USERS_API=http://localhost:3001/api/users
-ARG VITE_LISTINGS_API=http://localhost:3002/api/listings
-ARG VITE_CHAT_API=http://localhost:3003/api/chat
+# Public API URLs only — defaults use same-origin gateway paths (/api/*).
+# NEVER put private secrets or API keys in VITE_* variables!
+ARG VITE_USERS_API=/api/users
+ARG VITE_LISTINGS_API=/api/listings
+ARG VITE_CHAT_API=/api/chat
 ENV VITE_USERS_API=$VITE_USERS_API
 ENV VITE_LISTINGS_API=$VITE_LISTINGS_API
 ENV VITE_CHAT_API=$VITE_CHAT_API
 
-RUN npm run build
+RUN npm run build && node scripts/precompress.mjs
 
-# ── Serve stage ──────────────────────────────────────────────────────────
-FROM nginx:alpine
+# ── Serve stage (Nginx with Brotli static + gzip + SPA fallback) ──────────
+FROM fholzer/nginx-brotli:v1.24.0
 
-# SPA fallback: react-router-dom uses client-side routing (BrowserRouter),
-# so unknown paths (e.g. a hard refresh on /browse) must fall back to
-# index.html instead of 404ing.
-RUN printf 'server {\n\
-    listen 80;\n\
-    root /usr/share/nginx/html;\n\
-    index index.html;\n\
-    location / {\n\
-        try_files $uri /index.html;\n\
-    }\n\
-}\n' > /etc/nginx/conf.d/default.conf
-
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80
+
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
+  CMD wget -qO- http://127.0.0.1/healthz || exit 1

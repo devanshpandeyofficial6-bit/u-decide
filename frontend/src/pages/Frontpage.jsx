@@ -1,30 +1,40 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { GradWord } from '../components/ui';
+import { GradWord, AmberWord, Badge, Button } from '../components/ui';
 import logoMark from '../assets/logo-mark.png';
 
-function FloatingListingCard({ className = '', accent, emoji, title, price, delay = '0s', featured = false }) {
+function FloatingListingCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s' }) {
+  const toneStyles = {
+    teal: { bg: '#E6F7F4', color: '#0F766E' },
+    mint: { bg: '#CCFBF1', color: '#115E59' },
+    amber: { bg: '#FEF3C7', color: '#B45309' },
+  };
+  const s = toneStyles[tone] || toneStyles.teal;
+
   return (
     <div
-      className={`animate-floaty glass absolute w-40 rounded-2xl p-3.5 sm:w-48 sm:p-4 ${featured ? 'z-10 shadow-[0_28px_60px_-24px_rgba(23,23,23,0.22)]' : 'shadow-[0_20px_44px_-22px_rgba(23,23,23,0.16)]'} ${className}`}
+      className={`animate-floaty glass absolute w-44 rounded-2xl p-3.5 sm:w-52 sm:p-4 ${className}`}
       style={{ animationDelay: delay }}
     >
       <div
-        className="flex h-16 w-full items-center justify-center rounded-xl text-2xl sm:h-20 sm:text-3xl"
-        style={{ backgroundColor: `${accent}1A` }}
+        className="flex h-16 w-full items-center justify-between rounded-xl px-3.5 sm:h-20"
+        style={{ backgroundColor: s.bg }}
       >
-        {emoji}
-      </div>
-      <p className="mt-2.5 truncate text-xs font-semibold text-[var(--color-fg)] sm:text-sm">{title}</p>
-      <div className="mt-1 flex items-center justify-between">
-        <span className="font-display text-sm font-bold sm:text-base" style={{ color: accent }}>{price}</span>
-        <span
-          className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
-          style={{ backgroundColor: `${accent}1A`, color: accent }}
-        >
-          New
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: s.color }}>
+          {tag}
         </span>
+        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+      </div>
+      <p className="mt-3 truncate text-xs font-bold text-[var(--color-fg)] sm:text-sm">{title}</p>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="font-mono text-sm font-semibold sm:text-base" style={{ color: s.color }}>
+          {price}
+        </span>
+        {original && (
+          <span className="font-mono text-[11px] text-[var(--color-muted)]/65 line-through">
+            {original}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -32,185 +42,204 @@ function FloatingListingCard({ className = '', accent, emoji, title, price, dela
 
 const FEATURES = [
   {
-    title: 'Browse & discover',
-    desc: 'Filter by category, location, price, and keyword — new listings surface automatically.',
+    num: '01',
+    title: 'Curated local discovery',
+    desc: 'Instant debounced search across categories, neighborhoods, and price ranges with smart sorting.',
+    tone: 'teal',
   },
   {
-    title: 'Chat, then decide',
-    desc: 'Message sellers directly on the listing, negotiate a price, and pick up right where you left off.',
+    num: '02',
+    title: 'Negotiate like a human',
+    desc: 'Send private offers right inside chat. Accepted prices apply automatically at checkout — just for you.',
+    tone: 'amber',
   },
   {
-    title: 'Checkout with Stripe',
-    desc: 'Real test-mode payments, delivery details captured up front, orders tracked for both sides.',
+    num: '03',
+    title: 'Protected checkout',
+    desc: 'Idempotent payments via Stripe, pickup spot selection, and order tracking for both buyer and seller.',
+    tone: 'mint',
   },
 ];
 
 export default function Frontpage() {
   const { isLoggedIn, mode } = useAuth();
   const navigate = useNavigate();
-  const [soundOn, setSoundOn] = useState(false);
 
-  const ctaLabel = isLoggedIn ? (mode ? 'Enter marketplace' : 'Choose your mode') : 'Get started';
+  const ctaLabel = isLoggedIn ? (mode ? 'Enter marketplace' : 'Choose your mode') : 'Get started free';
   const ctaTo = isLoggedIn ? (mode ? '/browse' : '/choose-role') : '/login';
 
-  const scrollToFeatures = () => {
-    document.getElementById('frontpage-features')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <div className="relative">
-      {/* ---- Hero ---- */}
-      <section className="relative flex min-h-screen flex-col overflow-hidden">
-        {/* Ambient backdrop — a tri-color wash (green / blue / violet), soft and layered */}
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[var(--color-bg)]">
-          <div className="absolute left-[8%] top-[4%] h-[42vh] w-[42vw] rounded-[100%] bg-[#16A34A]/[0.07] blur-[100px]" />
-          <div className="absolute right-[6%] top-[10%] h-[46vh] w-[46vw] rounded-[100%] bg-[#2563EB]/[0.07] blur-[110px]" />
-          <div className="absolute bottom-0 left-1/2 h-[40vh] w-[55vw] -translate-x-1/2 rounded-[100%] bg-[#7C3AED]/[0.06] blur-[100px]" />
-          <div className="accent-ring left-1/2 top-1/2 hidden h-[38rem] w-[38rem] -translate-x-1/2 -translate-y-1/2 sm:block" />
-          <div className="accent-ring left-1/2 top-1/2 hidden h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 sm:block" />
+    <div className="relative overflow-x-hidden">
+      {/* ── Hero ──────────────────────────────────────────────── */}
+      <section className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col px-5 sm:px-8">
+        {/* Ambient teal / mint / amber wash */}
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          <div className="absolute -left-24 top-10 h-[32rem] w-[32rem] rounded-full bg-[#5EEAD4]/22 blur-[120px]" />
+          <div className="absolute -right-24 top-24 h-[34rem] w-[34rem] rounded-full bg-[#0F766E]/10 blur-[130px]" />
+          <div className="absolute bottom-10 left-1/3 h-[26rem] w-[26rem] rounded-full bg-[#F59E0B]/12 blur-[120px]" />
         </div>
 
-        {/* Top bar */}
-        <header className="relative z-10 flex items-center justify-between px-5 py-6 sm:px-10 sm:py-8">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <img src={logoMark} alt="" className="h-6 w-auto" />
-            <Link to="/browse" className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-fg)]/70 hover:text-[var(--color-fg)]">
+        {/* Minimal brand bar */}
+        <header className="flex items-center justify-between py-6 sm:py-8">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-mint)]/70 bg-white/90 p-1.5 shadow-sm">
+              <img src={logoMark} alt="Mol-Bhaav" width="28" height="28" className="h-full w-full object-contain" />
+            </div>
+            <div className="leading-none">
+              <span className="block font-display text-xl tracking-tight grad-text">Mol-Bhaav</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-amber)]">
+                Marketplace
+              </span>
+            </div>
+          </Link>
+
+          <nav className="flex items-center gap-3 sm:gap-5">
+            <Link
+              to="/browse"
+              className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-muted)] transition hover:text-[var(--color-accent-deep)]"
+            >
               Browse
             </Link>
-            <span className="hidden text-[11px] uppercase tracking-[0.2em] text-[var(--color-fg)]/35 sm:inline">
-              Buy · Sell · Chat
-            </span>
-          </div>
-
-          <div className="flex items-center gap-5 sm:gap-7">
-            <button
-              type="button"
-              onClick={() => setSoundOn((v) => !v)}
-              className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-fg)]/70 transition hover:text-[var(--color-fg)]"
-              aria-pressed={soundOn}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                {soundOn ? (
-                  <path d="M3 10v4h4l5 4V6L7 10H3zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" />
-                ) : (
-                  <path d="M3 10v4h4l5 4V6L7 10H3zM16 9l5 6M21 9l-5 6" />
-                )}
-              </svg>
-              <span className="hidden sm:inline">Sound</span>
-            </button>
-            <button
-              type="button"
-              onClick={scrollToFeatures}
-              className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-fg)]/70 transition hover:text-[var(--color-fg)]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-fg)]/70" />
-              Menu
-            </button>
-          </div>
+            <Button size="sm" onClick={() => navigate(ctaTo)}>
+              {isLoggedIn ? 'Dashboard' : 'Sign in'}
+            </Button>
+          </nav>
         </header>
 
-        {/* Wordmark */}
-        <div className="relative z-10 mt-2 text-center sm:mt-4">
-          <span className="fade-up mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-fg)]/60 shadow-[0_1px_2px_rgba(23,23,23,0.04)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
-            The marketplace that talks back
-          </span>
-          <h1 className="font-display leading-[0.95] tracking-tight">
-            <span className="hero-grad-text block text-[15vw] sm:text-[8rem] lg:text-[9rem]">Mol-Bhaav</span>
-          </h1>
-          <p className="mx-auto mt-4 flex max-w-xs items-center justify-center gap-3 text-[2.6vw] font-semibold uppercase text-[var(--color-fg)]/60 sm:max-w-none sm:gap-4 sm:text-xs" style={{ letterSpacing: '0.25em' }}>
-            <span className="h-px w-6 bg-[var(--color-fg)]/25 sm:w-10" />
-            Where every price is a <span className="hero-grad-text">conversation</span>
-            <span className="h-px w-6 bg-[var(--color-fg)]/25 sm:w-10" />
-          </p>
-        </div>
+        {/* Split editorial hero */}
+        <div className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-12">
+          <div className="fade-up max-w-2xl">
+            <Badge tone="teal" className="mb-5 px-3.5 py-1.5 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
+              Where every price is a conversation
+            </Badge>
 
-        {/* Floating listing cards, centerpiece — grounded, tangible, instead of an abstract cube */}
-        <div className="relative z-10 flex flex-1 items-center justify-center py-10 sm:py-14">
-          <div className="relative h-64 w-full max-w-xl sm:h-80">
+            <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.25rem]">
+              Buy smart. Sell fast.{' '}
+              <span className="hero-grad-text block">Agree on your price.</span>
+            </h1>
+
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--color-muted)] sm:text-lg">
+              Mol-Bhaav brings the warmth of real bargaining to a calm, modern marketplace.
+              Chat directly with owners, lock in a private deal, and check out safely.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Button size="lg" onClick={() => navigate(ctaTo)}>
+                {ctaLabel} →
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => navigate('/browse')}>
+                Explore listings
+              </Button>
+            </div>
+
+            <div className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-[var(--color-border)] pt-6">
+              <div>
+                <div className="font-display text-xl grad-text sm:text-2xl">Argon2id</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Protected auth</div>
+              </div>
+              <div>
+                <div className="font-display text-xl amber-text sm:text-2xl">1-on-1</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Private offers</div>
+              </div>
+              <div>
+                <div className="font-display text-xl grad-text sm:text-2xl">WebP</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Fast imagery</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right centerpiece: floating deals + live bargain preview */}
+          <div className="relative flex min-h-[340px] items-center justify-center sm:min-h-[420px]">
+            <div className="accent-ring h-72 w-72 sm:h-96 sm:w-96" />
+            <div className="accent-ring h-56 w-56 sm:h-72 sm:w-72" />
+
             <FloatingListingCard
-              className="left-[6%] top-[52%] -translate-y-1/2 -rotate-6 sm:left-[14%]"
-              accent="#16A34A"
-              emoji="📷"
-              title="Vintage Film Camera"
-              price="₹2,499"
+              className="left-0 top-6 -rotate-3 sm:left-4"
+              tone="teal"
+              tag="Electronics"
+              title="Sony WH-1000XM4"
+              price="₹11,500"
+              original="₹14,000"
               delay="0s"
             />
+
             <FloatingListingCard
-              className="left-1/2 top-[8%] -translate-x-1/2 rotate-2"
-              accent="#2563EB"
-              emoji="🎧"
-              title="Studio Headphones"
-              price="₹4,200"
-              delay="1.4s"
-              featured
+              className="right-0 bottom-8 rotate-3 sm:right-4"
+              tone="amber"
+              tag="Deal Accepted"
+              title="Teak Study Desk"
+              price="₹5,200"
+              original="₹6,500"
+              delay="1.8s"
             />
-            <FloatingListingCard
-              className="right-[6%] top-[58%] -translate-y-1/2 rotate-3 sm:right-[14%]"
-              accent="#7C3AED"
-              emoji="🛋️"
-              title="Mid-Century Chair"
-              price="₹6,800"
-              delay="2.8s"
-            />
+
+            {/* Mini interactive conversation card */}
+            <div className="glass relative z-10 w-full max-w-[290px] rounded-3xl p-5 shadow-xl">
+              <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+                <span className="text-xs font-bold text-[var(--color-fg)]">Live Negotiation</span>
+                <Badge tone="amber">Agreed</Badge>
+              </div>
+              <div className="space-y-2.5 text-xs">
+                <div className="w-[85%] rounded-2xl rounded-bl-sm bg-[var(--color-surface-mint)] px-3 py-2 text-[var(--color-fg)]">
+                  Can we do ₹11,500 with metro pickup?
+                </div>
+                <div className="ml-auto w-[80%] rounded-2xl rounded-br-sm border border-[var(--color-amber)]/35 bg-[var(--color-amber-soft)] px-3 py-2 font-semibold text-[var(--color-amber-deep)]">
+                  Offer accepted · ₹11,500
+                </div>
+                <div className="ml-auto w-[72%] rounded-2xl rounded-br-sm bg-[var(--color-accent)] px-3 py-2 font-medium text-white">
+                  Deal! Locked just for you.
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-
-        {/* CTA + scroll indicator */}
-        <div className="relative z-10 flex flex-col items-center gap-10 pb-10 sm:pb-14">
-          <button
-            type="button"
-            onClick={() => navigate(ctaTo)}
-            className="btn-grad rounded-full px-8 py-3 text-sm font-semibold uppercase tracking-widest"
-          >
-            {ctaLabel}
-          </button>
-
-          <button
-            type="button"
-            onClick={scrollToFeatures}
-            className="group flex flex-col items-center gap-2 text-[var(--color-fg)]/50 transition hover:text-[var(--color-fg)]/80"
-          >
-            <span className="text-[10px] font-semibold uppercase tracking-[0.3em]">Scroll down</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-bounce">
-              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
         </div>
       </section>
 
-      {/* ---- Features / how it works ---- */}
-      <section id="frontpage-features" className="relative mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <div className="fade-up mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-2xl sm:text-3xl">
-            One account, <GradWord>buy or sell</GradWord>
+      {/* ── How it works ─────────────────────────────────────── */}
+      <section id="frontpage-features" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <Badge tone="amber" className="mb-3">Simple by design</Badge>
+          <h2 className="font-display text-3xl sm:text-4xl text-[var(--color-fg)]">
+            One account, <GradWord>buy or</GradWord> <AmberWord>sell</AmberWord>
           </h2>
-          <p className="mt-3 text-[var(--color-fg)]/55">
-            Pick a mode after logging in and switch anytime — Mol-Bhaav adapts the whole app around it.
+          <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
+            Switch between Buying and Selling modes anytime — Mol-Bhaav tailors your navigation, cart, and order tools around what you need.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-3">
-          {FEATURES.map((f, i) => (
-            <div key={f.title} className="glass glass-hover fade-up relative overflow-hidden rounded-3xl p-7">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-accent)]/10 font-display text-sm font-bold text-[var(--color-accent)]">
-                {String(i + 1).padStart(2, '0')}
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="glass glass-hover relative overflow-hidden rounded-3xl p-7">
+              <div className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl font-display text-base font-bold ${
+                f.tone === 'amber'
+                  ? 'bg-[var(--color-amber-soft)] text-[var(--color-amber-deep)]'
+                  : f.tone === 'mint'
+                  ? 'bg-[var(--color-mint-soft)] text-[var(--color-accent-deep)]'
+                  : 'bg-[var(--color-surface-mint)] text-[var(--color-accent)]'
+              }`}>
+                {f.num}
               </div>
-              <h3 className="font-display text-lg">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-fg)]/55">{f.desc}</p>
+              <h3 className="font-display text-xl text-[var(--color-fg)]">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{f.desc}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-16 flex flex-col items-center gap-4 text-center">
-          <p className="text-[var(--color-fg)]/50">Ready to jump in?</p>
-          <button
-            type="button"
-            onClick={() => navigate(ctaTo)}
-            className="btn-grad rounded-full px-7 py-3 text-sm font-semibold"
-          >
-            {ctaLabel}
-          </button>
+        {/* Bottom CTA card */}
+        <div className="glass mt-16 flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#EBF6F3] via-[#FFFEFB] to-[#FEF3C7]/60 p-8 text-center sm:flex-row sm:p-12 sm:text-left">
+          <div>
+            <h3 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)]">
+              Ready to make your first <GradWord>fair deal</GradWord>?
+            </h3>
+            <p className="mt-2 text-sm text-[var(--color-muted)]">
+              Browse live listings now or create an account in under a minute.
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 shrink-0">
+            <Button size="lg" variant="amber" onClick={() => navigate('/browse')}>Browse now</Button>
+            <Button size="lg" onClick={() => navigate(ctaTo)}>{ctaLabel}</Button>
+          </div>
         </div>
       </section>
     </div>

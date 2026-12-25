@@ -1,30 +1,65 @@
-const { S3Client } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const multer = require('multer');
-const multerS3 = require('multer-s3');
+const { CircuitBreaker } = require('./platform/circuitBreaker');
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+]);
+
+const s3Breaker = new CircuitBreaker('aws-s3', {
+  failureThreshold: 3,
+  cooldownMs: 30000,
+  timeoutMs: 8000,
+});
+
+const hasS3Config = Boolean(
+  process.env.S3_BUCKET_NAME &&
+  process.env.AWS_ACCESS_KEY_ID &&
+  process.env.AWS_SECRET_ACCESS_KEY
+);
 
 const s3 = new S3Client({
   region: process.env.AWS_REGION || 'us-east-1',
-  // Credentials are picked up automatically from environment variables:
-  // AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (set these in your .env file)
+  maxAttempts: 2,
 });
 
+async function putObject(key, buffer, contentType = 'image/webp') {
+  if (!hasS3Config) {
+    throw new Error('S3 is not configured');
+  }
+  const bucket = process.env.S3_BUCKET_NAME;
+  const region = process.env.AWS_REGION || 'us-east-1';
+
+  await s3Breaker.exec(async () => {
+    await s3.send(new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: 'public, max-age=31536000, immutable',
+    }));
+  });
+
+  return `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
+}
+
+// Memory storage so sharp can convert every uploaded photo to WebP before upload
 const upload = multer({
-  storage: multerS3({
-    s3,
-    bucket: process.env.S3_BUCKET_NAME,
-    contentType: multerS3.AUTO_CONTENT_TYPE,
-    key: (req, file, cb) => {
-      const uniqueName = `listings/${Date.now()}-${file.originalname}`;
-      cb(null, uniqueName);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max per image
-  fileFilter: (req, file, cb) => {
-    if (!file.mimetype.startsWith('image/')) {
-      return cb(new Error('Only image files are allowed'));
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 6 * 1024 * 1024, // 6MB max
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_IMAGE_TYPES.has(file.mimetype)) {
+      return cb(new Error('Only JPEG, PNG, WebP, GIF, or AVIF images are allowed'));
     }
     cb(null, true);
   },
 });
 
-module.exports = { upload };
+module.exports = { upload, putObject, hasS3Config, s3Breaker };

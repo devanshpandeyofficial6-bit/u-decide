@@ -1,0 +1,29 @@
+groups:
+  - name: molbhaav_slo_alerts
+    rules:
+      - alert: HighApiP95Latency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket[5m])) by (le, service, route)) > 500
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 API latency on {{ $labels.service }} ({{ $labels.route }})"
+          description: "p95 latency exceeded 500ms for 3 minutes (current: {{ $value }}ms)."
+
+      - alert: HighApiErrorRate
+        expr: (sum(rate(http_errors_total[5m])) by (service) / clamp_min(sum(rate(http_requests_total[5m])) by (service), 1)) > 0.02
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Elevated 5xx error rate on {{ $labels.service }}"
+          description: "5xx error rate exceeded 2% over 5 minutes."
+
+      - alert: CircuitBreakerOpen
+        expr: circuit_breaker_state == 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Circuit breaker OPEN for {{ $labels.dependency }} on {{ $labels.service }}"
+          description: "Dependency calls are currently failing fast."

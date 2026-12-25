@@ -1,30 +1,47 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Playfair Display', 'Georgia', serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Premium light theme surfaces */
-  --color-bg: #FAFAFA;
-  --color-card: #FFFFFF;
-  --color-fg: #171717;
-  --color-border: #E5E5E5;
+  /* Mol-Bhaav Brand System: Teal · Mint · Warm Off-White · Warm Amber */
+  --color-bg: #F6F5F0;
+  --color-card: #FFFEFB;
+  --color-surface: #FFFFFF;
+  --color-surface-mint: #EBF6F3;
+  --color-fg: #102A27;
+  --color-muted: #526B67;
+  --color-border: #D9E5E1;
 
-  /* Brand accent (with tonal steps for depth, still monochrome-orange) */
-  --color-accent: #F97316;
-  --color-accent-hover: #EA6A0C;
-  --color-accent-deep: #C2410C;
-  --color-accent-light: #FDBA74;
+  /* Primary Teal */
+  --color-accent: #0F766E;
+  --color-accent-hover: #0D645E;
+  --color-accent-deep: #115E59;
+  --color-accent-light: #14B8A6;
 
-  /* Semantic colors */
-  --color-sale: #DC2626;
-  --color-success: #16A34A;
+  /* Fresh Mint */
+  --color-mint: #5EEAD4;
+  --color-mint-soft: #CCFBF1;
+
+  /* Warm Amber */
+  --color-amber: #D97706;
+  --color-amber-bright: #F59E0B;
+  --color-amber-soft: #FEF3C7;
+  --color-amber-deep: #B45309;
+
+  /* Semantic */
+  --color-sale: #C2410C;
+  --color-success: #0F766E;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
 }
 
 html, body, #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -32,12 +49,13 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
 }
 
-/* Soft, warm ambient depth — a whisper of the brand color, not a loud glow */
+/* Soft editorial ambient wash: teal + mint + warm amber on alabaster off-white */
 body::before {
   content: '';
   position: fixed;
@@ -45,12 +63,13 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(48vw 42vh at 85% -8%, rgba(249,115,22,0.07), transparent 60%),
-    radial-gradient(40vw 40vh at -5% 25%, rgba(249,115,22,0.05), transparent 60%),
+    radial-gradient(50vw 42vh at 90% -6%, rgba(94, 234, 212, 0.20), transparent 62%),
+    radial-gradient(42vw 38vh at -4% 18%, rgba(15, 118, 110, 0.08), transparent 62%),
+    radial-gradient(36vw 34vh at 80% 90%, rgba(245, 158, 11, 0.09), transparent 65%),
     var(--color-bg);
 }
 
-/* Faint dot grain for texture, barely-there */
+/* Subtle paper grain dot texture */
 body::after {
   content: '';
   position: fixed;
@@ -58,112 +77,177 @@ body::after {
   z-index: -1;
   pointer-events: none;
   opacity: 0.45;
-  background-image: radial-gradient(rgba(23,23,23,0.035) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image: radial-gradient(rgba(16, 42, 39, 0.032) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 ::selection {
-  background: rgba(249, 115, 22, 0.18);
+  background: rgba(94, 234, 212, 0.42);
+  color: var(--color-fg);
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(23,23,23,0.14); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(23,23,23,0.24); }
+::-webkit-scrollbar-thumb { background: rgba(15, 118, 110, 0.20); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(15, 118, 110, 0.36); }
 
-.font-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
 .font-mono { font-family: var(--font-mono); }
 
-/* Tonal orange gradient text — monochrome depth, not a rainbow */
+/* Brand gradient text: deep teal → luminous teal */
 .grad-text {
-  background-image: linear-gradient(100deg, var(--color-accent-deep), var(--color-accent) 60%, var(--color-accent-light));
+  background-image: linear-gradient(108deg, var(--color-accent-deep) 0%, var(--color-accent) 52%, var(--color-accent-light) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Homepage-only tri-color gradient text (green → blue → violet) — scoped to the hero, doesn't touch the brand accent used elsewhere */
+/* Warm amber highlight text for bargains & prices */
+.amber-text {
+  background-image: linear-gradient(110deg, var(--color-amber-deep) 0%, var(--color-amber) 55%, var(--color-amber-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero wordmark gradient: forest teal → bright teal → warm amber glint */
 .hero-grad-text {
-  background-image: linear-gradient(100deg, #16A34A, #2563EB 50%, #7C3AED);
+  background-image: linear-gradient(115deg, #115E59 0%, #0F766E 42%, #14B8A6 75%, #D97706 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Card surface — flat white, hairline border, layered soft shadow for real depth */
+/* Warm ivory card surface with hairline sage border & soft ambient shadow */
 .glass {
-  background: var(--color-card);
+  background: rgba(255, 254, 251, 0.92);
   border: 1px solid var(--color-border);
   box-shadow:
-    0 1px 2px rgba(23,23,23,0.04),
-    0 2px 6px rgba(23,23,23,0.03),
-    0 16px 40px -20px rgba(23,23,23,0.14);
+    0 1px 2px rgba(16, 42, 39, 0.04),
+    0 4px 12px -4px rgba(16, 42, 39, 0.05),
+    0 18px 40px -24px rgba(15, 118, 110, 0.14);
 }
 
 .glass-hover {
-  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  transition: border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .glass-hover:hover {
-  border-color: rgba(249,115,22,0.4);
-  transform: translateY(-4px);
+  border-color: rgba(15, 118, 110, 0.38);
+  transform: translateY(-3px);
   box-shadow:
-    0 1px 2px rgba(23,23,23,0.04),
-    0 20px 40px -18px rgba(23,23,23,0.16),
-    0 0 0 1px rgba(249,115,22,0.06);
+    0 2px 6px rgba(16, 42, 39, 0.05),
+    0 20px 36px -18px rgba(15, 118, 110, 0.20),
+    0 0 0 1px rgba(94, 234, 212, 0.35);
 }
 
-/* Primary CTA button — tonal gradient with a subtle sheen, feels premium not flat */
+/* Primary CTA — rich teal gradient */
 .btn-grad {
   position: relative;
-  background-image: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-deep) 100%);
-  color: #fff;
-  box-shadow: 0 6px 18px -6px rgba(249,115,22,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
-  transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+  background-image: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px -6px rgba(15, 118, 110, 0.50), inset 0 1px 0 rgba(204, 251, 241, 0.35);
+  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
-.btn-grad:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 12px 26px -8px rgba(249,115,22,0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
+.btn-grad:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 26px -8px rgba(15, 118, 110, 0.55), inset 0 1px 0 rgba(204, 251, 241, 0.4);
+}
 .btn-grad:active { transform: translateY(0); }
-.btn-grad:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-grad:disabled { opacity: 0.52; cursor: not-allowed; transform: none; box-shadow: none; }
 
-.hairline { border: 1px solid var(--color-border); }
+/* Secondary warm amber CTA — for bargain/offer & highlight actions */
+.btn-amber {
+  background-image: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px -6px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(254, 243, 199, 0.45);
+  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-amber:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 24px -8px rgba(217, 119, 6, 0.50);
+}
+.btn-amber:active { transform: translateY(0); }
 
+/* Brand price-tag pinhole accent */
 .tag-hole {
   position: absolute;
   top: 14px;
   left: 14px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 999px;
-  border: 2px solid var(--color-border);
+  border: 2px solid rgba(15, 118, 110, 0.25);
+  background: var(--color-bg);
   z-index: 2;
 }
 
-/* Soft accent ring — a decorative, understated flourish for hero/empty states */
 .accent-ring {
   position: absolute;
   border-radius: 999px;
-  border: 1px solid rgba(249,115,22,0.18);
+  border: 1px solid rgba(15, 118, 110, 0.12);
   pointer-events: none;
 }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(2deg); }
+/* Shimmer skeleton loader */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
-.animate-floaty { animation: floaty 7s ease-in-out infinite; }
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(220, 232, 228, 0.65) 25%,
+    rgba(235, 246, 243, 0.95) 50%,
+    rgba(220, 232, 228, 0.65) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.45s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-floaty { animation: floaty 6.5s ease-in-out infinite; }
 
 @keyframes spin-slow {
   from { transform: rotateY(0deg) rotateX(6deg); }
   to { transform: rotateY(360deg) rotateX(6deg); }
 }
 .animate-spin-slow {
-  animation: spin-slow 18s linear infinite;
+  animation: spin-slow 20s linear infinite;
   transform-style: preserve-3d;
 }
 
+/* Smooth GPU-accelerated page & reveal transitions */
 .fade-up {
-  animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both;
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-transition {
+  animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .page-transition,
+  .animate-floaty,
+  .animate-spin-slow,
+  .skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,19 +1,23 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import { Spinner } from './components/ui';
 
-import Frontpage from './pages/Frontpage';
-import Login from './pages/Login';
-import ChooseRole from './pages/ChooseRole';
-import Browse from './pages/Browse';
-import Sell from './pages/Sell';
-import MyListings from './pages/MyListings';
-import ListingDetail from './pages/ListingDetail';
-import Cart from './pages/Cart';
-import CheckoutDetails from './pages/CheckoutDetails';
-import CheckoutSuccess from './pages/CheckoutSuccess';
-import Messages from './pages/Messages';
-import Orders from './pages/Orders';
+// Route-level code splitting for fast initial bundle load
+const Frontpage = lazy(() => import('./pages/Frontpage'));
+const Login = lazy(() => import('./pages/Login'));
+const ChooseRole = lazy(() => import('./pages/ChooseRole'));
+const Browse = lazy(() => import('./pages/Browse'));
+const Sell = lazy(() => import('./pages/Sell'));
+const MyListings = lazy(() => import('./pages/MyListings'));
+const ListingDetail = lazy(() => import('./pages/ListingDetail'));
+const Cart = lazy(() => import('./pages/Cart'));
+const CheckoutDetails = lazy(() => import('./pages/CheckoutDetails'));
+const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'));
+const Messages = lazy(() => import('./pages/Messages'));
+const Orders = lazy(() => import('./pages/Orders'));
 
 const EXEMPT = ['/', '/choose-role', '/login', '/checkout-success'];
 
@@ -28,28 +32,36 @@ function RoleGate({ children }) {
 
 export default function App() {
   const location = useLocation();
-  // Frontpage and Login render their own headers, so the shared Navbar stays out of the way.
   const hasOwnHeader = location.pathname === '/login' || location.pathname === '/';
 
   return (
     <RoleGate>
-      {!hasOwnHeader && <Navbar />}
-      <Routes>
-        <Route path="/" element={<Frontpage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/choose-role" element={<ChooseRole />} />
-        <Route path="/browse" element={<Browse />} />
-        <Route path="/sell" element={<Sell />} />
-        <Route path="/my-listings" element={<MyListings />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/messages" element={<Messages />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/listing/:id" element={<ListingDetail />} />
-        <Route path="/checkout-details/listing/:id" element={<CheckoutDetails mode="listing" />} />
-        <Route path="/checkout-details/cart" element={<CheckoutDetails mode="cart" />} />
-        <Route path="/checkout-success" element={<CheckoutSuccess />} />
-        <Route path="*" element={<Navigate to="/browse" replace />} />
-      </Routes>
+      <div className="flex min-h-screen flex-col">
+        {!hasOwnHeader && <Navbar />}
+        <main className="flex-1">
+          <div key={location.pathname} className="page-transition">
+            <Suspense fallback={<Spinner />}>
+              <Routes location={location}>
+                <Route path="/" element={<Frontpage />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/choose-role" element={<ChooseRole />} />
+                <Route path="/browse" element={<Browse />} />
+                <Route path="/sell" element={<Sell />} />
+                <Route path="/my-listings" element={<MyListings />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/messages" element={<Messages />} />
+                <Route path="/orders" element={<Orders />} />
+                <Route path="/listing/:id" element={<ListingDetail />} />
+                <Route path="/checkout-details/listing/:id" element={<CheckoutDetails mode="listing" />} />
+                <Route path="/checkout-details/cart" element={<CheckoutDetails mode="cart" />} />
+                <Route path="/checkout-success" element={<CheckoutSuccess />} />
+                <Route path="*" element={<Navigate to="/browse" replace />} />
+              </Routes>
+            </Suspense>
+          </div>
+        </main>
+        {location.pathname !== '/login' && <Footer />}
+      </div>
     </RoleGate>
   );
 }

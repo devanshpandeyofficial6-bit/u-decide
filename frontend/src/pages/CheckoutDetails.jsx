@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
-import { Field, Input, Textarea, Select, Button, ErrorText, EmptyState, Spinner, GradWord } from '../components/ui';
+import {
+  Field,
+  Input,
+  Textarea,
+  Select,
+  Button,
+  ErrorText,
+  EmptyState,
+  ListRowSkeleton,
+  ImageWithFallback,
+  GradWord,
+  Badge,
+} from '../components/ui';
 import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
 function getSavedShipping() {
-  try { return JSON.parse(localStorage.getItem('tagg_shipping') || 'null'); } catch { return null; }
+  try { return JSON.parse(localStorage.getItem('molbhaav_shipping') || localStorage.getItem('tagg_shipping') || 'null'); } catch { return null; }
 }
 function saveShipping(phone, address) {
-  localStorage.setItem('tagg_shipping', JSON.stringify({ phone, address }));
+  localStorage.setItem('molbhaav_shipping', JSON.stringify({ phone, address }));
 }
 
 export default function CheckoutDetails({ mode: checkoutMode }) {
-  // checkoutMode: 'listing' | 'cart'
   const { id: listingId } = useParams();
   const { auth, isLoggedIn, mode } = useAuth();
   const { cartIds } = useCart();
-  const navigate = useNavigate();
 
   const [items, setItems] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -27,33 +37,26 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Uses POST /batch so cart checkout resolves all items + negotiated prices in 1 query!
   useEffect(() => {
     if (!isLoggedIn || mode === 'seller') return;
-    const withEffectivePrice = async (listing) => {
-      let effectivePrice = Number(listing.price);
-      try {
-        const negotiated = await apiFetch(`${API.listings}/${listing.id}/negotiated-price/${auth.id}`);
-        effectivePrice = Number(negotiated.price);
-      } catch { /* none */ }
-      return { ...listing, effectivePrice };
-    };
-
     (async () => {
       try {
+        const ids = checkoutMode === 'listing' ? [listingId] : cartIds;
+        if (!ids || ids.length === 0) { setLoadError('EMPTY_CART'); return; }
+        const { listings } = await apiFetch(`${API.listings}/batch`, {
+          method: 'POST',
+          body: JSON.stringify({ ids }),
+        });
+
         if (checkoutMode === 'listing') {
-          const listing = await apiFetch(`${API.listings}/${listingId}`);
-          if (listing.is_sold) { setLoadError('Sorry, that listing was just sold.'); return; }
-          if (String(listing.user_id) === String(auth.id)) { setLoadError("That's your own listing — you can't buy it."); return; }
-          setItems([await withEffectivePrice(listing)]);
+          const item = listings?.[0];
+          if (!item) { setLoadError('Listing not found.'); return; }
+          if (item.is_sold) { setLoadError('Sorry, that listing was just sold.'); return; }
+          if (String(item.user_id) === String(auth.id)) { setLoadError("That's your own listing — you can't buy it."); return; }
+          setItems([item]);
         } else {
-          const results = await Promise.all(cartIds.map(async (cid) => {
-            try {
-              const listing = await apiFetch(`${API.listings}/${cid}`);
-              if (listing.is_sold) return null;
-              return await withEffectivePrice(listing);
-            } catch { return null; }
-          }));
-          const filtered = results.filter(Boolean);
+          const filtered = (listings || []).filter((l) => !l.is_sold);
           if (filtered.length === 0) { setLoadError('EMPTY_CART'); return; }
           setItems(filtered);
         }
@@ -73,15 +76,39 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
   if (mode === 'seller') {
     return (
       <RestrictedNotice>
-        You're currently in selling mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to buying</Link> to check out.
+        You’re currently in selling mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to buying</Link> to check out.
       </RestrictedNotice>
     );
   }
   if (loadError === 'EMPTY_CART') {
-    return <div className="mx-auto max-w-2xl px-5 py-16"><EmptyState>Your cart is empty — <Link to="/cart" className="grad-text font-semibold">go back to your cart</Link>.</EmptyState></div>;
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-16">
+        <EmptyState
+          title="Your cart is empty"
+          description="Add an item to your cart before checking out."
+          action={<Link to="/cart"><Button variant="outline">Back to cart</Button></Link>}
+        />
+      </div>
+    );
   }
-  if (loadError) return <div className="mx-auto max-w-2xl px-5 py-16"><EmptyState>{loadError}</EmptyState></div>;
-  if (!items) return <Spinner />;
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-16">
+        <EmptyState
+          title="Checkout unavailable"
+          description={loadError}
+          action={<Link to="/browse"><Button variant="outline">Back to browse</Button></Link>}
+        />
+      </div>
+    );
+  }
+  if (!items) {
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-10">
+        <ListRowSkeleton count={3} />
+      </div>
+    );
+  }
 
   const total = items.reduce((sum, l) => sum + Number(l.effectivePrice), 0);
   const pickupLocations = checkoutMode === 'listing'
@@ -104,13 +131,17 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
     try {
       const deliveryMethod = isPickup ? 'pickup' : 'delivery';
       const body = checkoutMode === 'listing'
-        ? { buyerId: auth.id, buyerName, buyerPhone, buyerAddress, deliveryMethod, pickupLocation: isPickup ? form.pickupLocation : undefined }
-        : { buyerId: auth.id, listingIds: items.map((i) => i.id), buyerName, buyerPhone, buyerAddress };
+        ? { buyerName, buyerPhone, buyerAddress, deliveryMethod, pickupLocation: isPickup ? form.pickupLocation : undefined }
+        : { listingIds: items.map((i) => i.id), buyerName, buyerPhone, buyerAddress };
       const endpoint = checkoutMode === 'listing'
         ? `${API.listings}/${listingId}/checkout`
         : `${API.listings}/checkout/cart`;
 
-      const { url } = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(body) });
+      const { url } = await apiFetch(endpoint, {
+        method: 'POST',
+        idempotent: true,
+        body: JSON.stringify(body),
+      });
       if (!isPickup) saveShipping(buyerPhone, buyerAddress);
       window.location.href = url;
     } catch (err) {
@@ -120,25 +151,29 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8">
-      <div className="glass fade-up relative overflow-hidden rounded-3xl p-8">
-        <div className="tag-hole" />
-        <h1 className="font-display text-2xl sm:text-3xl">Delivery &amp; <GradWord>contact</GradWord> details</h1>
-        <p className="mt-1 text-sm text-[var(--color-fg)]/50">The seller needs this to get your item to you — you'll go to payment right after.</p>
+    <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
+      <div className="glass fade-up relative overflow-hidden rounded-3xl p-6 sm:p-9">
+        <Badge tone="teal" className="mb-3">Protected Checkout</Badge>
+        <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)]">
+          Delivery &amp; <GradWord>contact</GradWord> details
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+          Protected with idempotency keys so you can never be double-charged.
+        </p>
 
-        <div className="mt-6 space-y-2 rounded-2xl border border-[var(--color-fg)]/[0.06] bg-[var(--color-fg)]/[0.02] p-4">
+        <div className="mt-6 space-y-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 p-4">
           {items.map((item) => (
             <div key={item.id} className="flex items-center gap-3">
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--color-fg)]/[0.04]">
-                {item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" /> : null}
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white">
+                <ImageWithFallback src={item.image_thumb_url || item.image_url} alt={item.title} />
               </div>
-              <span className="flex-1 truncate text-sm text-[var(--color-fg)]/80">{item.title}</span>
-              <span className="text-sm font-semibold grad-text">{formatPrice(item.effectivePrice)}</span>
+              <span className="flex-1 truncate text-sm font-medium text-[var(--color-fg)]">{item.title}</span>
+              <span className="font-mono text-sm font-bold grad-text">{formatPrice(item.effectivePrice)}</span>
             </div>
           ))}
-          <div className="mt-2 flex items-center justify-between border-t border-[var(--color-fg)]/[0.06] pt-2 text-sm font-semibold">
+          <div className="mt-2 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-sm font-bold">
             <span>Total</span>
-            <span className="grad-text">{formatPrice(total)}</span>
+            <span className="font-mono text-lg grad-text">{formatPrice(total)}</span>
           </div>
         </div>
 
@@ -151,12 +186,12 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           </Field>
 
           {pickupLocations.length > 0 && (
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-2">
+            <div className="flex flex-wrap gap-3 text-sm">
+              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-4 py-2 font-medium">
                 <input type="radio" checked={!isPickup} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'delivery' }))} />
-                Deliver to my location
+                Deliver to my address
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-4 py-2 font-medium">
                 <input type="radio" checked={isPickup} onChange={() => setForm((f) => ({ ...f, deliveryMethod: 'pickup' }))} />
                 Pick up myself
               </label>
@@ -171,19 +206,16 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
             <div>
               <Field label="Pickup spot">
                 <Select value={form.pickupLocation} onChange={(e) => setForm((f) => ({ ...f, pickupLocation: e.target.value }))}>
-                  <option value="">Choose a spot</option>
+                  <option value="">Choose a seller pickup spot</option>
                   {pickupLocations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
                 </Select>
               </Field>
-              <p className="mt-2 text-xs text-[var(--color-fg)]/40">Arrange the exact pickup time with the seller.</p>
-              <Link to={`/listing/${listingId}?focus=chat`} className="mt-3 block">
-                <Button type="button" variant="outline" className="w-full">Message the seller</Button>
-              </Link>
+              <p className="mt-2 text-xs text-[var(--color-muted)]">Coordinate the exact time directly with the seller in chat.</p>
             </div>
           )}
 
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Redirecting to payment…' : 'Continue to payment'}
+          <Button type="submit" size="lg" disabled={busy} className="w-full">
+            {busy ? 'Opening Stripe Checkout…' : 'Continue to payment →'}
           </Button>
           <ErrorText>{error}</ErrorText>
         </form>

@@ -1,85 +1,209 @@
-version: "3.8"
-
 services:
   postgres:
     restart: unless-stopped
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: postgres
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   mongo:
     restart: unless-stopped
     image: mongo:7
-    ports:
-      - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Horizontally scalable stateless microservices:
+  #   docker compose up --build --scale user-service=2 --scale listing-service=3 --scale chat-service=2
   user-service:
     restart: unless-stopped
     build: ./services/user-service
-    ports:
-      - "3001:3001"
     environment:
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3001
+      SERVICE_NAME: user-service
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: postgres
-      DB_PASSWORD: postgres
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       DB_NAME: users_db
-      JWT_SECRET: dev-secret-change-me
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-in-prod}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ALLOWED_ORIGINS: ${FRONTEND_URL:-http://localhost:8080}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   listing-service:
     restart: unless-stopped
     build: ./services/listing-service
-    ports:
-      - "3002:3002"
     environment:
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3002
+      SERVICE_NAME: listing-service
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: postgres
-      DB_PASSWORD: postgres
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       DB_NAME: listings_db
-      AWS_REGION: ${AWS_REGION}
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      S3_BUCKET_NAME: ${S3_BUCKET_NAME}
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
-      FRONTEND_URL: http://localhost:8080
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-in-prod}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      ALLOWED_ORIGINS: ${FRONTEND_URL:-http://localhost:8080}
+      ASYNC_IMAGE_JOBS: ${ASYNC_IMAGE_JOBS:-true}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - listing_uploads:/app/uploads
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Dedicated BullMQ background worker for WebP image processing & order notifications
+  listing-worker:
+    restart: unless-stopped
+    build: ./services/listing-service
+    command: ["node", "src/worker.js"]
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: listing-worker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_NAME: listings_db
+      REDIS_URL: redis://redis:6379
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - listing_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   chat-service:
     restart: unless-stopped
     build: ./services/chat-service
-    ports:
-      - "3003:3003"
     environment:
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3003
+      SERVICE_NAME: chat-service
       MONGO_URI: mongodb://mongo:27017/chat_db
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-in-prod}
+      ALLOWED_ORIGINS: ${FRONTEND_URL:-http://localhost:8080}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   frontend:
     restart: unless-stopped
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_USERS_API: /api/users
+        VITE_LISTINGS_API: /api/listings
+        VITE_CHAT_API: /api/chat
+
+  # Single-origin Nginx load balancer + Brotli edge proxy
+  gateway:
+    restart: unless-stopped
+    build: ./gateway
     ports:
-      - "8080:80"
+      - "${GATEWAY_PORT:-8080}:80"
     depends_on:
       - user-service
       - listing-service
       - chat-service
+      - frontend
+
+  # Optional automated backup sidecar: docker compose --profile backups up -d
+  backup:
+    profiles: ["backups"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: 7
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - db_backups:/backups
+    entrypoint: ["/bin/sh", "-c", "while true; do /bin/sh /backup.sh; sleep 86400; done"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Optional Prometheus p95 latency monitoring: docker compose --profile monitoring up -d
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      - gateway
+
+  # Optional OpenTelemetry / Jaeger collector: docker compose --profile tracing up -d
+  jaeger:
+    profiles: ["tracing"]
+    image: jaegertracing/all-in-one:1.61
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "4318:4318"   # OTLP HTTP receiver
 
 volumes:
   postgres_data:
   mongo_data:
+  redis_data:
+  listing_uploads:
+  db_backups:

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
-import { PageHeader, StatCard, EmptyState, Spinner, GradWord } from '../components/ui';
+import { PageHeader, StatCard, EmptyState, ListingGridSkeleton, Button, GradWord } from '../components/ui';
 import ListingCard from '../components/ListingCard';
 import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
@@ -25,7 +25,7 @@ export default function MyListings() {
           apiFetch(`${API.listings}/orders/earnings/${auth.id}`),
           apiFetch(`${API.listings}/mine/${auth.id}`),
         ]);
-        if (!cancelled) { setEarnings(e); setListings(l); }
+        if (!cancelled) { setEarnings(e); setListings(l || []); }
       } catch (err) {
         if (!cancelled) showToast(err.message, true);
       } finally {
@@ -39,27 +39,36 @@ export default function MyListings() {
   if (mode !== 'seller') {
     return (
       <RestrictedNotice>
-        You're currently in buying mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to selling</Link> to manage your listings.
+        You’re currently in buying mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to selling</Link> to manage your listings.
       </RestrictedNotice>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-      <PageHeader eyebrow="Seller" title={<>My <GradWord>listings</GradWord></>} sub="Everything you've tagged for sale — active and sold." />
+    <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+      <PageHeader
+        eyebrow="Seller Hub"
+        title={<>My <GradWord>listings</GradWord></>}
+        sub="Manage your active items, track sales, and review lifetime earnings."
+        action={<Link to="/sell"><Button variant="amber">+ Post listing</Button></Link>}
+      />
 
       {loading ? (
-        <Spinner />
+        <ListingGridSkeleton count={4} />
       ) : (
         <>
           {earnings && (
             <div className="mb-8 grid grid-cols-2 gap-4 sm:max-w-md">
-              <StatCard label="Total earned" value={formatPrice(earnings.total)} />
-              <StatCard label="Items sold" value={earnings.count} />
+              <StatCard label="Total earned" value={formatPrice(earnings.total)} tone="teal" />
+              <StatCard label="Items sold" value={earnings.count} tone="amber" />
             </div>
           )}
           {listings.length === 0 ? (
-            <EmptyState>You haven't posted anything yet — <Link to="/sell" className="grad-text font-semibold">tag something for sale</Link>.</EmptyState>
+            <EmptyState
+              title="No listings posted yet"
+              description="List your first item in under a minute with automatic WebP photo optimization."
+              action={<Link to="/sell"><Button variant="amber">Post your first item</Button></Link>}
+            />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {listings.map((l) => <ListingCard key={l.id} listing={l} />)}

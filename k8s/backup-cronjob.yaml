@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: molbhaav-db-backup
+spec:
+  schedule: "0 2 * * *" # Daily at 02:00 UTC
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-backup
+              image: postgres:16-alpine
+              env:
+                - name: POSTGRES_HOST
+                  value: postgres
+                - name: POSTGRES_USER
+                  value: postgres
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials
+                      key: password
+                - name: BACKUP_DIR
+                  value: /backups
+                - name: RETENTION_DAYS
+                  value: "7"
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  TS=$(date -u +%Y%m%dT%H%M%SZ)
+                  mkdir -p /backups
+                  for DB in users_db listings_db; do
+                    pg_dump -h "$POSTGRES_HOST" -U "$POSTGRES_USER" --clean --if-exists "$DB" | gzip -9 > "/backups/${DB}_${TS}.sql.gz"
+                    sha256sum "/backups/${DB}_${TS}.sql.gz" > "/backups/${DB}_${TS}.sql.gz.sha256"
+                  done
+                  find /backups -type f -mtime +7 -delete
+              volumeMounts:
+                - name: backup-storage
+                  mountPath: /backups
+          volumes:
+            - name: backup-storage
+              persistentVolumeClaim:
+                claimName: molbhaav-backups-pvc
