@@ -187,44 +187,50 @@ body {
   transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
 }
 
-/* Animated ambient editorial aurora mesh reacting to active role */
+/* Dreamy blurred ambient aura behind content so foreground typography pops */
 body::before {
   content: '';
   position: fixed;
-  inset: -10%;
+  inset: -14%;
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(45vw 40vh at 88% 4%, var(--glow-a), transparent 62%),
-    radial-gradient(42vw 38vh at 4% 20%, var(--glow-b), transparent 62%),
-    radial-gradient(38vw 34vh at 72% 88%, var(--glow-c), transparent 65%),
+    radial-gradient(46vw 42vh at 86% 6%, var(--glow-a), transparent 60%),
+    radial-gradient(44vw 40vh at 8% 18%, var(--glow-b), transparent 60%),
+    radial-gradient(42vw 38vh at 68% 84%, var(--glow-c), transparent 62%),
+    radial-gradient(30vw 28vh at 30% 62%, var(--glow-a), transparent 65%),
     var(--color-bg);
+  filter: blur(56px) saturate(1.15);
   transition: background 0.65s ease;
-  animation: auroraDrift 18s ease-in-out infinite alternate;
+  animation: auroraDrift 20s ease-in-out infinite alternate;
 }
 
-/* Tactile editorial background texture: fine micro-grain + subtle drafting dot grid */
+/* Softly blurred tactile grain + barely-there dot grid veil */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 0.42;
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
   background-image:
-    radial-gradient(rgba(var(--accent-rgb), 0.13) 1px, transparent 1px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
-  background-size: 26px 26px, 180px 180px;
+    radial-gradient(rgba(var(--accent-rgb), 0.11) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E");
+  background-size: 28px 28px, 180px 180px;
   background-repeat: repeat, repeat;
   transition: opacity 0.45s ease;
 }
 
 html[data-theme="dark"] body::after {
-  opacity: 0.65;
+  opacity: 0.38;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   background-image:
-    radial-gradient(rgba(var(--accent-rgb), 0.16) 1px, transparent 1px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E");
-  background-size: 26px 26px, 180px 180px;
+    radial-gradient(rgba(var(--accent-rgb), 0.14) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+  background-size: 28px 28px, 180px 180px;
 }
 
 ::selection {
