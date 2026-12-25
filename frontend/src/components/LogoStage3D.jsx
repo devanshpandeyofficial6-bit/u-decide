@@ -34,7 +34,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
   const eHandColor = isSeller ? '#3BB8A1' : '#E89A2D';
 
   const dashColor = isSeller ? '#E89A2D' : '#3BB8A1';
-  const arrowColor = isSeller ? '#F3B353' : '#E89A2D';
+  const arrowColor = isSeller ? (isDark ? '#3BB8A1' : '#0D5C63') : '#E89A2D';
   const dotArcColor = isSeller ? '#E89A2D' : '#3BB8A1';
   const ballColor = '#E89A2D';
 

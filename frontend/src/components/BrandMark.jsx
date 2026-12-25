@@ -44,7 +44,7 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
   const dashColor = isSeller ? '#E89A2D' : '#3BB8A1';
   const dotArcColor = isSeller ? '#E89A2D' : '#3BB8A1';
   const centerDot = isSeller ? '#3BB8A1' : '#E89A2D';
-  const arrowColor = isSeller ? '#F3B353' : '#E89A2D';
+  const arrowColor = isSeller ? (isDark ? '#3BB8A1' : '#0D5C63') : '#E89A2D';
 
   const width = Math.round((height * 430) / 228);
 
