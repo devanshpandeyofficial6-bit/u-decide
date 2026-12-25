@@ -124,7 +124,7 @@ export default function Browse() {
       />
 
       {/* Category quick chips */}
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Categories">
+      <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Categories">
         {CATEGORIES.map((c) => {
           const active = filters.category === c.value;
           return (
@@ -179,7 +179,7 @@ export default function Browse() {
             )}
           </div>
 
-          <div className={`${mobileFiltersOpen ? 'grid' : 'hidden'} grid-cols-2 gap-2.5 sm:grid-cols-4 lg:flex lg:items-center`}>
+          <div className={`${mobileFiltersOpen ? 'grid' : 'hidden'} grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 sm:grid-cols-4 lg:flex lg:items-center`}>
             <Input
               aria-label="Location filter"
               className="lg:w-36"
@@ -254,9 +254,9 @@ export default function Browse() {
                 <h2 className="font-display text-xl text-[var(--color-fg)]">Just listed</h2>
                 <Badge tone="amber">Last 48h</Badge>
               </div>
-              <div className="flex gap-5 overflow-x-auto pb-3">
+              <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 sm:gap-5">
                 {freshListings.map((l) => (
-                  <div key={l.id} className="w-64 shrink-0">
+                  <div key={l.id} className="w-[74vw] max-w-64 shrink-0 snap-start sm:w-64">
                     <ListingCard listing={l} />
                   </div>
                 ))}
@@ -264,7 +264,7 @@ export default function Browse() {
             </section>
           )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {listings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}

@@ -129,16 +129,16 @@ export default function Frontpage() {
   return (
     <div ref={heroRef} className="relative overflow-x-hidden" onMouseMove={onHeroMove}>
       {/* ── Hero ──────────────────────────────────────────────── */}
-      <section className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col px-5 sm:px-8">
-        {/* Minimal brand bar */}
-        <header className="flex flex-wrap items-center justify-between gap-4 py-6 sm:py-8">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="transition-transform duration-300 group-hover:scale-[1.03]">
-              <BrandWordmark height={44} />
+      <section className="relative mx-auto flex min-h-[92dvh] max-w-7xl flex-col px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-8">
+        {/* Minimal brand bar — stays cleanly on 1 line down to 320px */}
+        <header className="flex items-center justify-between gap-2 py-4 sm:gap-4 sm:py-7">
+          <Link to="/" className="flex shrink-0 items-center group">
+            <div className="transition-transform duration-200 group-hover:scale-[1.03]">
+              <BrandWordmark height={44} className="!h-7 min-[380px]:!h-8 sm:!h-11" />
             </div>
           </Link>
 
-          <nav className="flex items-center gap-3 sm:gap-4">
+          <nav className="flex shrink-0 items-center gap-2 sm:gap-4">
             {/* Live Buyer / Seller sliding pill switcher */}
             <div
               className="relative hidden sm:grid grid-cols-2 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/85 p-1 shadow-xs backdrop-blur"
@@ -195,7 +195,7 @@ export default function Frontpage() {
               {isSeller ? 'Seller Mode' : 'Buyer Mode'}
             </Badge>
 
-            <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.3rem]">
+            <h1 className="font-display text-[2rem] min-[380px]:text-4xl leading-[1.08] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.3rem]">
               Buy smart. Sell fast.{' '}
               <span className="hero-grad-text block">U-decide the price.</span>
             </h1>
@@ -255,7 +255,7 @@ export default function Frontpage() {
           </div>
 
           {/* Right centerpiece: 3D animated logo reveal + mouse-parallax floating deal cards */}
-          <div className="perspective-1200 relative flex min-h-[380px] flex-col items-center justify-center sm:min-h-[450px]">
+          <div className="perspective-1200 relative flex min-h-[250px] flex-col items-center justify-center sm:min-h-[380px] lg:min-h-[450px]">
             {/* Ambient subtle orbital rings behind the 3D logo stage */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center preserve-3d">
               <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/28 sm:h-[420px] sm:w-[420px]" />

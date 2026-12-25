@@ -494,6 +494,37 @@ html[data-theme="dark"] body::after {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
+/* Cross-device touch & scrollbar utilities */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent iOS Safari forced zoom when tapping inputs on phones */
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Prevent sticky hover tilt/glare artifacts on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  .tilt-card,
+  .logo-stage-card {
+    transform: none !important;
+  }
+  .tilt-glare {
+    display: none !important;
+  }
+  .glass-hover:hover {
+    transform: none !important;
+  }
+}
 .skeleton {
   background: linear-gradient(
     90deg,

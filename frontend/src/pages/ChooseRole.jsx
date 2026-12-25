@@ -17,7 +17,7 @@ export default function ChooseRole() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-4xl flex-col items-center justify-center px-5 py-16 text-center">
+    <div className="mx-auto flex min-h-[75dvh] max-w-4xl flex-col items-center justify-center px-4 py-10 text-center sm:px-6 sm:py-16">
       <Badge tone="teal" className="mb-4">Welcome to U-decide</Badge>
       <h1 className="fade-up font-display text-3xl sm:text-5xl leading-tight text-[var(--color-fg)]">
         Choose your <GradWord>mode</GradWord> today
