@@ -188,7 +188,49 @@ export default function Frontpage() {
         </header>
 
         {/* Split editorial hero with 3D orbital stage */}
-        <div className="grid flex-1 items-center gap-12 py-6 lg:grid-cols-[1.08fr_0.92fr] lg:py-10">
+        <div className="grid flex-1 items-center gap-12 py-6 lg:grid-cols-[0.92fr_1.08fr] lg:py-10">
+          {/* Left / top centerpiece: 3D animated logo reveal + mouse-parallax floating deal cards */}
+          <div className="perspective-1200 relative flex min-h-[250px] flex-col items-center justify-center sm:min-h-[380px] lg:min-h-[450px]">
+            {/* Ambient subtle orbital rings behind the 3D logo stage */}
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center preserve-3d">
+              <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/28 sm:h-[420px] sm:w-[420px]" />
+              <div
+                className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border sm:h-[330px] sm:w-[330px]"
+                style={{ borderColor: isSeller ? 'rgba(59, 184, 161, 0.30)' : 'rgba(232, 154, 45, 0.30)' }}
+              />
+            </div>
+
+            <div className="relative z-10 w-full flex justify-center">
+              <LogoStage3D />
+            </div>
+
+            <FloatingDealCard
+              className="left-0 -top-2 hidden -rotate-3 sm:block sm:left-0"
+              tone={isSeller ? 'amber' : 'teal'}
+              isDark={isDark}
+              tag="Electronics"
+              title="Sony WH-1000XM4"
+              price="₹11,500"
+              original="₹14,000"
+              delay="0s"
+              pxFactor={-14}
+              pyFactor={-10}
+            />
+
+            <FloatingDealCard
+              className="right-0 -bottom-2 hidden rotate-3 sm:block sm:right-0"
+              tone={isSeller ? 'teal' : 'amber'}
+              isDark={isDark}
+              tag="Deal Accepted"
+              title="Teak Study Desk"
+              price="₹5,200"
+              original="₹6,500"
+              delay="1.8s"
+              pxFactor={16}
+              pyFactor={12}
+            />
+          </div>
+
           <div className="fade-up max-w-2xl">
             <Badge tone={isSeller ? 'amber' : 'teal'} className="mb-5 px-3.5 py-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)] animate-pulse-dot" />
@@ -252,48 +294,6 @@ export default function Frontpage() {
                 <div className="text-[11px] font-semibold text-[var(--color-muted)]">Agreed prices</div>
               </div>
             </div>
-          </div>
-
-          {/* Right centerpiece: 3D animated logo reveal + mouse-parallax floating deal cards */}
-          <div className="perspective-1200 relative flex min-h-[250px] flex-col items-center justify-center sm:min-h-[380px] lg:min-h-[450px]">
-            {/* Ambient subtle orbital rings behind the 3D logo stage */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center preserve-3d">
-              <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/28 sm:h-[420px] sm:w-[420px]" />
-              <div
-                className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border sm:h-[330px] sm:w-[330px]"
-                style={{ borderColor: isSeller ? 'rgba(59, 184, 161, 0.30)' : 'rgba(232, 154, 45, 0.30)' }}
-              />
-            </div>
-
-            <div className="relative z-10 w-full flex justify-center">
-              <LogoStage3D />
-            </div>
-
-            <FloatingDealCard
-              className="left-0 -top-2 hidden -rotate-3 sm:block sm:left-0"
-              tone={isSeller ? 'amber' : 'teal'}
-              isDark={isDark}
-              tag="Electronics"
-              title="Sony WH-1000XM4"
-              price="₹11,500"
-              original="₹14,000"
-              delay="0s"
-              pxFactor={-14}
-              pyFactor={-10}
-            />
-
-            <FloatingDealCard
-              className="right-0 -bottom-2 hidden rotate-3 sm:block sm:right-0"
-              tone={isSeller ? 'teal' : 'amber'}
-              isDark={isDark}
-              tag="Deal Accepted"
-              title="Teak Study Desk"
-              price="₹5,200"
-              original="₹6,500"
-              delay="1.8s"
-              pxFactor={16}
-              pyFactor={12}
-            />
           </div>
         </div>
       </section>
