@@ -58,7 +58,7 @@ export default function Navbar() {
 
   const quickSwitchMode = (nextMode) => {
     setMode(nextMode);
-    showToast(nextMode === 'seller' ? 'Seller Studio · Amber theme' : 'Buyer Space · Teal theme');
+    showToast(nextMode === 'seller' ? 'Switched to Seller mode' : 'Switched to Buyer mode');
     closeMenu();
     navigate(nextMode === 'seller' ? '/sell' : '/browse');
   };

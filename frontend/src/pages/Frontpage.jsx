@@ -6,8 +6,8 @@ import BrandMark from '../components/BrandMark';
 import TiltCard from '../components/TiltCard';
 
 const MARQUEE_ITEMS = [
-  'Buyer mode · Calm Teal',
-  'Seller mode · Warm Amber',
+  'Buy directly from owners',
+  'Sell in seconds',
   'Private 1-on-1 price offers',
   'Protected checkout',
   'Crisp photo uploads',
@@ -59,8 +59,8 @@ function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, or
 const FEATURES = [
   {
     num: '01',
-    title: 'Dual-tone role experience',
-    desc: 'U-decide shifts seamlessly into Teal for calm buying and Warm Amber when you step into Seller mode.',
+    title: 'Built for both sides',
+    desc: 'U-decide effortlessly adapts between a focused shopping view and your personal selling space.',
     tone: 'teal',
   },
   {
@@ -127,7 +127,7 @@ export default function Frontpage() {
                     : 'text-[var(--color-muted)] hover:text-[#0F766E]'
                 }`}
               >
-                Buyer · Teal
+                Buyer
               </button>
               <button
                 type="button"
@@ -138,7 +138,7 @@ export default function Frontpage() {
                     : 'text-[var(--color-muted)] hover:text-[#D97706]'
                 }`}
               >
-                Seller · Amber
+                Seller
               </button>
             </div>
 
@@ -159,7 +159,7 @@ export default function Frontpage() {
           <div className="fade-up max-w-2xl">
             <Badge tone="teal" className="mb-5 px-3.5 py-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)] animate-pulse-dot" />
-              {activeTheme === 'seller' ? 'Seller Mode · Warm Amber' : 'Buyer Mode · Calm Teal'}
+              {activeTheme === 'seller' ? 'Seller Mode' : 'Buyer Mode'}
             </Badge>
 
             <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.3rem]">
@@ -168,10 +168,10 @@ export default function Frontpage() {
             </h1>
 
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--color-muted)] sm:text-lg">
-              The marketplace that adapts to how you trade — calm{' '}
-              <span className="font-semibold teal-text">Teal</span> when buying, warm{' '}
-              <span className="font-semibold amber-text">Amber</span> when selling.
-              Chat, negotiate, and close fair deals directly.
+              A calm, modern marketplace where{' '}
+              <span className="font-semibold teal-text">buyers</span> and{' '}
+              <span className="font-semibold amber-text">sellers</span> connect directly.
+              Chat, negotiate, and close fair deals with real people.
             </p>
 
             {/* Mobile theme switcher */}
@@ -183,7 +183,7 @@ export default function Frontpage() {
                   activeTheme === 'buyer' ? 'bg-[#0F766E] text-white' : 'text-[var(--color-muted)]'
                 }`}
               >
-                Buyer · Teal
+                Buyer
               </button>
               <button
                 type="button"
@@ -192,7 +192,7 @@ export default function Frontpage() {
                   activeTheme === 'seller' ? 'bg-[#D97706] text-white' : 'text-[var(--color-muted)]'
                 }`}
               >
-                Seller · Amber
+                Seller
               </button>
             </div>
 
@@ -207,16 +207,16 @@ export default function Frontpage() {
 
             <div className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-[var(--color-border)] pt-6">
               <div>
-                <div className="font-display text-xl grad-text sm:text-2xl">Teal</div>
-                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Buyer identity</div>
+                <div className="font-display text-xl grad-text sm:text-2xl">Direct</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Chat &amp; offers</div>
               </div>
               <div>
-                <div className="font-display text-xl amber-text sm:text-2xl">Amber</div>
-                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Seller identity</div>
+                <div className="font-display text-xl amber-text sm:text-2xl">Local</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Pickup or ship</div>
               </div>
               <div>
-                <div className="font-display text-xl grad-text sm:text-2xl">1-on-1</div>
-                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Private offers</div>
+                <div className="font-display text-xl grad-text sm:text-2xl">Fair</div>
+                <div className="text-[11px] font-semibold text-[var(--color-muted)]">Agreed prices</div>
               </div>
             </div>
           </div>
@@ -244,7 +244,7 @@ export default function Frontpage() {
             <FloatingDealCard
               className="left-0 top-4 -rotate-3 sm:left-2"
               tone="teal"
-              tag="Buyer · Teal"
+              tag="Electronics"
               title="Sony WH-1000XM4"
               price="₹11,500"
               original="₹14,000"
@@ -256,7 +256,7 @@ export default function Frontpage() {
             <FloatingDealCard
               className="right-0 bottom-6 rotate-3 sm:right-2"
               tone="amber"
-              tag="Seller · Amber"
+              tag="Deal Accepted"
               title="Teak Study Desk"
               price="₹5,200"
               original="₹6,500"
@@ -311,11 +311,11 @@ export default function Frontpage() {
             Designed around your role
           </Badge>
           <h2 className="font-display text-3xl sm:text-4xl text-[var(--color-fg)]">
-            One account, <span className="teal-text">buy in Teal</span> or{' '}
-            <span className="amber-text">sell in Amber</span>
+            One account, <span className="teal-text">buy</span> or{' '}
+            <span className="amber-text">sell</span> anytime
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[var(--color-muted)]">
-            Hover the cards below or toggle modes above — the entire workspace transforms instantaneously.
+            Switch between Buyer and Seller modes whenever you want — the whole workspace adapts around you.
           </p>
         </div>
 

@@ -12,7 +12,7 @@ export default function ChooseRole() {
 
   const pick = (role) => {
     setMode(role);
-    showToast(role === 'seller' ? 'Seller Studio · Amber theme active' : 'Buyer Space · Teal theme active');
+    showToast(role === 'seller' ? 'Switched to Seller mode' : 'Switched to Buyer mode');
     navigate(role === 'seller' ? '/sell' : '/browse');
   };
 
@@ -23,9 +23,8 @@ export default function ChooseRole() {
         Choose your <GradWord>mode</GradWord> today
       </h1>
       <p className="mt-3 max-w-md text-sm sm:text-base text-[var(--color-muted)]">
-        Hover a card to preview how the entire app shifts between{' '}
-        <span className="font-bold teal-text">Teal (Buyer)</span> and{' '}
-        <span className="font-bold amber-text">Amber (Seller)</span>.
+        Switch seamlessly between <span className="font-bold teal-text">buying</span> and{' '}
+        <span className="font-bold amber-text">selling</span> anytime from the top bar.
       </p>
 
       <div className="mt-10 grid w-full gap-6 sm:grid-cols-2">
@@ -43,7 +42,7 @@ export default function ChooseRole() {
             <div className="flex w-full items-center justify-between">
               <BrandMark size={46} tone="teal" />
               <span className="rounded-full bg-[#CCFBF1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                Teal Theme
+                Buyer Mode
               </span>
             </div>
             <div>
@@ -52,7 +51,7 @@ export default function ChooseRole() {
                 Browse curated listings, negotiate private prices in chat, and check out with complete peace of mind.
               </p>
             </div>
-            <span className="mt-auto pt-2 text-sm font-bold text-[#0F766E]">Enter Buyer Space →</span>
+            <span className="mt-auto pt-2 text-sm font-bold text-[#0F766E]">Start browsing →</span>
           </button>
         </TiltCard>
 
@@ -70,7 +69,7 @@ export default function ChooseRole() {
             <div className="flex w-full items-center justify-between">
               <BrandMark size={46} tone="amber" />
               <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#B45309]">
-                Amber Theme
+                Seller Mode
               </span>
             </div>
             <div>
