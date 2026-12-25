@@ -477,6 +477,167 @@ body::after {
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
+/* ── 3D LOGO REVEAL CHOREOGRAPHY (u jumps, e jumps, u pushes line, ball arcs) ── */
+@keyframes logo3dDivider {
+  0% { transform: scaleY(0) translateX(0); opacity: 0; }
+  12% { transform: scaleY(1) translateX(0); opacity: 1; }
+  38% { transform: scaleY(1) translateX(0); opacity: 1; }
+  58% { transform: scaleY(0.15) translateX(-82px) rotate(90deg); opacity: 1; }
+  66% { transform: scaleY(0.15) translateX(-82px) rotate(90deg); opacity: 0; }
+  100% { opacity: 0; }
+}
+.logo3d-divider-line {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: logo3dDivider 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dJumpU {
+  0% { transform: translate(-110px, -95px) rotate(-18deg) scale(0.75); opacity: 0; }
+  14% { opacity: 1; }
+  26% { transform: translate(92px, -38px) rotate(8deg) scale(1.04); }
+  34% { transform: translate(112px, 0px) rotate(2deg) scale(1.08, 0.90); }
+  39% { transform: translate(106px, -6px) rotate(0deg) scale(0.96, 1.05); }
+  45% { transform: translate(100px, 0px) rotate(6deg) scale(1.03, 0.97); }
+  /* Pushes the line back to the left revealing "decid"! */
+  64% { transform: translate(0px, 0px) rotate(-3deg) scale(1.02); }
+  72% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 1; }
+}
+.logo3d-u {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: logo3dJumpU 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dJumpE {
+  0% { transform: translate(110px, -95px) rotate(18deg) scale(0.75); opacity: 0; }
+  16% { opacity: 1; }
+  29% { transform: translate(-80px, -42px) rotate(-10deg) scale(1.04); }
+  37% { transform: translate(-92px, 0px) rotate(-2deg) scale(1.08, 0.90); }
+  43% { transform: translate(-86px, -6px) rotate(0deg) scale(0.96, 1.05); }
+  /* Slides right making room for "decid" */
+  64% { transform: translate(0px, 0px) rotate(4deg) scale(1.02); }
+  72% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 1; }
+}
+.logo3d-e {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: logo3dJumpE 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dShadowU {
+  0%, 28% { transform: translateX(108px) scaleX(0.35); opacity: 0; }
+  34% { transform: translateX(108px) scaleX(1.1); opacity: 0.16; }
+  64%, 100% { transform: translateX(0px) scaleX(1); opacity: 0.13; }
+}
+.logo3d-shadow-u {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo3dShadowU 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dShadowE {
+  0%, 30% { transform: translateX(-88px) scaleX(0.35); opacity: 0; }
+  37% { transform: translateX(-88px) scaleX(1.1); opacity: 0.16; }
+  64%, 100% { transform: translateX(0px) scaleX(1); opacity: 0.13; }
+}
+.logo3d-shadow-e {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo3dShadowE 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dClipReveal {
+  0%, 44% { width: 0px; }
+  66%, 100% { width: 178px; }
+}
+.logo3d-clip-rect {
+  animation: logo3dClipReveal 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dHyphen {
+  0%, 56% { transform: scaleX(0); opacity: 0; }
+  68%, 100% { transform: scaleX(1); opacity: 1; }
+}
+.logo3d-hyphen {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo3dHyphen 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dArcFade {
+  0%, 62% { opacity: 0; stroke-dashoffset: 60; }
+  80%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+.logo3d-dotted-arc {
+  animation: logo3dArcFade 2.8s ease-out forwards;
+}
+
+@keyframes logo3dPeakDot {
+  0%, 68% { transform: scale(0); opacity: 0; }
+  82% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.9; }
+}
+.logo3d-peak-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo3dPeakDot 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes logo3dArrowDraw {
+  0%, 60% { stroke-dashoffset: 360; opacity: 0; }
+  84%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.logo3d-arrow-line {
+  stroke-dasharray: 360;
+  animation: logo3dArrowDraw 2.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes logo3dArrowTip {
+  0%, 76% { opacity: 0; transform: scale(0.5); }
+  90%, 100% { opacity: 1; transform: scale(1); }
+}
+.logo3d-arrow-tip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo3dArrowTip 2.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes logo3dBallEnter {
+  0%, 80% { opacity: 0; transform: scale(0.2); }
+  88%, 100% { opacity: 1; transform: scale(1); }
+}
+.logo3d-ball-wrap {
+  animation: logo3dBallEnter 2.6s ease-out forwards;
+}
+
+/* Gentle continuous catch-and-pass bobbing synced with 3.4s ball loop */
+@keyframes logo3dBobU {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  12% { transform: translateY(-5px) rotate(2deg); }
+  50% { transform: translateY(0px) rotate(0deg); }
+  92% { transform: translateY(-3px) rotate(-1.5deg); }
+}
+.logo3d-bob-u {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: logo3dBobU 3.4s ease-in-out 2.35s infinite;
+}
+
+@keyframes logo3dBobE {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  45% { transform: translateY(-5px) rotate(-2deg); }
+  58% { transform: translateY(2px) rotate(1deg); }
+  75% { transform: translateY(0px) rotate(0deg); }
+}
+.logo3d-bob-e {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: logo3dBobE 3.4s ease-in-out 2.35s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before,
   .fade-up,
@@ -487,6 +648,20 @@ body::after {
   .animate-marquee,
   .animate-pulse-dot,
   .cube-3d,
+  .logo3d-u,
+  .logo3d-e,
+  .logo3d-bob-u,
+  .logo3d-bob-e,
+  .logo3d-divider-line,
+  .logo3d-clip-rect,
+  .logo3d-hyphen,
+  .logo3d-dotted-arc,
+  .logo3d-peak-dot,
+  .logo3d-arrow-line,
+  .logo3d-arrow-tip,
+  .logo3d-ball-wrap,
+  .logo3d-shadow-u,
+  .logo3d-shadow-e,
   .skeleton {
     animation: none !important;
     transition: none !important;

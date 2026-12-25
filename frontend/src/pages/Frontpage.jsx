@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GradWord, Badge, Button } from '../components/ui';
-import BrandMark, { BrandWordmark } from '../components/BrandMark';
+import { BrandWordmark } from '../components/BrandMark';
 import TiltCard from '../components/TiltCard';
 import ThemeToggle from '../components/ThemeToggle';
+import LogoStage3D from '../components/LogoStage3D';
 
 const MARQUEE_ITEMS = [
   'Buy directly from owners',
@@ -217,28 +218,20 @@ export default function Frontpage() {
             </div>
           </div>
 
-          {/* Right centerpiece: 3D orbital stage + mouse-parallax floating cards */}
-          <div className="perspective-1200 relative flex min-h-[380px] items-center justify-center sm:min-h-[450px]">
-            {/* 3D Spinning Orbital Rings */}
+          {/* Right centerpiece: 3D animated logo reveal + mouse-parallax floating deal cards */}
+          <div className="perspective-1200 relative flex min-h-[380px] flex-col items-center justify-center sm:min-h-[450px]">
+            {/* Ambient subtle orbital rings behind the 3D logo stage */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center preserve-3d">
-              <div
-                className="animate-orbit absolute h-[320px] w-[320px] rounded-full border-2 border-dashed border-[var(--color-accent)]/25 sm:h-[400px] sm:w-[400px]"
-              >
-                <span
-                  className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-[#0F766E] shadow-[0_0_16px_rgba(15,118,110,0.6)]"
-                />
-              </div>
-              <div
-                className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border border-[var(--color-amber)]/30 sm:h-[310px] sm:w-[310px]"
-              >
-                <span
-                  className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-[#F59E0B] shadow-[0_0_14px_rgba(245,158,11,0.65)]"
-                />
-              </div>
+              <div className="animate-orbit absolute h-[320px] w-[320px] rounded-full border border-dashed border-[var(--color-accent)]/20 sm:h-[420px] sm:w-[420px]" />
+              <div className="animate-orbit-rev absolute h-[250px] w-[250px] rounded-full border border-[var(--color-amber)]/25 sm:h-[330px] sm:w-[330px]" />
+            </div>
+
+            <div className="relative z-10 w-full flex justify-center">
+              <LogoStage3D />
             </div>
 
             <FloatingDealCard
-              className="left-0 top-4 -rotate-3 sm:left-2"
+              className="left-0 -top-2 hidden -rotate-3 sm:block sm:left-0"
               tone="teal"
               tag="Electronics"
               title="Sony WH-1000XM4"
@@ -250,7 +243,7 @@ export default function Frontpage() {
             />
 
             <FloatingDealCard
-              className="right-0 bottom-6 rotate-3 sm:right-2"
+              className="right-0 -bottom-2 hidden rotate-3 sm:block sm:right-0"
               tone="amber"
               tag="Deal Accepted"
               title="Teak Study Desk"
@@ -260,30 +253,6 @@ export default function Frontpage() {
               parallaxX={mouse.x * 16}
               parallaxY={mouse.y * 12}
             />
-
-            {/* Interactive 3D tilt negotiation showcase */}
-            <TiltCard maxTilt={10} scale={1.03} className="relative z-10 w-full max-w-[300px] rounded-3xl">
-              <div className="glass rounded-3xl p-5 shadow-2xl">
-                <div className="mb-3.5 flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-                  <div className="flex items-center gap-2">
-                    <BrandMark size={24} />
-                    <span className="text-xs font-bold text-[var(--color-fg)]">Live Negotiation</span>
-                  </div>
-                  <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'}>Agreed</Badge>
-                </div>
-                <div className="space-y-2.5 text-xs">
-                  <div className="w-[85%] rounded-2xl rounded-bl-sm bg-[#CCFBF1]/80 px-3 py-2 font-medium text-[#0F2926]">
-                    Can we do ₹11,500 with metro pickup?
-                  </div>
-                  <div className="ml-auto w-[82%] rounded-2xl rounded-br-sm border border-[#F59E0B]/40 bg-[#FEF3C7] px-3 py-2 font-bold text-[#9A4105]">
-                    Seller accepted · ₹11,500
-                  </div>
-                  <div className="ml-auto w-[74%] rounded-2xl rounded-br-sm bg-[var(--color-accent)] px-3 py-2 font-semibold text-white transition-colors duration-500">
-                    Deal locked just for you.
-                  </div>
-                </div>
-              </div>
-            </TiltCard>
           </div>
         </div>
       </section>

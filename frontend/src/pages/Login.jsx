@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Input, Button, ErrorText, Badge } from '../components/ui';
-import BrandMark, { BrandWordmark } from '../components/BrandMark';
+import { BrandWordmark } from '../components/BrandMark';
 import ThemeToggle from '../components/ThemeToggle';
+import LogoStage3D from '../components/LogoStage3D';
 
 export default function Login() {
   const [tab, setTab] = useState('login');
@@ -82,35 +83,11 @@ export default function Login() {
       </div>
 
       <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
-        {/* True 6-face 3D rotating cube + orbiting rings */}
+        {/* 3D Animated Logo Stage (replaces old rotating cube) */}
         <div className="order-2 hidden flex-col items-center justify-center text-center lg:order-1 lg:flex">
-          <div className="perspective-1200 relative flex h-80 w-80 items-center justify-center">
-            <div className="animate-orbit pointer-events-none absolute h-72 w-72 rounded-full border border-dashed border-[var(--color-accent)]/35" />
-            <div className="animate-orbit-rev pointer-events-none absolute h-60 w-60 rounded-full border border-[var(--color-amber)]/35" />
+          <LogoStage3D compact />
 
-            <div className="cube-3d h-36 w-36">
-              <div className="cube-face p-4" style={{ transform: 'translateZ(72px)' }}>
-                <BrandMark size={102} />
-              </div>
-              <div className="cube-face p-4" style={{ transform: 'rotateY(180deg) translateZ(72px)' }}>
-                <BrandMark size={102} tone={activeTheme === 'seller' ? 'teal' : 'amber'} />
-              </div>
-              <div className="cube-face" style={{ transform: 'rotateY(90deg) translateZ(72px)' }}>
-                <span className="font-display text-sm grad-text">Buy</span>
-              </div>
-              <div className="cube-face" style={{ transform: 'rotateY(-90deg) translateZ(72px)' }}>
-                <span className="font-display text-sm amber-text">Sell</span>
-              </div>
-              <div className="cube-face" style={{ transform: 'rotateX(90deg) translateZ(72px)' }}>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] grad-text">Fair</span>
-              </div>
-              <div className="cube-face" style={{ transform: 'rotateX(-90deg) translateZ(72px)' }}>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] amber-text">Deals</span>
-              </div>
-            </div>
-          </div>
-
-          <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'} className="mt-4">
+          <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'} className="mt-7">
             Safe &amp; Private Marketplace
           </Badge>
           <p className="mt-3 max-w-xs text-sm text-[var(--color-muted)]">
