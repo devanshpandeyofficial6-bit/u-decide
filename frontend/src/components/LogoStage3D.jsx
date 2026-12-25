@@ -1,4 +1,4 @@
-import { useState, useRef, useId } from 'react';
+import { useState, useRef, useId, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 /**
@@ -14,10 +14,15 @@ import { useAuth } from '../context/AuthContext';
 export default function LogoStage3D({ className = '', compact = false }) {
   const { activeTheme, isDark } = useAuth();
   const [replayKey, setReplayKey] = useState(0);
-  const [tilt, setTilt] = useState({ rx: 4, ry: -6 });
   const stageRef = useRef(null);
+  const cardRef = useRef(null);
+  const rafRef = useRef(null);
   const uid = useId().replace(/:/g, '');
   const arcPathId = `ud-arc-${uid}`;
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
 
   const isSeller = activeTheme === 'seller';
 
@@ -40,14 +45,25 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
   const onMove = (e) => {
     const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 16, ry: px * 22 });
+    const card = cardRef.current;
+    if (!el || !card) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const px = (x - rect.left) / rect.width - 0.5;
+      const py = (y - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateX(${(-py * 16).toFixed(2)}deg) rotateY(${(px * 22).toFixed(2)}deg)`;
+    });
   };
 
-  const onLeave = () => setTilt({ rx: 4, ry: -6 });
+  const onLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'rotateX(4deg) rotateY(-6deg)';
+    }
+  };
 
   const arcD = 'M 104 58 Q 274 -8 442 58';
 
@@ -60,10 +76,12 @@ export default function LogoStage3D({ className = '', compact = false }) {
     >
       {/* Interactive 3D Stage Card — native dark & light surface */}
       <div
-        className="logo-stage-card preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-xl"
+        ref={cardRef}
+        className="logo-stage-card preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-md"
         style={{
-          transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-          transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: 'rotateX(4deg) rotateY(-6deg)',
+          willChange: 'transform',
+          transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease-out, border-color 0.24s ease-out, box-shadow 0.24s ease-out',
           backgroundColor: isDark
             ? (isSeller ? 'rgba(31, 24, 13, 0.88)' : 'rgba(8, 46, 50, 0.88)')
             : 'rgba(255, 254, 251, 0.90)',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GradWord, Badge, Button } from '../components/ui';
@@ -16,7 +16,7 @@ const MARQUEE_ITEMS = [
   'Real local deals',
 ];
 
-function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s', parallaxX = 0, parallaxY = 0, isDark = false }) {
+function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, original, delay = '0s', pxFactor = 0, pyFactor = 0, isDark = false }) {
   const isAmber = tone === 'amber';
   const bg = isDark
     ? (isAmber ? 'rgba(232, 154, 45, 0.18)' : 'rgba(59, 184, 161, 0.18)')
@@ -29,8 +29,9 @@ function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, or
     <div
       className={`pointer-events-none absolute w-44 sm:w-52 ${className}`}
       style={{
-        transform: `translate3d(${parallaxX}px, ${parallaxY}px, 45px)`,
-        transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        transform: `translate3d(calc(var(--mx, 0) * ${pxFactor}px), calc(var(--my, 0) * ${pyFactor}px), 45px)`,
+        transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+        willChange: 'transform',
       }}
     >
       <div
@@ -41,25 +42,25 @@ function FloatingDealCard({ className = '', tone = 'teal', tag, title, price, or
           className="flex h-16 w-full items-center justify-between rounded-xl px-3.5 sm:h-20"
           style={{
             backgroundColor: bg,
-            transition: 'background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'background-color 0.24s ease-out',
           }}
         >
           <span
             className="text-[10px] font-bold uppercase tracking-[0.14em]"
-            style={{ color: fg, transition: 'color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+            style={{ color: fg, transition: 'color 0.24s ease-out' }}
           >
             {tag}
           </span>
           <span
             className="h-2.5 w-2.5 rounded-full animate-pulse-dot"
-            style={{ backgroundColor: fg, transition: 'background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+            style={{ backgroundColor: fg, transition: 'background-color 0.24s ease-out' }}
           />
         </div>
         <p className="mt-3 truncate text-xs font-bold text-[var(--color-fg)] sm:text-sm">{title}</p>
         <div className="mt-1 flex items-baseline gap-2">
           <span
             className="font-mono text-sm font-bold sm:text-base"
-            style={{ color: fg, transition: 'color 0.52s cubic-bezier(0.22, 1, 0.36, 1)' }}
+            style={{ color: fg, transition: 'color 0.24s ease-out' }}
           >
             {price}
           </span>
@@ -98,22 +99,35 @@ const FEATURES = [
 export default function Frontpage() {
   const { isLoggedIn, mode, activeTheme, isDark, setPreviewTheme } = useAuth();
   const navigate = useNavigate();
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const heroRef = useRef(null);
+  const rafRef = useRef(null);
   const isSeller = activeTheme === 'seller';
 
   const ctaLabel = isLoggedIn ? (mode ? 'Enter marketplace' : 'Choose your mode') : 'Get started free';
   const ctaTo = isLoggedIn ? (mode ? '/browse' : '/choose-role') : '/login';
 
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  // Zero-render GPU parallax: updates CSS vars directly via rAF instead of setState
   const onHeroMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMouse({
-      x: ((e.clientX - rect.left) / rect.width - 0.5) * 2,
-      y: ((e.clientY - rect.top) / rect.height - 0.5) * 2,
+    const el = heroRef.current;
+    if (!el) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const mx = ((x - rect.left) / rect.width - 0.5) * 2;
+      const my = ((y - rect.top) / rect.height - 0.5) * 2;
+      el.style.setProperty('--mx', mx.toFixed(3));
+      el.style.setProperty('--my', my.toFixed(3));
     });
   };
 
   return (
-    <div className="relative overflow-x-hidden" onMouseMove={onHeroMove}>
+    <div ref={heroRef} className="relative overflow-x-hidden" onMouseMove={onHeroMove}>
       {/* ── Hero ──────────────────────────────────────────────── */}
       <section className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col px-5 sm:px-8">
         {/* Minimal brand bar */}
@@ -137,7 +151,7 @@ export default function Frontpage() {
                 style={{
                   transform: isSeller ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
                   backgroundColor: isSeller ? '#E89A2D' : '#0D5C63',
-                  transition: 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
+                  transition: 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease-out',
                 }}
               />
               <button
@@ -264,8 +278,8 @@ export default function Frontpage() {
               price="₹11,500"
               original="₹14,000"
               delay="0s"
-              parallaxX={mouse.x * -14}
-              parallaxY={mouse.y * -10}
+              pxFactor={-14}
+              pyFactor={-10}
             />
 
             <FloatingDealCard
@@ -277,8 +291,8 @@ export default function Frontpage() {
               price="₹5,200"
               original="₹6,500"
               delay="1.8s"
-              parallaxX={mouse.x * 16}
-              parallaxY={mouse.y * 12}
+              pxFactor={16}
+              pyFactor={12}
             />
           </div>
         </div>

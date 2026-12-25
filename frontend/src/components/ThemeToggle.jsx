@@ -20,7 +20,7 @@ export default function ThemeToggle({ className = '' }) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`theme-toggle-icon absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`theme-toggle-icon absolute transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isDark ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-50 opacity-0'
         }`}
       >
@@ -36,7 +36,7 @@ export default function ThemeToggle({ className = '' }) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={`theme-toggle-icon absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`theme-toggle-icon absolute transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isDark ? '-rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
         }`}
       >

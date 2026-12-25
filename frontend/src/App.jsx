@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -33,6 +33,26 @@ function RoleGate({ children }) {
 export default function App() {
   const location = useLocation();
   const hasOwnHeader = location.pathname === '/login' || location.pathname === '/';
+
+  // Warm the most visited route chunks when idle so page switches feel instant
+  useEffect(() => {
+    const warm = () => {
+      import('./pages/Login');
+      import('./pages/Browse');
+      import('./pages/ChooseRole');
+      import('./pages/Frontpage');
+    };
+    const id = typeof requestIdleCallback === 'function'
+      ? requestIdleCallback(warm, { timeout: 1200 })
+      : setTimeout(warm, 600);
+    return () => {
+      if (typeof cancelIdleCallback === 'function' && typeof id === 'number') {
+        cancelIdleCallback(id);
+      } else {
+        clearTimeout(id);
+      }
+    };
+  }, []);
 
   return (
     <RoleGate>
