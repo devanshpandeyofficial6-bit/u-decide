@@ -1,65 +1,136 @@
-// ── Point these at wherever your services are actually running ──────────
-// Uses Vite env vars if provided (VITE_USERS_API, VITE_LISTINGS_API, VITE_CHAT_API),
-// falling back to the docker-compose defaults from the original project.
+// Public API endpoints only — NO secrets or private keys are ever stored in the frontend.
+// Behind the Nginx load-balancing gateway, defaults use same-origin relative paths (/api/*).
+// In local Vite dev, set VITE_USERS_API / VITE_LISTINGS_API / VITE_CHAT_API or rely on Vite proxy.
 
 export const API = {
-  users: import.meta.env.VITE_USERS_API || 'http://localhost:3001/api/users',
-  listings: import.meta.env.VITE_LISTINGS_API || 'http://localhost:3002/api/listings',
-  chat: import.meta.env.VITE_CHAT_API || 'http://localhost:3003/api/chat',
+  users: import.meta.env.VITE_USERS_API || '/api/users',
+  listings: import.meta.env.VITE_LISTINGS_API || '/api/listings',
+  chat: import.meta.env.VITE_CHAT_API || '/api/chat',
 };
 
-// If you're running on Kubernetes instead (NodePort ports), set these in a
-// .env file instead:
-//   VITE_USERS_API=http://localhost:30001/api/users
-//   VITE_LISTINGS_API=http://localhost:30002/api/listings
-//   VITE_CHAT_API=http://localhost:30003/api/chat
+const AUTH_KEY = 'udecide_auth';
+const PREV_AUTH_KEY = 'molbhaav_auth';
+const LEGACY_AUTH_KEY = 'tagg_auth';
+const DEFAULT_TIMEOUT_MS = 12000;
+
+export function getCookie(name) {
+  if (typeof document === 'undefined') return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
 
 export function getAuth() {
   try {
-    const raw = localStorage.getItem('tagg_auth');
-    return raw ? JSON.parse(raw) : null;
+    const raw = localStorage.getItem(AUTH_KEY) || localStorage.getItem(PREV_AUTH_KEY) || localStorage.getItem(LEGACY_AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
   }
 }
 
 export function setAuth(auth) {
-  localStorage.setItem('tagg_auth', JSON.stringify(auth));
+  // Prefer HttpOnly session cookie issued by server; store non-sensitive profile metadata + optional csrf token.
+  const safe = {
+    id: auth.id,
+    name: auth.name,
+    email: auth.email,
+    role: auth.role || 'user',
+    mode: auth.mode ?? null,
+    csrfToken: auth.csrfToken || null,
+  };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(safe));
+  localStorage.removeItem(PREV_AUTH_KEY);
+  localStorage.removeItem(LEGACY_AUTH_KEY);
 }
 
 export function clearAuth() {
-  localStorage.removeItem('tagg_auth');
+  localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(PREV_AUTH_KEY);
+  localStorage.removeItem(LEGACY_AUTH_KEY);
 }
 
 export function isLoggedIn() {
-  return !!getAuth()?.token;
+  return Boolean(getAuth()?.id);
 }
 
-function authHeader() {
-  const auth = getAuth();
-  return auth?.token ? { Authorization: `Bearer ${auth.token}` } : {};
+export function createIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `mb-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function securityHeaders(method, extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  const upper = (method || 'GET').toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(upper)) {
+    const csrf = getCookie('mb_csrf') || getAuth()?.csrfToken;
+    if (csrf && !headers['X-CSRF-Token']) {
+      headers['X-CSRF-Token'] = csrf;
+    }
+  }
+  return headers;
 }
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, code = null) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
 export async function apiFetch(url, options = {}) {
+  const {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal: externalSignal,
+    idempotent = false,
+    ...rest
+  } = options;
+
+  const method = (rest.method || 'GET').toUpperCase();
   const headers = {
-    ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
-    ...authHeader(),
-    ...(options.headers || {}),
+    ...(rest.body && !(rest.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+    ...(idempotent && !rest.headers?.['Idempotency-Key'] ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
+    ...securityHeaders(method, rest.headers || {}),
   };
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), timeoutMs);
+
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timeoutId);
+      throw externalSignal.reason || new DOMException('Aborted', 'AbortError');
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
 
   let res;
   try {
-    res = await fetch(url, { ...options, headers });
+    res = await fetch(url, {
+      ...rest,
+      method,
+      headers,
+      credentials: 'include', // Sends HttpOnly mb_session cookie automatically
+      signal: controller.signal,
+    });
   } catch (err) {
-    throw new ApiError('Could not reach the server. Is the backend running?', 0);
+    if (err?.name === 'AbortError') {
+      if (externalSignal?.aborted) throw err;
+      throw new ApiError('Request timed out. Please check your connection and try again.', 408, 'TIMEOUT');
+    }
+    throw new ApiError('We could not connect right now. Please try again in a moment.', 0, 'NETWORK');
+  } finally {
+    clearTimeout(timeoutId);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
   }
+
+  if (res.status === 204) return null;
 
   let data = null;
   const text = await res.text();
@@ -67,7 +138,7 @@ export async function apiFetch(url, options = {}) {
 
   if (!res.ok) {
     const message = (data && data.error) || (data && data.message) || `Request failed (${res.status})`;
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, data?.code || null);
   }
   return data;
 }

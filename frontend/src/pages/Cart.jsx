@@ -5,149 +5,204 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
-import { PageHeader, Button, EmptyState, Spinner, GradWord } from '../components/ui';
+import {
+  PageHeader,
+  Button,
+  Badge,
+  EmptyState,
+  ListRowSkeleton,
+  ImageWithFallback,
+  GradWord,
+} from '../components/ui';
 import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
-function CartRow({ listing, forWishlist, onChanged }) {
-  const { removeFromCart, addToCart, addToWishlist, removeFromWishlist } = useCart();
-  const { showToast } = useToast();
+function CartRow({ listing, forWishlist, onMove, onRemove }) {
   const hasDiscount = Number(listing.effectivePrice) !== Number(listing.price);
 
-  const move = () => {
-    if (forWishlist) {
-      removeFromWishlist(listing.id);
-      addToCart(listing.id);
-      showToast('Moved to cart');
-    } else {
-      removeFromCart(listing.id);
-      addToWishlist(listing.id);
-      showToast('Saved for later');
-    }
-    onChanged();
-  };
-  const remove = () => {
-    if (forWishlist) removeFromWishlist(listing.id); else removeFromCart(listing.id);
-    showToast('Removed');
-    onChanged();
-  };
-
   return (
-    <div className="glass flex items-center gap-4 rounded-2xl p-3">
-      <Link to={`/listing/${listing.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--color-fg)]/[0.04]">
-        {listing.image_url ? (
-          <img src={listing.image_url} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-[9px] uppercase text-[var(--color-fg)]/25">No photo</div>
-        )}
+    <div className="glass flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:gap-4">
+      <Link to={`/listing/${listing.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--color-surface-mint)]">
+        <ImageWithFallback src={listing.image_thumb_url || listing.image_url} alt={listing.title} />
       </Link>
       <div className="min-w-0 flex-1">
-        <Link to={`/listing/${listing.id}`} className="block truncate font-medium text-[var(--color-fg)]/90">{listing.title}</Link>
-        <div className="mt-1 flex items-center gap-2 text-sm">
-          {hasDiscount && <span className="text-[var(--color-fg)]/35 line-through">{formatPrice(listing.price)}</span>}
-          <span className="font-semibold grad-text">{formatPrice(listing.effectivePrice)}</span>
-          {hasDiscount && <span className="rounded-full bg-[var(--color-sale)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-sale)]">Negotiated</span>}
+        <Link to={`/listing/${listing.id}`} className="block truncate font-semibold text-[var(--color-fg)] hover:text-[var(--color-accent-deep)]">
+          {listing.title}
+        </Link>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+          {hasDiscount && (
+            <span className="font-mono text-xs text-[var(--color-muted)]/65 line-through">
+              {formatPrice(listing.price)}
+            </span>
+          )}
+          <span className="font-mono font-bold grad-text">{formatPrice(listing.effectivePrice)}</span>
+          {hasDiscount && <Badge tone="amber">Negotiated</Badge>}
         </div>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button variant="outline" onClick={move} className="!px-3 !py-1.5 text-xs">
+        <Button variant="outline" size="sm" onClick={() => onMove(listing, forWishlist)}>
           {forWishlist ? 'Move to cart' : 'Save for later'}
         </Button>
-        <Button variant="danger" onClick={remove} className="!px-3 !py-1.5 text-xs">Remove</Button>
+        <Button variant="danger" size="sm" onClick={() => onRemove(listing.id, forWishlist)}>
+          Remove
+        </Button>
       </div>
     </div>
   );
 }
 
 export default function Cart() {
-  const { auth, isLoggedIn, mode } = useAuth();
-  const { cartIds, wishlistIds, setCartIds, setWishlistIds } = useCart();
+  const { isLoggedIn, mode } = useAuth();
+  const { cartIds, wishlistIds, setCartIds, setWishlistIds, addToCart, removeFromCart, addToWishlist, removeFromWishlist } = useCart();
+  const { showToast } = useToast();
   const navigate = useNavigate();
+
   const [loading, setLoading] = useState(true);
   const [cartListings, setCartListings] = useState([]);
   const [wishlistListings, setWishlistListings] = useState([]);
-  const [reloadTick, setReloadTick] = useState(0);
 
-  const loadListings = useCallback(async (ids) => {
-    const results = await Promise.all(ids.map(async (id) => {
-      let listing;
-      try { listing = await apiFetch(`${API.listings}/${id}`); } catch { return null; }
-      if (listing.is_sold) return null;
-      let effectivePrice = Number(listing.price);
-      try {
-        const negotiated = await apiFetch(`${API.listings}/${id}/negotiated-price/${auth.id}`);
-        effectivePrice = Number(negotiated.price);
-      } catch { /* no negotiated price */ }
-      return { ...listing, effectivePrice };
-    }));
-    return results.filter(Boolean);
-  }, [auth?.id]);
-
-  useEffect(() => {
+  // Single batch endpoint eliminates N+1 requests!
+  const loadAll = useCallback(async () => {
     if (!isLoggedIn || mode !== 'buyer') { setLoading(false); return; }
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      const [c, w] = await Promise.all([loadListings(cartIds), loadListings(wishlistIds)]);
-      if (cancelled) return;
-      setCartListings(c);
-      setWishlistListings(w);
-      setCartIds(c.map((l) => l.id));
-      setWishlistIds(w.map((l) => l.id));
+    const combinedIds = [...new Set([...cartIds, ...wishlistIds])];
+    if (combinedIds.length === 0) {
+      setCartListings([]);
+      setWishlistListings([]);
       setLoading(false);
-    })();
-    return () => { cancelled = true; };
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { listings } = await apiFetch(`${API.listings}/batch`, {
+        method: 'POST',
+        body: JSON.stringify({ ids: combinedIds }),
+      });
+      const activeById = new Map(
+        (listings || []).filter((l) => !l.is_sold).map((l) => [String(l.id), l])
+      );
+      const nextCart = cartIds.map((id) => activeById.get(String(id))).filter(Boolean);
+      const nextWish = wishlistIds.map((id) => activeById.get(String(id))).filter(Boolean);
+
+      setCartListings(nextCart);
+      setWishlistListings(nextWish);
+      if (nextCart.length !== cartIds.length) setCartIds(nextCart.map((l) => l.id));
+      if (nextWish.length !== wishlistIds.length) setWishlistIds(nextWish.map((l) => l.id));
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      setLoading(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn, mode, reloadTick]);
+  }, [isLoggedIn, mode]);
+
+  useEffect(() => { loadAll(); }, [loadAll]);
+
+  // Optimistic move between cart and wishlist
+  const handleMove = (listing, fromWishlist) => {
+    if (fromWishlist) {
+      removeFromWishlist(listing.id);
+      addToCart(listing.id);
+      setWishlistListings((prev) => prev.filter((l) => l.id !== listing.id));
+      setCartListings((prev) => [...prev, listing]);
+      showToast('Moved to cart');
+    } else {
+      removeFromCart(listing.id);
+      addToWishlist(listing.id);
+      setCartListings((prev) => prev.filter((l) => l.id !== listing.id));
+      setWishlistListings((prev) => [...prev, listing]);
+      showToast('Saved for later');
+    }
+  };
+
+  // Optimistic remove
+  const handleRemove = (id, fromWishlist) => {
+    if (fromWishlist) {
+      removeFromWishlist(id);
+      setWishlistListings((prev) => prev.filter((l) => l.id !== id));
+    } else {
+      removeFromCart(id);
+      setCartListings((prev) => prev.filter((l) => l.id !== id));
+    }
+    showToast('Removed');
+  };
 
   if (!isLoggedIn) return <RestrictedNotice>You need to <LoginLink /> to see your cart.</RestrictedNotice>;
   if (mode !== 'buyer') {
     return (
       <RestrictedNotice>
-        You're currently in selling mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to buying</Link> to use your cart.
+        You’re currently in selling mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to buying</Link> to use your cart.
       </RestrictedNotice>
     );
   }
-  if (loading) return <Spinner />;
 
   const total = cartListings.reduce((sum, l) => sum + Number(l.effectivePrice), 0);
-  const onChanged = () => setReloadTick((t) => t + 1);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-      <PageHeader eyebrow="Buyer" title={<>Your <GradWord>cart</GradWord></>} sub="Cart on the left, saved-for-later on the right — move items between them anytime." />
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+      <PageHeader
+        eyebrow="Buyer Bag"
+        title={<>Your <GradWord>cart</GradWord></>}
+        sub="Negotiated prices are automatically applied whenever a seller accepts your offer."
+      />
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div>
-          <h2 className="mb-4 font-display text-lg">🛒 Cart</h2>
-          {cartListings.length === 0 ? (
-            <EmptyState>Your cart is empty — <Link to="/browse" className="grad-text font-semibold">browse listings</Link> to add something.</EmptyState>
-          ) : (
-            <>
-              <div className="space-y-3">
-                {cartListings.map((l) => <CartRow key={l.id} listing={l} forWishlist={false} onChanged={onChanged} />)}
-              </div>
-              <div className="glass mt-5 rounded-2xl p-5">
-                <div className="mb-4 flex items-center justify-between text-sm">
-                  <span className="text-[var(--color-fg)]/60">Total</span>
-                  <span className="font-display text-xl grad-text">{formatPrice(total)}</span>
-                </div>
-                <Button className="w-full" onClick={() => navigate('/checkout-details/cart')}>Checkout with Stripe</Button>
-              </div>
-            </>
-          )}
+      {loading ? (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <ListRowSkeleton count={3} />
+          <ListRowSkeleton count={2} />
         </div>
-
-        <div>
-          <h2 className="mb-4 font-display text-lg">☆ Save for later</h2>
-          {wishlistListings.length === 0 ? (
-            <EmptyState>Nothing saved yet — tap ☆ on a listing to keep it here for later.</EmptyState>
-          ) : (
-            <div className="space-y-3">
-              {wishlistListings.map((l) => <CartRow key={l.id} listing={l} forWishlist onChanged={onChanged} />)}
+      ) : (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-xl text-[var(--color-fg)]">Cart</h2>
+              <Badge tone="teal">{cartListings.length} items</Badge>
             </div>
-          )}
+            {cartListings.length === 0 ? (
+              <EmptyState
+                title="Your cart is empty"
+                description="Add listings you’re ready to buy or negotiate on them first."
+                action={<Link to="/browse"><Button>Browse listings</Button></Link>}
+              />
+            ) : (
+              <>
+                <div className="space-y-3">
+                  {cartListings.map((l) => (
+                    <CartRow key={l.id} listing={l} forWishlist={false} onMove={handleMove} onRemove={handleRemove} />
+                  ))}
+                </div>
+                <div className="glass mt-5 rounded-2xl p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="text-sm font-medium text-[var(--color-muted)]">Subtotal</span>
+                    <span className="font-mono text-2xl font-bold grad-text">{formatPrice(total)}</span>
+                  </div>
+                  <Button size="lg" className="w-full" onClick={() => navigate('/checkout-details/cart')}>
+                    Proceed to checkout →
+                  </Button>
+                </div>
+              </>
+            )}
+          </section>
+
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-xl text-[var(--color-fg)]">Saved for later</h2>
+              <Badge tone="amber">{wishlistListings.length} saved</Badge>
+            </div>
+            {wishlistListings.length === 0 ? (
+              <EmptyState
+                title="Nothing saved yet"
+                description="Tap the heart icon on any listing to keep track of items you’re watching."
+              />
+            ) : (
+              <div className="space-y-3">
+                {wishlistListings.map((l) => (
+                  <CartRow key={l.id} listing={l} forWishlist onMove={handleMove} onRemove={handleRemove} />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
-      </div>
+      )}
     </div>
   );
 }

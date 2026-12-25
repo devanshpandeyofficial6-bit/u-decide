@@ -1,37 +1,153 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { API, apiFetch, getAuth, setAuth as persistAuth, clearAuth as wipeAuth } from '../lib/api';
 
 const AuthContext = createContext(null);
+const PREVIEW_THEME_KEY = 'udecide_preview_theme';
+const COLOR_SCHEME_KEY = 'udecide_color_scheme';
 
 export function AuthProvider({ children }) {
   const [auth, setAuthState] = useState(() => getAuth());
+  const [previewTheme, setPreviewThemeState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PREVIEW_THEME_KEY);
+      return saved === 'seller' ? 'seller' : 'buyer';
+    } catch {
+      return 'buyer';
+    }
+  });
+  const [colorScheme, setColorSchemeState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(COLOR_SCHEME_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+      return 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  // Active role theme automatically follows user mode
+  const activeTheme = auth?.mode === 'seller'
+    ? 'seller'
+    : auth?.mode === 'buyer'
+    ? 'buyer'
+    : previewTheme;
+
+  const isDark = colorScheme === 'dark';
+
+  // Apply data-role + data-theme + dynamic favicon & theme-color on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-role', activeTheme);
+    root.setAttribute('data-theme', colorScheme);
+    root.style.colorScheme = colorScheme;
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      if (colorScheme === 'dark') {
+        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#061516');
+      } else {
+        meta.setAttribute('content', activeTheme === 'seller' ? '#E89A2D' : '#0D5C63');
+      }
+    }
+
+    // Swap browser tab favicons to match Buyer / Seller icon
+    const prefix = activeTheme === 'seller' ? 'h2-seller-icon' : 'h2-buyer-icon';
+    document.querySelectorAll('[data-dynamic-favicon]').forEach((link) => {
+      const sz = link.getAttribute('data-dynamic-favicon');
+      link.setAttribute('href', `/icons/${prefix}-${sz}.png`);
+    });
+  }, [activeTheme, colorScheme]);
+
+  const toggleColorScheme = useCallback(() => {
+    setColorSchemeState((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(COLOR_SCHEME_KEY, next); } catch { /* ignore */ }
+      return next;
+    });
+  }, []);
+
+  // Keep session profile fresh with HttpOnly cookie verification on load
+  useEffect(() => {
+    const existing = getAuth();
+    if (!existing?.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await apiFetch(`${API.users}/me`);
+        if (cancelled) return;
+        const merged = {
+          id: me.id,
+          name: me.name,
+          email: me.email,
+          role: me.role || 'user',
+          mode: existing.mode ?? null,
+          csrfToken: existing.csrfToken || null,
+        };
+        persistAuth(merged);
+        setAuthState(merged);
+      } catch (err) {
+        if (!cancelled && err.status === 401) {
+          wipeAuth();
+          setAuthState(null);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const login = useCallback(async (email, password) => {
-    const { token } = await apiFetch(`${API.users}/login`, {
+    const res = await apiFetch(`${API.users}/login`, {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    const me = await apiFetch(`${API.users}/me`, { headers: { Authorization: `Bearer ${token}` } });
-    const nextAuth = { token, id: me.id, name: me.name, email: me.email, mode: null };
+    const me = res.user || await apiFetch(`${API.users}/me`);
+    const nextAuth = {
+      id: me.id,
+      name: me.name,
+      email: me.email,
+      role: me.role || 'user',
+      mode: null,
+      csrfToken: res.csrfToken || null,
+    };
     persistAuth(nextAuth);
     setAuthState(nextAuth);
     return nextAuth;
   }, []);
 
   const register = useCallback(async (name, email, password) => {
-    await apiFetch(`${API.users}/register`, {
+    const res = await apiFetch(`${API.users}/register`, {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
+      idempotent: true,
     });
-    return login(email, password);
-  }, [login]);
+    const nextAuth = {
+      id: res.id,
+      name: res.name,
+      email: res.email,
+      role: res.role || 'user',
+      mode: null,
+      csrfToken: res.csrfToken || null,
+    };
+    persistAuth(nextAuth);
+    setAuthState(nextAuth);
+    return nextAuth;
+  }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await apiFetch(`${API.users}/logout`, { method: 'POST' });
+    } catch {
+      // clear local state regardless
+    }
     wipeAuth();
     setAuthState(null);
   }, []);
 
   const setMode = useCallback((mode) => {
+    if (mode === 'buyer' || mode === 'seller') {
+      setPreviewThemeState(mode);
+      try { localStorage.setItem(PREVIEW_THEME_KEY, mode); } catch { /* ignore */ }
+    }
     setAuthState((prev) => {
       if (!prev) return prev;
       const next = { ...prev, mode };
@@ -40,9 +156,29 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const setPreviewTheme = useCallback((theme) => {
+    if (theme !== 'buyer' && theme !== 'seller') return;
+    setPreviewThemeState(theme);
+    try { localStorage.setItem(PREVIEW_THEME_KEY, theme); } catch { /* ignore */ }
+  }, []);
+
   return (
     <AuthContext.Provider
-      value={{ auth, isLoggedIn: !!auth?.token, mode: auth?.mode || null, login, register, logout, setMode }}
+      value={{
+        auth,
+        isLoggedIn: Boolean(auth?.id),
+        mode: auth?.mode || null,
+        role: auth?.role || 'user',
+        activeTheme,
+        colorScheme,
+        isDark,
+        toggleColorScheme,
+        setPreviewTheme,
+        login,
+        register,
+        logout,
+        setMode,
+      }}
     >
       {children}
     </AuthContext.Provider>

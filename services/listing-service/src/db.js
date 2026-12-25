@@ -1,11 +1,21 @@
 const { Pool } = require('pg');
+const { logger } = require('./platform/logger');
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432,
+  port: Number(process.env.DB_PORT || 5432),
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'listings_db',
+  max: Number(process.env.DB_POOL_MAX || 25),
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: Number(process.env.DB_CONNECT_TIMEOUT_MS || 5000),
+  statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 8000),
+  query_timeout: Number(process.env.DB_QUERY_TIMEOUT_MS || 8000),
+});
+
+pool.on('error', (err) => {
+  logger.error('pg_pool_error', { error: err.message });
 });
 
 async function init() {
@@ -15,10 +25,14 @@ async function init() {
       user_id INTEGER NOT NULL,
       title VARCHAR(255) NOT NULL,
       description TEXT,
-      price NUMERIC(10, 2) NOT NULL,
+      price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
       category VARCHAR(100),
       location VARCHAR(255),
       image_url TEXT,
+      image_thumb_url TEXT,
+      pickup_location_1 VARCHAR(255),
+      pickup_location_2 VARCHAR(255),
+      pickup_location_3 VARCHAR(255),
       is_sold BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMP DEFAULT NOW()
     );
@@ -36,28 +50,24 @@ async function init() {
       buyer_name VARCHAR(255),
       buyer_phone VARCHAR(30),
       buyer_address TEXT,
+      delivery_method VARCHAR(20) NOT NULL DEFAULT 'delivery',
+      pickup_location VARCHAR(255),
       created_at TIMESTAMP DEFAULT NOW()
     );
   `);
 
-  // Existing databases created before delivery details were collected at
-  // checkout won't have these columns yet — add them if missing so upgrades
-  // don't require a manual migration.
-  await pool.query(`
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_name VARCHAR(255);
-  `);
-  await pool.query(`
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_phone VARCHAR(30);
-  `);
-  await pool.query(`
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_address TEXT;
-  `);
+  // Safe additive migrations for existing databases
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_thumb_url TEXT;`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_1 VARCHAR(255);`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_2 VARCHAR(255);`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_3 VARCHAR(255);`);
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_name VARCHAR(255);`);
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_phone VARCHAR(30);`);
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_address TEXT;`);
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_method VARCHAR(20) NOT NULL DEFAULT 'delivery';`);
+  await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS pickup_location VARCHAR(255);`);
 
-  // Cart checkout puts several listings under one Stripe session, so
-  // stripe_session_id can no longer be unique per row (one order row per
-  // listing, many rows can share a session). Drop the old single-item-era
-  // UNIQUE constraint if this table was created before that changed, and
-  // replace it with a plain (non-unique) index for lookup speed.
+  // Drop old single-item UNIQUE constraint on stripe_session_id if present
   await pool.query(`
     DO $$
     DECLARE
@@ -76,45 +86,32 @@ async function init() {
       END IF;
     END $$;
   `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS orders_stripe_session_id_idx ON orders (stripe_session_id);
-  `);
 
-  // Per-buyer negotiated price from an accepted chat offer. This never
-  // touches listings.price (which stays the same for everyone else) — it's
-  // a private override that only applies when this specific buyer checks out.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS negotiated_prices (
       id SERIAL PRIMARY KEY,
       listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
       buyer_id INTEGER NOT NULL,
-      price NUMERIC(10, 2) NOT NULL,
+      price NUMERIC(10, 2) NOT NULL CHECK (price > 0),
       created_at TIMESTAMP DEFAULT NOW(),
       UNIQUE(listing_id, buyer_id)
     );
   `);
 
-  // Up to 3 pickup spots the seller offers, set when the listing is posted.
-  // Buyers who choose "pick up myself" at checkout pick one of these instead
-  // of entering a delivery address.
-  await pool.query(`
-    ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_1 VARCHAR(255);
-  `);
-  await pool.query(`
-    ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_2 VARCHAR(255);
-  `);
-  await pool.query(`
-    ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_3 VARCHAR(255);
-  `);
-
-  // Whether this order is being shipped to the buyer's address or picked up
-  // in person, and — for pickup — which of the seller's 3 spots was chosen.
-  await pool.query(`
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_method VARCHAR(20) NOT NULL DEFAULT 'delivery';
-  `);
-  await pool.query(`
-    ALTER TABLE orders ADD COLUMN IF NOT EXISTS pickup_location VARCHAR(255);
-  `);
+  // Performance indexes for pagination, filtering, and avoiding full table scans
+  await pool.query(`CREATE INDEX IF NOT EXISTS listings_active_created_idx ON listings (is_sold, created_at DESC);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS listings_category_idx ON listings (category) WHERE is_sold = FALSE;`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS listings_price_idx ON listings (price) WHERE is_sold = FALSE;`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS listings_user_id_idx ON listings (user_id, created_at DESC);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS orders_stripe_session_id_idx ON orders (stripe_session_id);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS orders_buyer_status_idx ON orders (buyer_id, status, created_at DESC);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS orders_seller_status_idx ON orders (seller_id, status, created_at DESC);`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS negotiated_prices_lookup_idx ON negotiated_prices (buyer_id, listing_id);`);
 }
 
-module.exports = { pool, init };
+async function ping() {
+  const res = await pool.query('SELECT 1 AS ok');
+  return res.rows[0]?.ok === 1;
+}
+
+module.exports = { pool, init, ping };

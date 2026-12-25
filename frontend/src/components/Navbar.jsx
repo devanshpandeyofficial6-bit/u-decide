@@ -3,26 +3,22 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import logoMark from '../assets/logo-mark.png';
+import { BrandWordmark } from './BrandMark';
+import ThemeToggle from './ThemeToggle';
 
 function NavItem({ to, children }) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `relative px-1 py-1 text-sm font-medium transition-colors ${
-          isActive ? 'text-[var(--color-fg)]' : 'text-[var(--color-fg)]/55 hover:text-[var(--color-fg)]/90'
+        `relative px-3 py-1.5 text-sm font-semibold rounded-full transition-colors ${
+          isActive
+            ? 'bg-[var(--color-mint-soft)]/80 text-[var(--color-accent-deep)]'
+            : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-mint)] hover:text-[var(--color-fg)]'
         }`
       }
     >
-      {({ isActive }) => (
-        <span className="relative">
-          {children}
-          {isActive && (
-            <span className="absolute -bottom-2 left-0 right-0 h-0.5 rounded-full bg-[var(--color-accent)]" />
-          )}
-        </span>
-      )}
+      {children}
     </NavLink>
   );
 }
@@ -33,8 +29,10 @@ function MobileNavItem({ to, children, onClick }) {
       to={to}
       onClick={onClick}
       className={({ isActive }) =>
-        `block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-          isActive ? 'bg-[var(--color-fg)]/[0.06] text-[var(--color-fg)]' : 'text-[var(--color-fg)]/60 hover:bg-[var(--color-fg)]/[0.04] hover:text-[var(--color-fg)]/90'
+        `block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+          isActive
+            ? 'bg-[var(--color-mint-soft)] text-[var(--color-accent-deep)]'
+            : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-mint)] hover:text-[var(--color-fg)]'
         }`
       }
     >
@@ -44,7 +42,7 @@ function MobileNavItem({ to, children, onClick }) {
 }
 
 export default function Navbar() {
-  const { auth, isLoggedIn, mode, logout } = useAuth();
+  const { auth, isLoggedIn, mode, role, activeTheme, setMode, logout } = useAuth();
   const { cartCount } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -52,11 +50,18 @@ export default function Navbar() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  const handleLogout = () => {
-    logout();
-    showToast('Logged out');
+  const handleLogout = async () => {
+    await logout();
+    showToast('Logged out safely');
     closeMenu();
     navigate('/browse');
+  };
+
+  const quickSwitchMode = (nextMode) => {
+    setMode(nextMode);
+    showToast(nextMode === 'seller' ? 'Switched to Seller mode' : 'Switched to Buyer mode');
+    closeMenu();
+    navigate(nextMode === 'seller' ? '/sell' : '/browse');
   };
 
   const handleSwitchRole = () => {
@@ -65,48 +70,83 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--color-fg)]/[0.06] bg-[var(--color-bg)]/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <NavLink to="/browse" className="flex items-center gap-2 shrink-0">
-          <img src={logoMark} alt="" className="h-7 w-auto" />
-          <span className="font-display text-lg tracking-tight grad-text">MOL-BHAAV</span>
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl transition-colors duration-500">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <NavLink to="/" className="flex items-center gap-2.5 shrink-0 group">
+          <div className="transition-transform duration-300 group-hover:scale-[1.03]">
+            <BrandWordmark height={36} />
+          </div>
+          <span className="hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent-deep)] lg:inline-flex">
+            {activeTheme === 'seller' ? 'Seller' : 'Buyer'}
+          </span>
         </NavLink>
 
-        <nav className="hidden md:flex items-center gap-7">
+        <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">
           <NavItem to="/browse">Browse</NavItem>
           {isLoggedIn && mode === 'seller' && <NavItem to="/sell">Sell</NavItem>}
           {isLoggedIn && mode === 'seller' && <NavItem to="/my-listings">My Listings</NavItem>}
           {isLoggedIn && mode === 'buyer' && (
-            <NavLink to="/cart" className={({ isActive }) => `relative text-sm font-medium ${isActive ? 'text-[var(--color-fg)]' : 'text-[var(--color-fg)]/55 hover:text-[var(--color-fg)]/90'}`}>
-              Cart
-              {cartCount > 0 && (
-                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-accent)] px-1 text-[10px] font-bold text-white">
-                  {cartCount}
-                </span>
-              )}
-            </NavLink>
+            <NavItem to="/cart">
+              <span className="inline-flex items-center gap-1.5">
+                Cart
+                {cartCount > 0 && (
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-amber)] px-1 text-[10px] font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
+              </span>
+            </NavItem>
           )}
           {isLoggedIn && <NavItem to="/messages">Messages</NavItem>}
           {isLoggedIn && <NavItem to="/orders">{mode === 'seller' ? 'Sales' : 'Orders'}</NavItem>}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeToggle />
           {isLoggedIn ? (
             <>
               {mode && (
-                <button
-                  onClick={handleSwitchRole}
-                  className="hidden sm:inline-flex items-center rounded-full border border-[var(--color-fg)]/10 bg-[var(--color-fg)]/[0.04] px-3 py-1.5 text-xs font-medium text-[var(--color-fg)]/70 transition hover:border-[var(--color-accent)]/40 hover:text-[var(--color-fg)]"
+                <div
+                  className="hidden sm:inline-flex items-center rounded-full border border-[var(--color-border)] bg-white/85 p-0.5 shadow-xs"
+                  role="group"
+                  aria-label="Switch Buyer or Seller mode"
                 >
-                  {mode === 'seller' ? 'Selling' : 'Buying'} · Switch
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => quickSwitchMode('buyer')}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
+                      mode === 'buyer'
+                        ? 'bg-[#0D5C63] text-white shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#3BB8A1]'
+                    }`}
+                  >
+                    Buy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => quickSwitchMode('seller')}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ${
+                      mode === 'seller'
+                        ? 'bg-[#E89A2D] text-[#082E32] shadow-xs'
+                        : 'text-[var(--color-muted)] hover:text-[#E89A2D]'
+                    }`}
+                  >
+                    Sell
+                  </button>
+                </div>
               )}
-              <span className="hidden sm:inline text-sm text-[var(--color-fg)]/60 max-w-[10rem] truncate">
+              {role === 'admin' && (
+                <span className="hidden lg:inline-flex rounded-full border border-[var(--color-accent)]/25 bg-[var(--color-mint-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent-deep)]">
+                  Admin
+                </span>
+              )}
+              <span className="hidden sm:inline max-w-[9rem] truncate text-xs font-semibold text-[var(--color-fg)]/75">
                 {auth?.name || auth?.email}
               </span>
               <button
+                type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-[var(--color-fg)]/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-fg)]/80 transition hover:border-[var(--color-fg)]/30 hover:text-[var(--color-fg)]"
+                className="hidden sm:inline-flex cursor-pointer rounded-full border border-[var(--color-border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--color-fg)]/80 transition hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent-deep)]"
               >
                 Log out
               </button>
@@ -125,7 +165,7 @@ export default function Navbar() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-fg)]/10 bg-[var(--color-fg)]/[0.04] text-[var(--color-fg)]/80 transition hover:border-[var(--color-fg)]/30 hover:text-[var(--color-fg)] md:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-fg)] transition hover:border-[var(--color-accent)]/40 md:hidden"
           >
             {menuOpen ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -141,23 +181,17 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-[var(--color-fg)]/[0.06] bg-[var(--color-bg)]/95 backdrop-blur-xl md:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3 sm:px-8">
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-card)]/98 backdrop-blur-xl md:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3">
             <MobileNavItem to="/browse" onClick={closeMenu}>Browse</MobileNavItem>
-            {isLoggedIn && mode === 'seller' && (
-              <MobileNavItem to="/sell" onClick={closeMenu}>Sell</MobileNavItem>
-            )}
-            {isLoggedIn && mode === 'seller' && (
-              <MobileNavItem to="/my-listings" onClick={closeMenu}>My Listings</MobileNavItem>
-            )}
+            {isLoggedIn && mode === 'seller' && <MobileNavItem to="/sell" onClick={closeMenu}>Sell an item</MobileNavItem>}
+            {isLoggedIn && mode === 'seller' && <MobileNavItem to="/my-listings" onClick={closeMenu}>My Listings</MobileNavItem>}
             {isLoggedIn && mode === 'buyer' && (
               <MobileNavItem to="/cart" onClick={closeMenu}>
                 Cart{cartCount > 0 ? ` (${cartCount})` : ''}
               </MobileNavItem>
             )}
-            {isLoggedIn && (
-              <MobileNavItem to="/messages" onClick={closeMenu}>Messages</MobileNavItem>
-            )}
+            {isLoggedIn && <MobileNavItem to="/messages" onClick={closeMenu}>Messages</MobileNavItem>}
             {isLoggedIn && (
               <MobileNavItem to="/orders" onClick={closeMenu}>
                 {mode === 'seller' ? 'Sales' : 'Orders'}
@@ -165,18 +199,20 @@ export default function Navbar() {
             )}
 
             {isLoggedIn && (
-              <div className="mt-2 flex items-center gap-2 border-t border-[var(--color-fg)]/[0.06] pt-3 sm:hidden">
+              <div className="mt-2 flex items-center gap-2 border-t border-[var(--color-border)] pt-3">
                 {mode && (
                   <button
+                    type="button"
                     onClick={handleSwitchRole}
-                    className="flex-1 rounded-full border border-[var(--color-fg)]/10 bg-[var(--color-fg)]/[0.04] px-3 py-2 text-xs font-medium text-[var(--color-fg)]/70 transition hover:border-[var(--color-accent)]/40 hover:text-[var(--color-fg)]"
+                    className="flex-1 rounded-full border border-[var(--color-amber)]/35 bg-[var(--color-amber-soft)] px-3 py-2 text-xs font-bold text-[var(--color-amber-deep)]"
                   >
                     {mode === 'seller' ? 'Selling' : 'Buying'} · Switch
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="flex-1 rounded-full border border-[var(--color-fg)]/10 px-3 py-2 text-xs font-semibold text-[var(--color-fg)]/80 transition hover:border-[var(--color-fg)]/30 hover:text-[var(--color-fg)]"
+                  className="flex-1 rounded-full border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-fg)]"
                 >
                   Log out
                 </button>

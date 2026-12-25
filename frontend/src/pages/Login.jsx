@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { Input, Button, ErrorText } from '../components/ui';
-import logoMark from '../assets/logo-mark.png';
+import { Input, Button, ErrorText, Badge } from '../components/ui';
+import { BrandWordmark } from '../components/BrandMark';
+import ThemeToggle from '../components/ThemeToggle';
+import LogoStage3D from '../components/LogoStage3D';
 
 export default function Login() {
   const [tab, setTab] = useState('login');
-  const { login, register } = useAuth();
+  const { login, register, activeTheme, setPreviewTheme } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -40,7 +42,7 @@ export default function Login() {
     setRegBusy(true);
     try {
       const me = await register(regData.name, regData.email, regData.password);
-      showToast(`Account created — welcome, ${me.name || me.email}`);
+      showToast(`Account created. Welcome, ${me.name || me.email}`);
       navigate('/choose-role');
     } catch (err) {
       setRegError(err.message);
@@ -51,64 +53,70 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-16">
-      {/* Ambient hero backdrop — layered soft accent glow */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-1/2 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-accent)]/[0.07] blur-[120px]" />
-        <div className="accent-ring left-1/4 top-1/3 hidden h-72 w-72 sm:block" />
-      </div>
-
-      <Link to="/" className="absolute left-6 top-6 flex items-center gap-2 sm:left-10 sm:top-10">
-        <img src={logoMark} alt="" className="h-7 w-auto" />
-        <span className="font-display text-lg tracking-tight grad-text">MOL-BHAAV</span>
+      <Link to="/" className="absolute left-6 top-6 flex items-center sm:left-10 sm:top-10 transition-transform hover:scale-[1.03]">
+        <BrandWordmark height={38} />
       </Link>
 
-      <div className="grid w-full max-w-5xl items-center gap-14 lg:grid-cols-2">
-        {/* Decorative rotating glass cube, restyled clean/flat */}
-        <div className="order-2 hidden justify-center lg:order-1 lg:flex">
-          <div className="relative h-72 w-72" style={{ perspective: '900px' }}>
-            <div className="absolute inset-0 animate-spin-slow">
-              <div className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-border)] bg-white p-10 shadow-[0_20px_50px_-20px_rgba(23,23,23,0.15)]">
-                <img src={logoMark} alt="" className="h-full w-full object-contain" />
-              </div>
-              <div
-                className="absolute inset-0 flex items-center justify-center rounded-3xl border border-[var(--color-border)] opacity-40"
-                style={{ transform: 'translateZ(60px)' }}
-              >
-                <img src={logoMark} alt="" className="h-2/3 w-2/3 object-contain" />
-              </div>
-              <div
-                className="absolute inset-0 rounded-3xl border border-[var(--color-border)] bg-[var(--color-fg)]/5"
-                style={{ transform: 'rotateY(90deg) translateZ(60px)' }}
-              />
-            </div>
-            <div className="absolute -bottom-6 left-1/2 h-16 w-56 -translate-x-1/2 rounded-full bg-[var(--color-accent)]/10 blur-2xl" />
-            <p className="absolute -bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs uppercase tracking-[0.3em] text-[var(--color-fg)]/35">
-              Buy · Sell · Chat
-            </p>
-          </div>
+      {/* Top-right live mode & dark toggle */}
+      <div className="absolute right-6 top-6 sm:right-10 sm:top-10 flex items-center gap-2">
+        <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1 backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setPreviewTheme('buyer')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              activeTheme === 'buyer' ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
+            }`}
+          >
+            Buyer
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewTheme('seller')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              activeTheme === 'seller' ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
+            }`}
+          >
+            Seller
+          </button>
+        </div>
+        <ThemeToggle />
+      </div>
+
+      <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
+        {/* 3D Animated Logo Stage (replaces old rotating cube) */}
+        <div className="order-2 hidden flex-col items-center justify-center text-center lg:order-1 lg:flex">
+          <LogoStage3D compact />
+
+          <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'} className="mt-7">
+            Safe &amp; Private Marketplace
+          </Badge>
+          <p className="mt-3 max-w-xs text-sm text-[var(--color-muted)]">
+            Where every price is a conversation. Toggle Buyer/Seller anytime to shift your entire workspace.
+          </p>
         </div>
 
         {/* Auth card */}
         <div className="order-1 lg:order-2">
-          <div className="glass fade-up relative overflow-hidden rounded-3xl p-8 sm:p-10">
-            <div className="tag-hole" />
-            <h1 className="font-display text-2xl sm:text-3xl leading-tight">
+          <div className="glass fade-up relative overflow-hidden rounded-3xl p-7 sm:p-10">
+            <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)] leading-tight">
               {tab === 'login' ? (
-                <>Welcome back to <span className="grad-text">Mol-Bhaav</span></>
+                <>Welcome back to <span className="grad-text">U-decide</span></>
               ) : (
-                <>Join <span className="grad-text">Mol-Bhaav</span> today</>
+                <>Join <span className="grad-text">U-decide</span></>
               )}
             </h1>
-            <p className="mt-2 text-sm text-[var(--color-fg)]/50">
-              {tab === 'login' ? 'Log in to browse, sell, and chat.' : 'Create an account — takes less than a minute.'}
+            <p className="mt-2 text-sm text-[var(--color-muted)]">
+              {tab === 'login'
+                ? 'Log in to browse, negotiate, and manage your deals.'
+                : 'Create a free account in less than a minute.'}
             </p>
 
-            <div className="mt-6 mb-6 inline-flex rounded-full border border-[var(--color-fg)]/10 bg-[var(--color-fg)]/[0.03] p-1 text-sm">
+            <div className="mt-6 mb-6 inline-flex rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)]/80 p-1 text-sm">
               <button
                 type="button"
                 onClick={() => setTab('login')}
-                className={`rounded-full px-4 py-1.5 font-medium transition ${
-                  tab === 'login' ? 'btn-grad' : 'text-[var(--color-fg)]/55 hover:text-[var(--color-fg)]'
+                className={`cursor-pointer rounded-full px-5 py-1.5 font-semibold transition ${
+                  tab === 'login' ? 'btn-grad' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >
                 Log in
@@ -116,8 +124,8 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setTab('register')}
-                className={`rounded-full px-4 py-1.5 font-medium transition ${
-                  tab === 'register' ? 'btn-grad' : 'text-[var(--color-fg)]/55 hover:text-[var(--color-fg)]'
+                className={`cursor-pointer rounded-full px-5 py-1.5 font-semibold transition ${
+                  tab === 'register' ? 'btn-grad' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >
                 Sign up
@@ -127,7 +135,7 @@ export default function Login() {
             {tab === 'login' ? (
               <form onSubmit={submitLogin} className="space-y-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-[var(--color-fg)]/70">Email</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[var(--color-fg)]/85">Email</span>
                   <Input
                     type="email"
                     required
@@ -137,7 +145,7 @@ export default function Login() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-[var(--color-fg)]/70">Password</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[var(--color-fg)]/85">Password</span>
                   <Input
                     type="password"
                     required
@@ -154,7 +162,7 @@ export default function Login() {
             ) : (
               <form onSubmit={submitRegister} className="space-y-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-[var(--color-fg)]/70">Name</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[var(--color-fg)]/85">Full name</span>
                   <Input
                     type="text"
                     autoComplete="name"
@@ -163,7 +171,7 @@ export default function Login() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-[var(--color-fg)]/70">Email</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[var(--color-fg)]/85">Email</span>
                   <Input
                     type="email"
                     required
@@ -173,11 +181,11 @@ export default function Login() {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-[var(--color-fg)]/70">Password</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[var(--color-fg)]/85">Password (8+ characters)</span>
                   <Input
                     type="password"
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                     value={regData.password}
                     onChange={(e) => setRegData((d) => ({ ...d, password: e.target.value }))}

@@ -4,11 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { API, apiFetch } from '../lib/api';
 import { CATEGORIES } from '../lib/format';
-import { Field, Input, Textarea, Select, Button, ErrorText, GradWord } from '../components/ui';
+import { compressToWebP, formatBytes } from '../lib/image';
+import { Field, Input, Textarea, Select, Button, ErrorText, GradWord, AmberWord, Badge } from '../components/ui';
 import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
 export default function Sell() {
-  const { auth, isLoggedIn, mode } = useAuth();
+  const { isLoggedIn, mode } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -17,7 +18,9 @@ export default function Sell() {
     pickupLocation1: '', pickupLocation2: '', pickupLocation3: '',
   });
   const [imageFile, setImageFile] = useState(null);
+  const [imageMeta, setImageMeta] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [optimizing, setOptimizing] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -27,16 +30,27 @@ export default function Sell() {
   if (mode !== 'seller') {
     return (
       <RestrictedNotice>
-        You're currently in buying mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to selling</Link> to post a listing.
+        You’re currently in buying mode. <Link to="/choose-role" className="grad-text font-semibold">Switch to selling</Link> to post a listing.
       </RestrictedNotice>
     );
   }
 
-  const onFile = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+  const onFile = async (e) => {
+    const original = e.target.files?.[0];
+    if (!original) return;
+    setOptimizing(true);
+    try {
+      const webp = await compressToWebP(original, { maxDimension: 1400, quality: 0.82 });
+      setImageFile(webp);
+      setImagePreview(URL.createObjectURL(webp));
+      setImageMeta({
+        originalBytes: original.size,
+        optimizedBytes: webp.size,
+        isWebP: webp.type === 'image/webp',
+      });
+    } finally {
+      setOptimizing(false);
+    }
   };
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -48,11 +62,14 @@ export default function Sell() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.set(k, v));
-      fd.set('userId', auth.id);
       if (imageFile) fd.set('image', imageFile);
 
-      const listing = await apiFetch(`${API.listings}`, { method: 'POST', body: fd });
-      showToast('Listing posted');
+      const listing = await apiFetch(`${API.listings}`, {
+        method: 'POST',
+        body: fd,
+        idempotent: true,
+      });
+      showToast('Listing published!');
       navigate(`/listing/${listing.id}`);
     } catch (err) {
       setError(err.message);
@@ -62,26 +79,30 @@ export default function Sell() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8">
-      <div className="glass fade-up relative overflow-hidden rounded-3xl p-8">
-        <div className="tag-hole" />
-        <h1 className="font-display text-2xl sm:text-3xl">Tag something for <GradWord>sale</GradWord></h1>
-        <p className="mt-1 text-sm text-[var(--color-fg)]/50">Fill in the details — photo is optional.</p>
+    <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
+      <div className="glass fade-up relative overflow-hidden rounded-3xl p-6 sm:p-9">
+        <Badge tone="amber" className="mb-3">Seller Studio</Badge>
+        <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)]">
+          Tag something for <GradWord>sale</GradWord>
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+          Add clear details and a great photo so buyers can message you with <AmberWord>offers</AmberWord> right away.
+        </p>
 
-        <form onSubmit={onSubmit} className="mt-8 space-y-5">
+        <form onSubmit={onSubmit} className="mt-7 space-y-5">
           <Field label="Title">
-            <Input required maxLength={120} value={form.title} onChange={set('title')} />
+            <Input required maxLength={120} placeholder="e.g. Fujifilm X-T30 Mirrorless Camera" value={form.title} onChange={set('title')} />
           </Field>
-          <Field label="Description">
-            <Textarea rows={4} maxLength={2000} value={form.description} onChange={set('description')} />
+          <Field label="Description" hint="Condition, age, accessories">
+            <Textarea rows={4} maxLength={2000} placeholder="Share honest details so buyers feel confident…" value={form.description} onChange={set('description')} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Price (₹)">
-              <Input type="number" min="0" step="1" required value={form.price} onChange={set('price')} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Asking price (₹)">
+              <Input type="number" min="0" step="1" required placeholder="4500" value={form.price} onChange={set('price')} />
             </Field>
             <Field label="Category">
               <Select value={form.category} onChange={set('category')}>
-                <option value="">Choose</option>
+                <option value="">Choose category</option>
                 {CATEGORIES.filter((c) => c.value).map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
@@ -89,32 +110,51 @@ export default function Sell() {
             </Field>
           </div>
           <Field label="Location">
-            <Input maxLength={120} value={form.location} onChange={set('location')} />
+            <Input maxLength={120} placeholder="e.g. Indiranagar, Bengaluru" value={form.location} onChange={set('location')} />
           </Field>
 
-          <fieldset className="rounded-xl border border-[var(--color-fg)]/10 p-4">
-            <legend className="px-1 text-sm font-medium text-[var(--color-fg)]/70">Pickup spots (optional)</legend>
-            <p className="mb-3 text-xs text-[var(--color-fg)]/40">
-              If buyers can collect this in person, list up to 3 spots you can meet at — they'll get to pick one when they choose "Pick up myself" at checkout.
+          <fieldset className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/45 p-4">
+            <legend className="px-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-accent-deep)]">
+              Pickup spots (optional)
+            </legend>
+            <p className="mb-3 text-xs text-[var(--color-muted)]">
+              List up to 3 public spots where buyers can collect this item in person.
             </p>
-            <div className="space-y-3">
-              <Input placeholder="Pickup spot 1 — e.g. Sector 12 metro station" maxLength={255} value={form.pickupLocation1} onChange={set('pickupLocation1')} />
-              <Input placeholder="Pickup spot 2" maxLength={255} value={form.pickupLocation2} onChange={set('pickupLocation2')} />
-              <Input placeholder="Pickup spot 3" maxLength={255} value={form.pickupLocation3} onChange={set('pickupLocation3')} />
+            <div className="space-y-2.5">
+              <Input placeholder="Spot 1: e.g. Metro Station Gate 2" maxLength={255} value={form.pickupLocation1} onChange={set('pickupLocation1')} />
+              <Input placeholder="Spot 2: e.g. City Mall Main Entrance" maxLength={255} value={form.pickupLocation2} onChange={set('pickupLocation2')} />
+              <Input placeholder="Spot 3" maxLength={255} value={form.pickupLocation3} onChange={set('pickupLocation3')} />
             </div>
           </fieldset>
 
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--color-fg)]/15 bg-[var(--color-fg)]/[0.02] px-4 py-8 text-center transition hover:border-[var(--color-accent)]/40">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--color-mint)] bg-[var(--color-surface-mint)]/35 px-4 py-8 text-center transition hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-mint)]/65">
             <input type="file" accept="image/*" className="hidden" onChange={onFile} />
-            {imagePreview ? (
-              <img src={imagePreview} alt="" className="max-h-40 rounded-lg object-cover" />
+            {optimizing ? (
+              <span className="text-sm font-semibold text-[var(--color-accent)]">Preparing your photo…</span>
+            ) : imagePreview ? (
+              <>
+                <img src={imagePreview} alt="Preview" className="max-h-48 rounded-xl object-cover shadow-sm" />
+                {imageMeta && (
+                  <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--color-accent-deep)] shadow-xs">
+                    Photo ready · {formatBytes(imageMeta.optimizedBytes)}
+                  </span>
+                )}
+              </>
             ) : (
-              <span className="text-sm text-[var(--color-fg)]/50">Click to add a photo</span>
+              <>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-[var(--color-accent)]">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+                <span className="text-sm font-semibold text-[var(--color-fg)]">Click to upload a photo</span>
+                <span className="text-xs text-[var(--color-muted)]">Optional · JPG or PNG (up to 6 MB)</span>
+              </>
             )}
           </label>
 
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Posting…' : 'Post listing'}
+          <Button type="submit" size="lg" disabled={busy || optimizing} className="w-full">
+            {busy ? 'Publishing…' : 'Publish listing'}
           </Button>
           <ErrorText>{error}</ErrorText>
         </form>
