@@ -125,13 +125,13 @@ export default function LogoStage3D({ className = '', compact = false }) {
           />
 
           {/* Center accent dot on peak of arc */}
-          <circle cx="273" cy="25" r="6.2" fill={ballColor} className="logo3d-peak-dot" />
+          <circle cx="273" cy="25" r="4.5" fill={dotArcColor} className="logo3d-peak-dot" />
 
-          {/* Continuously traveling 3D amber ball along dotted path from u → e */}
-          <g className="logo3d-ball-wrap" filter={`url(#ball-glow-${uid})`}>
-            <circle r="8.2" fill={`url(#ball-3d-${uid})`}>
+          {/* Continuously traveling 3D beige parcel with red tape along the dotted arc */}
+          <g className="logo3d-ball-wrap">
+            <g>
               <animateMotion
-                dur="3.4s"
+                dur="3.6s"
                 begin="2.35s"
                 repeatCount="indefinite"
                 keyPoints="0;1;0"
@@ -140,21 +140,35 @@ export default function LogoStage3D({ className = '', compact = false }) {
                 keySplines="0.42 0 0.25 1; 0.42 0 0.25 1"
                 path={arcD}
               />
-            </circle>
-            <circle r="11" fill="none" stroke={ballColor} strokeWidth="1.5" opacity="0.45">
-              <animateMotion
-                dur="3.4s"
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                values="-8;8;-8"
+                dur="3.6s"
                 begin="2.35s"
                 repeatCount="indefinite"
-                keyPoints="0;1;0"
-                keyTimes="0;0.5;1"
-                calcMode="spline"
-                keySplines="0.42 0 0.25 1; 0.42 0 0.25 1"
-                path={arcD}
               />
-              <animate attributeName="r" values="8.5;14;8.5" dur="1.7s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.55;0;0.55" dur="1.7s" repeatCount="indefinite" />
-            </circle>
+              {/* Soft drop shadow below parcel */}
+              <ellipse cx="0" cy="15" rx="12" ry="3.2" fill="rgba(8,46,50,0.22)" />
+              {/* Isometric 3D beige cardboard box */}
+              {/* Top face */}
+              <polygon points="0,-13 13,-6.5 0,0 -13,-6.5" fill="#F0DAB8" stroke="#A67E50" strokeWidth="0.8" strokeLinejoin="round" />
+              {/* Left face */}
+              <polygon points="-13,-6.5 0,0 0,13 -13,6.5" fill="#D9B68A" stroke="#A67E50" strokeWidth="0.8" strokeLinejoin="round" />
+              {/* Right face */}
+              <polygon points="0,0 13,-6.5 13,6.5 0,13" fill="#C49A6C" stroke="#A67E50" strokeWidth="0.8" strokeLinejoin="round" />
+              {/* Crisp red packing tape wrapping top + both front edges */}
+              {/* Tape strip across top (left-front to right-back) */}
+              <polygon points="-8,-10.5 -4,-12.5 8,-6.5 4,-4.5" fill="#EF4444" />
+              {/* Tape strip across top (right-front to left-back) */}
+              <polygon points="8,-10.5 4,-12.5 -8,-6.5 -4,-4.5" fill="#DC2626" />
+              {/* Center tape strip running down left face */}
+              <polygon points="-8,-4 -4,-2 -4,11 -8,9" fill="#DC2626" />
+              {/* Center tape strip running down right face */}
+              <polygon points="4,-2 8,-4 8,9 4,11" fill="#B91C1C" />
+              {/* Subtle top highlight */}
+              <line x1="-1" y1="-12" x2="10" y2="-6.5" stroke="#FFF7EB" strokeWidth="0.8" opacity="0.7" />
+            </g>
           </g>
 
           {/* Initial center divider line pushed aside by `u` */}
