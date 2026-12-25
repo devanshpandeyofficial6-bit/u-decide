@@ -551,7 +551,7 @@ body::after {
 
 @keyframes logo3dClipReveal {
   0%, 44% { width: 0px; }
-  66%, 100% { width: 178px; }
+  66%, 100% { width: 212px; }
 }
 .logo3d-clip-rect {
   animation: logo3dClipReveal 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;

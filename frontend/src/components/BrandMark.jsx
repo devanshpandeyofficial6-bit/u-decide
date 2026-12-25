@@ -23,12 +23,8 @@ export default function BrandMark({ size = 36, className = '', tone = 'auto', al
 }
 
 /**
- * Full transparent H2 U-decide wordmark lockup — native dark-mode & light-mode rendering
- * (zero white box behind the logo). Matches the exact H2 brand guide palette:
- *  - Buyer Light: #0D5C63 / #082E32 ink, #3BB8A1 mint, #E89A2D amber arrow
- *  - Buyer Dark:  #EEF6F6 off-white, #3BB8A1 mint, #E89A2D amber arrow
- *  - Seller Light: #082E32 ink, #9C5604 deep amber 'e', #E89A2D warm amber dash/arrow
- *  - Seller Dark:  #FAF3E6 off-white, #F3B353 gold 'e', #E89A2D warm amber dash/arrow
+ * Full transparent H2 U-decide wordmark lockup — native dark & light rendering
+ * (zero white box behind the logo, mathematically spaced so "decid" never overlaps "e").
  */
 export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
   const { activeTheme, isDark } = useAuth();
@@ -50,11 +46,11 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
   const centerDot = isSeller ? '#3BB8A1' : '#E89A2D';
   const arrowColor = isSeller ? '#F3B353' : '#E89A2D';
 
-  const width = Math.round((height * 510) / 238);
+  const width = Math.round((height * 430) / 228);
 
   return (
     <svg
-      viewBox="60 6 392 228"
+      viewBox="60 4 430 232"
       width={width}
       height={height}
       style={{ height, width: 'auto' }}
@@ -64,27 +60,28 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
     >
       {/* Dotted arc */}
       <path
-        d="M 106 58 Q 256 -2 406 58"
+        d="M 104 58 Q 274 -8 442 58"
         fill="none"
         stroke={dotArcColor}
         strokeWidth="4.5"
         strokeLinecap="round"
         strokeDasharray="1 15"
       />
-      <circle cx="256" cy="27" r="6.8" fill={centerDot} />
+      <circle cx="273" cy="25" r="6.8" fill={centerDot} />
 
       {/* Hyphen */}
-      <rect x="146" y="128" width="42" height="13" rx="6.5" fill={dashColor} />
+      <rect x="148" y="128" width="34" height="13" rx="6.5" fill={dashColor} />
 
-      {/* Wordmark middle letters */}
+      {/* Wordmark middle letters — locked x=196..392 (clear gap before e!) */}
       <text
         x="196"
         y="162"
         fill={wordColor}
         fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
         fontWeight="800"
-        fontSize="94"
-        letterSpacing="-5"
+        fontSize="82"
+        textLength="196"
+        lengthAdjust="spacing"
       >
         decid
       </text>
@@ -104,25 +101,25 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
         <circle cx="137" cy="96" r="6.5" fill={uHandColor} />
       </g>
 
-      {/* `e` seller character */}
+      {/* `e` seller character (x=411..469) */}
       <g>
-        <circle cx="406" cy="70" r="18" fill={eHeadColor} />
-        <circle cx="399" cy="65" r="3" fill="#082E32" />
-        <path d="M 396 73 Q 403 80 411 73" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="442" cy="70" r="18" fill={eHeadColor} />
+        <circle cx="435" cy="65" r="3" fill="#082E32" />
+        <path d="M 432 73 Q 439 80 447 73" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
         <path
-          d="M 378 132 H 433 C 433 108 421 96 404 96 C 385 96 373 111 373 132 C 373 153 386 167 407 167 C 419 167 427 163 433 156"
+          d="M 416 132 H 469 C 469 109 457 96 441 96 C 423 96 411 111 411 132 C 411 153 424 167 444 167 C 455 167 463 163 469 156"
           fill="none"
           stroke={eBodyColor}
-          strokeWidth="19"
+          strokeWidth="18"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="368" cy="108" r="6" fill={eHandColor} />
+        <circle cx="404" cy="108" r="6" fill={eHandColor} />
       </g>
 
       {/* Negotiation arrow underneath */}
       <path
-        d="M 104 196 Q 256 236 408 196"
+        d="M 104 196 Q 273 238 442 196"
         fill="none"
         stroke={arrowColor}
         strokeWidth="11"
@@ -137,7 +134,7 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
         strokeLinejoin="round"
       />
       <path
-        d="M 394 184 L 416 194 L 404 214"
+        d="M 428 184 L 450 194 L 438 214"
         fill="none"
         stroke={arrowColor}
         strokeWidth="10"
