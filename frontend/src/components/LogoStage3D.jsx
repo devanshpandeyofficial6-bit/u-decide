@@ -59,11 +59,17 @@ export default function LogoStage3D({ className = '', compact = false }) {
       onMouseLeave={onLeave}
       className={`group perspective-1200 relative select-none ${compact ? 'w-full max-w-[420px]' : 'w-full max-w-[540px]'} ${className}`}
     >
-      {/* Interactive 3D Stage Card */}
+      {/* Interactive 3D Stage Card — blends seamlessly in Light & Dark modes */}
       <div
-        className="preserve-3d relative rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-card)]/90 p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-xl transition-transform duration-300 ease-out"
+        className="preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-xl transition-all duration-300 ease-out"
         style={{
           transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+          backgroundColor: isDark
+            ? (isSeller ? 'rgba(31, 24, 13, 0.88)' : 'rgba(8, 46, 50, 0.88)')
+            : 'rgba(255, 254, 251, 0.90)',
+          borderColor: isDark
+            ? (isSeller ? 'rgba(243, 179, 83, 0.25)' : 'rgba(59, 184, 161, 0.28)')
+            : 'var(--color-border)',
         }}
       >
         {/* Subtle top rim highlight for 3D depth */}
@@ -203,7 +209,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
             <g className="logo3d-bob-u">
               {/* Head */}
               <circle cx="104" cy="70" r="18" fill={uHeadColor} />
-              <circle cx="111" cy="65" r="3" fill="#FFFEFB" />
+              <circle cx="111" cy="65" r="3" fill={isDark ? '#082E32' : '#FFFEFB'} />
               <path d="M 99 74 Q 106 81 114 73" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
               {/* Body (bold rounded `u`) */}
               <path
