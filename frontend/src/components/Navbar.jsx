@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import BrandMark from './BrandMark';
+import { BrandWordmark } from './BrandMark';
 import ThemeToggle from './ThemeToggle';
 
 function NavItem({ to, children }) {
@@ -73,15 +73,12 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl transition-colors duration-500">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <NavLink to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="transition-transform group-hover:scale-105 group-hover:-rotate-3">
-            <BrandMark size={36} />
+          <div className="transition-transform duration-300 group-hover:scale-[1.03]">
+            <BrandWordmark height={36} />
           </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
-            <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--color-accent)] sm:block">
-              {activeTheme === 'seller' ? 'Seller Studio' : 'Buyer Space'}
-            </span>
-          </div>
+          <span className="hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent-deep)] lg:inline-flex">
+            {activeTheme === 'seller' ? 'Seller' : 'Buyer'}
+          </span>
         </NavLink>
 
         <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">

@@ -1,36 +1,50 @@
-export default function BrandMark({ size = 28, className = '', tone = 'auto' }) {
-  // 'auto' follows active role CSS tokens (Teal for Buyer, Amber for Seller)
-  const bgStart = tone === 'amber' ? '#F59E0B' : tone === 'teal' ? '#14B8A6' : 'var(--color-accent-light)';
-  const bgMid = tone === 'amber' ? '#D97706' : tone === 'teal' ? '#0F766E' : 'var(--color-accent)';
-  const bgEnd = tone === 'amber' ? '#9A4105' : tone === 'teal' ? '#115E59' : 'var(--color-accent-deep)';
-  const spark = tone === 'amber' ? '#14B8A6' : tone === 'teal' ? '#F59E0B' : 'var(--color-mint)';
-  const gradId = `udecide-grad-${tone}-${size}`;
+import { useAuth } from '../context/AuthContext';
+import buyerIcon from '../assets/brand/h2-buyer-icon-512.png';
+import sellerIcon from '../assets/brand/h2-seller-icon-512.png';
+import buyerWordmark from '../assets/brand/h2-buyer-light.png';
+import sellerWordmark from '../assets/brand/h2-seller-light.png';
+
+/**
+ * Square H2 app icon mark — automatically switches between Buyer and Seller icons.
+ */
+export default function BrandMark({ size = 36, className = '', tone = 'auto', alt = 'U-decide' }) {
+  const { activeTheme } = useAuth();
+  const resolved = tone === 'amber' ? 'seller' : tone === 'teal' ? 'buyer' : activeTheme;
+  const src = resolved === 'seller' ? sellerIcon : buyerIcon;
 
   return (
-    <svg
+    <img
+      src={src}
+      alt={alt}
       width={size}
       height={size}
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className={`shrink-0 rounded-[22%] object-contain select-none transition-transform duration-300 ${className}`}
+    />
+  );
+}
+
+/**
+ * Full H2 U-decide wordmark lockup — switches between Buyer & Seller variants.
+ * On dark backgrounds, sits on a crisp subtle off-white plate for razor-sharp contrast.
+ */
+export function BrandWordmark({ height = 38, className = '', tone = 'auto' }) {
+  const { activeTheme, isDark } = useAuth();
+  const resolved = tone === 'amber' ? 'seller' : tone === 'teal' ? 'buyer' : activeTheme;
+  const src = resolved === 'seller' ? sellerWordmark : buyerWordmark;
+
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-xl transition-all duration-300 ${
+        isDark ? 'bg-[#FAF6F0] px-2.5 py-1 shadow-sm ring-1 ring-white/15' : ''
+      } ${className}`}
     >
-      <defs>
-        <linearGradient id={gradId} x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={bgStart} />
-          <stop offset="55%" stopColor={bgMid} />
-          <stop offset="100%" stopColor={bgEnd} />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="36" height="36" rx="11" fill={`url(#${gradId})`} />
-      <path
-        d="M12.5 13V21.5C12.5 25.9183 15.8579 29.5 20 29.5C24.1421 29.5 27.5 25.9183 27.5 21.5V16.5"
-        stroke="#FFFEFB"
-        strokeWidth="3.6"
-        strokeLinecap="round"
+      <img
+        src={src}
+        alt="U-decide"
+        style={{ height, width: 'auto' }}
+        className="block w-auto max-w-none object-contain select-none"
       />
-      <circle cx="27.5" cy="11.5" r="3.4" fill={spark} stroke="#FFFEFB" strokeWidth="1.4" />
-    </svg>
+    </span>
   );
 }

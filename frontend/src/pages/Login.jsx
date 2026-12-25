@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Input, Button, ErrorText, Badge } from '../components/ui';
-import BrandMark from '../components/BrandMark';
+import BrandMark, { BrandWordmark } from '../components/BrandMark';
 import ThemeToggle from '../components/ThemeToggle';
 
 export default function Login() {
@@ -52,9 +52,8 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-16">
-      <Link to="/" className="absolute left-6 top-6 flex items-center gap-2.5 sm:left-10 sm:top-10 group">
-        <BrandMark size={36} />
-        <span className="font-display text-lg tracking-tight grad-text">U-decide</span>
+      <Link to="/" className="absolute left-6 top-6 flex items-center sm:left-10 sm:top-10 transition-transform hover:scale-[1.03]">
+        <BrandWordmark height={38} />
       </Link>
 
       {/* Top-right live mode & dark toggle */}
@@ -90,11 +89,11 @@ export default function Login() {
             <div className="animate-orbit-rev pointer-events-none absolute h-60 w-60 rounded-full border border-[var(--color-amber)]/35" />
 
             <div className="cube-3d h-36 w-36">
-              <div className="cube-face" style={{ transform: 'translateZ(72px)' }}>
-                <BrandMark size={74} />
+              <div className="cube-face p-4" style={{ transform: 'translateZ(72px)' }}>
+                <BrandMark size={102} />
               </div>
-              <div className="cube-face" style={{ transform: 'rotateY(180deg) translateZ(72px)' }}>
-                <BrandMark size={74} tone={activeTheme === 'seller' ? 'teal' : 'amber'} />
+              <div className="cube-face p-4" style={{ transform: 'rotateY(180deg) translateZ(72px)' }}>
+                <BrandMark size={102} tone={activeTheme === 'seller' ? 'teal' : 'amber'} />
               </div>
               <div className="cube-face" style={{ transform: 'rotateY(90deg) translateZ(72px)' }}>
                 <span className="font-display text-sm grad-text">Buy</span>

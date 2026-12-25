@@ -43,70 +43,70 @@
   --shadow-tint: rgba(15, 118, 110, 0.16);
 }
 
-/* ── BUYER MODE → TEAL / MINT / OFF-WHITE ────────────────────────────── */
+/* ── BUYER MODE → EXACT H2 GUIDE (#0D5C63 / #3BB8A1 / #E1EFF0) ───────── */
 html[data-role="buyer"] {
-  --color-bg: #F3F7F6;
+  --color-bg: #F3F8F8;
   --color-card: #FFFEFB;
-  --color-surface-mint: #E6F5F2;
-  --color-fg: #0F2926;
-  --color-muted: #4D6B66;
-  --color-border: #D2E3DF;
-  --color-accent: #0F766E;
-  --color-accent-hover: #0D645E;
-  --color-accent-deep: #115E59;
-  --color-accent-light: #14B8A6;
-  --color-mint: #5EEAD4;
-  --color-mint-soft: #CCFBF1;
-  --color-success: #0F766E;
-  --accent-rgb: 15, 118, 110;
-  --glow-a: rgba(94, 234, 212, 0.30);
-  --glow-b: rgba(15, 118, 110, 0.15);
-  --glow-c: rgba(245, 158, 11, 0.06);
-  --shadow-tint: rgba(15, 118, 110, 0.18);
+  --color-surface-mint: #E1EFF0;
+  --color-fg: #082E32;
+  --color-muted: #456A6E;
+  --color-border: #CCE0E1;
+  --color-accent: #0D5C63;
+  --color-accent-hover: #09464B;
+  --color-accent-deep: #082E32;
+  --color-accent-light: #3BB8A1;
+  --color-mint: #3BB8A1;
+  --color-mint-soft: #E1EFF0;
+  --color-success: #0D5C63;
+  --accent-rgb: 13, 92, 99;
+  --glow-a: rgba(59, 184, 161, 0.24);
+  --glow-b: rgba(13, 92, 99, 0.14);
+  --glow-c: rgba(232, 154, 45, 0.06);
+  --shadow-tint: rgba(8, 46, 50, 0.16);
 }
 
-/* ── SELLER MODE → WARM AMBER / GOLD / IVORY ─────────────────────────── */
+/* ── SELLER MODE → EXACT H2 GUIDE (#E89A2D / #9C5604 / #FDF2E1) ──────── */
 html[data-role="seller"] {
-  --color-bg: #FAF6EE;
+  --color-bg: #FCF8F0;
   --color-card: #FFFCF6;
-  --color-surface-mint: #FDF1DA;
+  --color-surface-mint: #FDF2E1;
   --color-fg: #2B1D0C;
-  --color-muted: #786042;
-  --color-border: #ECDCC2;
-  --color-accent: #D97706;
-  --color-accent-hover: #B45309;
-  --color-accent-deep: #9A4105;
-  --color-accent-light: #F59E0B;
-  --color-mint: #FCD34D;
-  --color-mint-soft: #FEF3C7;
-  --color-success: #0F766E;
-  --accent-rgb: 217, 119, 6;
-  --glow-a: rgba(252, 211, 77, 0.32);
-  --glow-b: rgba(217, 119, 6, 0.16);
-  --glow-c: rgba(20, 184, 166, 0.06);
-  --shadow-tint: rgba(180, 83, 9, 0.18);
+  --color-muted: #785B38;
+  --color-border: #EEDBC0;
+  --color-accent: #E89A2D;
+  --color-accent-hover: #C97D16;
+  --color-accent-deep: #9C5604;
+  --color-accent-light: #F3B353;
+  --color-mint: #F6CF8C;
+  --color-mint-soft: #FDF2E1;
+  --color-success: #0D5C63;
+  --accent-rgb: 232, 154, 45;
+  --glow-a: rgba(232, 154, 45, 0.24);
+  --glow-b: rgba(156, 86, 4, 0.14);
+  --glow-c: rgba(59, 184, 161, 0.05);
+  --shadow-tint: rgba(156, 86, 4, 0.16);
 }
 
 /* ── DARK MODE: BUYER ────────────────────────────────────────────────── */
 html[data-theme="dark"][data-role="buyer"] {
-  --color-bg: #071413;
-  --color-card: #0D1F1E;
-  --color-surface: #122927;
-  --color-surface-mint: #122E2B;
-  --color-fg: #E9F6F3;
-  --color-muted: #93B5AE;
-  --color-border: #1D3D3A;
-  --color-accent: #14B8A6;
-  --color-accent-hover: #2DD4BF;
-  --color-accent-deep: #0F766E;
-  --color-accent-light: #5EEAD4;
-  --color-mint: #5EEAD4;
-  --color-mint-soft: rgba(45, 212, 191, 0.16);
-  --color-success: #2DD4BF;
-  --accent-rgb: 20, 184, 166;
-  --glow-a: rgba(45, 212, 191, 0.16);
-  --glow-b: rgba(15, 118, 110, 0.22);
-  --glow-c: rgba(245, 158, 11, 0.06);
+  --color-bg: #051B1E;
+  --color-card: #082E32;
+  --color-surface: #0C3B40;
+  --color-surface-mint: #0D4247;
+  --color-fg: #EEF6F6;
+  --color-muted: #98C2C4;
+  --color-border: #174B50;
+  --color-accent: #3BB8A1;
+  --color-accent-hover: #53CBB5;
+  --color-accent-deep: #0D5C63;
+  --color-accent-light: #6CE0CB;
+  --color-mint: #3BB8A1;
+  --color-mint-soft: rgba(59, 184, 161, 0.16);
+  --color-success: #3BB8A1;
+  --accent-rgb: 59, 184, 161;
+  --glow-a: rgba(59, 184, 161, 0.18);
+  --glow-b: rgba(13, 92, 99, 0.24);
+  --glow-c: rgba(232, 154, 45, 0.06);
   --shadow-tint: rgba(0, 0, 0, 0.55);
 }
 

@@ -34,20 +34,28 @@ export function AuthProvider({ children }) {
 
   const isDark = colorScheme === 'dark';
 
-  // Apply data-role + data-theme attributes on <html> so palette & light/dark shift smoothly
+  // Apply data-role + data-theme + dynamic favicon & theme-color on <html>
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-role', activeTheme);
     root.setAttribute('data-theme', colorScheme);
     root.style.colorScheme = colorScheme;
+
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       if (colorScheme === 'dark') {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#071514');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#061516');
       } else {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#D97706' : '#0F766E');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#E89A2D' : '#0D5C63');
       }
     }
+
+    // Swap browser tab favicons to match Buyer / Seller icon
+    const prefix = activeTheme === 'seller' ? 'h2-seller-icon' : 'h2-buyer-icon';
+    document.querySelectorAll('[data-dynamic-favicon]').forEach((link) => {
+      const sz = link.getAttribute('data-dynamic-favicon');
+      link.setAttribute('href', `/icons/${prefix}-${sz}.png`);
+    });
   }, [activeTheme, colorScheme]);
 
   const toggleColorScheme = useCallback(() => {

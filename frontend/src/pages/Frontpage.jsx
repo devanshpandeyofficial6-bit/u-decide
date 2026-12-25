@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GradWord, Badge, Button } from '../components/ui';
-import BrandMark from '../components/BrandMark';
+import BrandMark, { BrandWordmark } from '../components/BrandMark';
 import TiltCard from '../components/TiltCard';
 import ThemeToggle from '../components/ThemeToggle';
 
@@ -100,15 +100,9 @@ export default function Frontpage() {
       <section className="relative mx-auto flex min-h-[92vh] max-w-7xl flex-col px-5 sm:px-8">
         {/* Minimal brand bar */}
         <header className="flex flex-wrap items-center justify-between gap-4 py-6 sm:py-8">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3">
-              <BrandMark size={40} />
-            </div>
-            <div className="leading-none">
-              <span className="block font-display text-xl tracking-tight grad-text">U-decide</span>
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-accent)]">
-                {activeTheme === 'seller' ? 'Seller Studio' : 'Buyer Space'}
-              </span>
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="transition-transform duration-300 group-hover:scale-[1.03]">
+              <BrandWordmark height={44} />
             </div>
           </Link>
 
