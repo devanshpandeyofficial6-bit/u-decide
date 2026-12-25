@@ -108,7 +108,7 @@ export default function Login() {
           </div>
 
           <Badge tone={activeTheme === 'seller' ? 'amber' : 'teal'} className="mt-4">
-            Argon2id + HttpOnly Sessions
+            Safe &amp; Private Marketplace
           </Badge>
           <p className="mt-3 max-w-xs text-sm text-[var(--color-muted)]">
             Where every price is a conversation. Toggle Buyer/Seller anytime to shift your entire workspace.

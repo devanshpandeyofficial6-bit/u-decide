@@ -9,8 +9,8 @@ const MARQUEE_ITEMS = [
   'Buyer mode · Calm Teal',
   'Seller mode · Warm Amber',
   'Private 1-on-1 price offers',
-  'Zero double-charge checkout',
-  'Instant WebP photos',
+  'Protected checkout',
+  'Crisp photo uploads',
   'Real local deals',
 ];
 
@@ -71,8 +71,8 @@ const FEATURES = [
   },
   {
     num: '03',
-    title: 'Protected, blazing fast',
-    desc: 'Argon2id auth, Redis caching, Brotli delivery, WebP photos, and idempotent Stripe checkout.',
+    title: 'Safe & seamless checkout',
+    desc: 'Your account, chats, and payments stay protected from first offer to final pickup or delivery.',
     tone: 'teal',
   },
 ];

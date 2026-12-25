@@ -66,7 +66,7 @@ export default function MyListings() {
           {listings.length === 0 ? (
             <EmptyState
               title="No listings posted yet"
-              description="List your first item in under a minute with automatic WebP photo optimization."
+              description="List your first item in under a minute and start receiving offers from local buyers."
               action={<Link to="/sell"><Button variant="amber">Post your first item</Button></Link>}
             />
           ) : (

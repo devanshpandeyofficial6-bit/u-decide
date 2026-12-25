@@ -86,7 +86,7 @@ export default function Sell() {
           Tag something for <GradWord>sale</GradWord>
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Photos are automatically converted to crisp <AmberWord>WebP</AmberWord> for blazing-fast browsing.
+          Add clear details and a great photo — buyers can message you with <AmberWord>offers</AmberWord> right away.
         </p>
 
         <form onSubmit={onSubmit} className="mt-7 space-y-5">
@@ -130,18 +130,13 @@ export default function Sell() {
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--color-mint)] bg-[var(--color-surface-mint)]/35 px-4 py-8 text-center transition hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-mint)]/65">
             <input type="file" accept="image/*" className="hidden" onChange={onFile} />
             {optimizing ? (
-              <span className="text-sm font-semibold text-[var(--color-accent)]">Optimizing photo to WebP…</span>
+              <span className="text-sm font-semibold text-[var(--color-accent)]">Preparing your photo…</span>
             ) : imagePreview ? (
               <>
                 <img src={imagePreview} alt="Preview" className="max-h-48 rounded-xl object-cover shadow-sm" />
                 {imageMeta && (
                   <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--color-accent-deep)] shadow-xs">
-                    {imageMeta.isWebP ? 'WebP ready' : 'Image ready'} · {formatBytes(imageMeta.optimizedBytes)}
-                    {imageMeta.optimizedBytes < imageMeta.originalBytes && (
-                      <span className="text-[var(--color-amber-deep)]">
-                        (saved {Math.round((1 - imageMeta.optimizedBytes / imageMeta.originalBytes) * 100)}%)
-                      </span>
-                    )}
+                    Photo ready · {formatBytes(imageMeta.optimizedBytes)}
                   </span>
                 )}
               </>
@@ -153,7 +148,7 @@ export default function Sell() {
                   <path d="M21 15l-5-5L5 21" />
                 </svg>
                 <span className="text-sm font-semibold text-[var(--color-fg)]">Click to upload a photo</span>
-                <span className="text-xs text-[var(--color-muted)]">Auto-compressed to WebP (up to 6 MB)</span>
+                <span className="text-xs text-[var(--color-muted)]">Optional · JPG or PNG (up to 6 MB)</span>
               </>
             )}
           </label>

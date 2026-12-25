@@ -124,7 +124,7 @@ export async function apiFetch(url, options = {}) {
       if (externalSignal?.aborted) throw err;
       throw new ApiError('Request timed out. Please check your connection and try again.', 408, 'TIMEOUT');
     }
-    throw new ApiError('Could not reach U-decide servers. Please make sure the backend is running.', 0, 'NETWORK');
+    throw new ApiError('We could not connect right now. Please try again in a moment.', 0, 'NETWORK');
   } finally {
     clearTimeout(timeoutId);
     if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);

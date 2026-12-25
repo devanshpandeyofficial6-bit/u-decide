@@ -38,7 +38,7 @@ export default function CheckoutSuccess() {
         {status === 'loading' && (
           <>
             <h1 className="font-display text-2xl text-[var(--color-fg)]">Confirming your payment…</h1>
-            <p className="mt-2 text-sm text-[var(--color-muted)]">Verifying securely with Stripe.</p>
+            <p className="mt-2 text-sm text-[var(--color-muted)]">Hold on while we finalize your order.</p>
             <Spinner />
           </>
         )}

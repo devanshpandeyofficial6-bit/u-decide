@@ -165,7 +165,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           Delivery &amp; <GradWord>contact</GradWord> details
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Protected with idempotency keys so you can never be double-charged.
+          Share where your item should go — you’ll review and confirm payment next.
         </p>
 
         <div className="mt-6 space-y-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 p-4">
@@ -222,7 +222,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           )}
 
           <Button type="submit" size="lg" disabled={busy} className="w-full">
-            {busy ? 'Opening Stripe Checkout…' : 'Continue to payment →'}
+            {busy ? 'Redirecting to payment…' : 'Continue to payment →'}
           </Button>
           <ErrorText>{error}</ErrorText>
         </form>

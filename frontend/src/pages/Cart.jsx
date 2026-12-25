@@ -176,7 +176,7 @@ export default function Cart() {
                     <span className="font-mono text-2xl font-bold grad-text">{formatPrice(total)}</span>
                   </div>
                   <Button size="lg" className="w-full" onClick={() => navigate('/checkout-details/cart')}>
-                    Checkout with Stripe →
+                    Proceed to checkout →
                   </Button>
                 </div>
               </>

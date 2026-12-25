@@ -49,7 +49,7 @@ export default function ChooseRole() {
             <div>
               <span className="font-display text-2xl text-[#0F2926]">I want to Buy</span>
               <p className="mt-2 text-sm leading-relaxed text-[#4D6B66]">
-                Browse curated listings, negotiate private prices in chat, and check out safely with Stripe.
+                Browse curated listings, negotiate private prices in chat, and check out with complete peace of mind.
               </p>
             </div>
             <span className="mt-auto pt-2 text-sm font-bold text-[#0F766E]">Enter Buyer Space →</span>
@@ -76,7 +76,7 @@ export default function ChooseRole() {
             <div>
               <span className="font-display text-2xl text-[#2B1D0C]">I want to Sell</span>
               <p className="mt-2 text-sm leading-relaxed text-[#786042]">
-                Post items with automatic WebP photos, accept buyer offers, and track your sales &amp; earnings.
+                Post items in seconds, accept buyer offers, and track all your sales &amp; earnings in one place.
               </p>
             </div>
             <span className="mt-auto pt-2 text-sm font-bold text-[#D97706]">Enter Seller Studio →</span>
