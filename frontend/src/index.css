@@ -63,6 +63,9 @@ html[data-role="buyer"] {
   --glow-b: rgba(13, 92, 99, 0.14);
   --glow-c: rgba(232, 154, 45, 0.06);
   --shadow-tint: rgba(8, 46, 50, 0.16);
+  --alt-grad-a: #9C5604;
+  --alt-grad-b: #E89A2D;
+  --alt-grad-c: #F3B353;
 }
 
 /* ── SELLER MODE → EXACT H2 GUIDE (#E89A2D / #9C5604 / #FDF2E1) ──────── */
@@ -85,6 +88,9 @@ html[data-role="seller"] {
   --glow-b: rgba(156, 86, 4, 0.14);
   --glow-c: rgba(59, 184, 161, 0.05);
   --shadow-tint: rgba(156, 86, 4, 0.16);
+  --alt-grad-a: #082E32;
+  --alt-grad-b: #0D5C63;
+  --alt-grad-c: #3BB8A1;
 }
 
 /* ── DARK MODE: BUYER ────────────────────────────────────────────────── */
@@ -108,6 +114,9 @@ html[data-theme="dark"][data-role="buyer"] {
   --glow-b: rgba(13, 92, 99, 0.24);
   --glow-c: rgba(232, 154, 45, 0.06);
   --shadow-tint: rgba(0, 0, 0, 0.55);
+  --alt-grad-a: #E89A2D;
+  --alt-grad-b: #F3B353;
+  --alt-grad-c: #FDE68A;
 }
 
 /* ── DARK MODE: SELLER ───────────────────────────────────────────────── */
@@ -131,6 +140,9 @@ html[data-theme="dark"][data-role="seller"] {
   --glow-b: rgba(217, 119, 6, 0.20);
   --glow-c: rgba(20, 184, 166, 0.06);
   --shadow-tint: rgba(0, 0, 0, 0.58);
+  --alt-grad-a: #0D5C63;
+  --alt-grad-b: #3BB8A1;
+  --alt-grad-c: #99F6E4;
 }
 
 /* Dark surface refinements for utility classes using light backgrounds */
@@ -171,6 +183,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Crisp, lightweight inline SVG color transition (no global DOM thrash) */
+.logo-smooth-colors path,
+.logo-smooth-colors circle,
+.logo-smooth-colors rect,
+.logo-smooth-colors text {
+  transition: fill 0.24s ease-out, stroke 0.24s ease-out;
+}
+
 html, body, #root {
   min-height: 100%;
 }
@@ -184,52 +204,50 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+  transition: background-color 0.24s ease-out, color 0.2s ease-out;
 }
 
-/* Dreamy blurred ambient aura behind content so foreground typography pops */
+/* Pre-softened multi-stop ambient aura: identical dreamy glow with zero GPU blur() repaint lag */
 body::before {
   content: '';
   position: fixed;
-  inset: -14%;
+  inset: -8%;
   z-index: -2;
   pointer-events: none;
+  contain: strict;
   background:
-    radial-gradient(46vw 42vh at 86% 6%, var(--glow-a), transparent 60%),
-    radial-gradient(44vw 40vh at 8% 18%, var(--glow-b), transparent 60%),
-    radial-gradient(42vw 38vh at 68% 84%, var(--glow-c), transparent 62%),
-    radial-gradient(30vw 28vh at 30% 62%, var(--glow-a), transparent 65%),
+    radial-gradient(52vw 48vh at 86% 6%, var(--glow-a) 0%, color-mix(in srgb, var(--glow-a) 40%, transparent) 36%, transparent 74%),
+    radial-gradient(50vw 46vh at 8% 18%, var(--glow-b) 0%, color-mix(in srgb, var(--glow-b) 42%, transparent) 38%, transparent 74%),
+    radial-gradient(48vw 44vh at 68% 84%, var(--glow-c) 0%, transparent 72%),
+    radial-gradient(40vw 36vh at 30% 62%, var(--glow-a) 0%, color-mix(in srgb, var(--glow-a) 28%, transparent) 36%, transparent 76%),
     var(--color-bg);
-  filter: blur(56px) saturate(1.15);
-  transition: background 0.65s ease;
-  animation: auroraDrift 20s ease-in-out infinite alternate;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  animation: auroraDrift 22s ease-in-out infinite alternate;
 }
 
-/* Softly blurred tactile grain + barely-there dot grid veil */
+/* Cached tactile dot grid + subtle grain layer (composited once on GPU) */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.42;
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
+  contain: strict;
+  transform: translateZ(0);
+  opacity: 0.4;
   background-image:
     radial-gradient(rgba(var(--accent-rgb), 0.11) 1px, transparent 1px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
   background-size: 28px 28px, 180px 180px;
   background-repeat: repeat, repeat;
-  transition: opacity 0.45s ease;
 }
 
 html[data-theme="dark"] body::after {
-  opacity: 0.38;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  opacity: 0.36;
   background-image:
     radial-gradient(rgba(var(--accent-rgb), 0.14) 1px, transparent 1px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
   background-size: 28px 28px, 180px 180px;
 }
 
@@ -258,24 +276,12 @@ html[data-theme="dark"] body::after {
   color: transparent;
 }
 
-/* Dynamic complementary gradient text — exact mirror of .grad-text (Amber for Buyer, Teal for Seller) */
+/* Dynamic complementary gradient text — exact mirror of .grad-text (smoothly interpolated via @property) */
 .alt-grad-text {
-  background-image: linear-gradient(110deg, #9C5604 0%, #E89A2D 55%, #F3B353 100%);
+  background-image: linear-gradient(110deg, var(--alt-grad-a) 0%, var(--alt-grad-b) 55%, var(--alt-grad-c) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-html[data-role="seller"] .alt-grad-text {
-  background-image: linear-gradient(110deg, #082E32 0%, #0D5C63 55%, #3BB8A1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-html[data-theme="dark"][data-role="buyer"] .alt-grad-text {
-  background-image: linear-gradient(110deg, #E89A2D 0%, #F3B353 60%, #FDE68A 100%);
-}
-html[data-theme="dark"][data-role="seller"] .alt-grad-text {
-  background-image: linear-gradient(110deg, #0D5C63 0%, #3BB8A1 60%, #99F6E4 100%);
 }
 
 /* Companion amber highlight text */
@@ -488,6 +494,37 @@ html[data-theme="dark"][data-role="seller"] .alt-grad-text {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
+/* Cross-device touch & scrollbar utilities */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent iOS Safari forced zoom when tapping inputs on phones */
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Prevent sticky hover tilt/glare artifacts on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  .tilt-card,
+  .logo-stage-card {
+    transform: none !important;
+  }
+  .tilt-glare {
+    display: none !important;
+  }
+  .glass-hover:hover {
+    transform: none !important;
+  }
+}
 .skeleton {
   background: linear-gradient(
     90deg,
@@ -499,19 +536,19 @@ html[data-theme="dark"][data-role="seller"] .alt-grad-text {
   animation: shimmer 1.45s ease-in-out infinite;
 }
 
-/* Smooth GPU page & stagger transitions */
+/* Snappy GPU page & stagger transitions */
 .fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .page-transition {
-  animation: pageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes fadeUp {
-  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes pageEnter {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 

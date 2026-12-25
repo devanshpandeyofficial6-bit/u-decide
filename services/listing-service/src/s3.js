@@ -16,14 +16,20 @@ const s3Breaker = new CircuitBreaker('aws-s3', {
   timeoutMs: 8000,
 });
 
+const clean = (v) => {
+  const s = (v || '').trim();
+  return !s || /^(none|unused|disabled|null)$/i.test(s) ? '' : s;
+};
+
 const hasS3Config = Boolean(
-  process.env.S3_BUCKET_NAME &&
-  process.env.AWS_ACCESS_KEY_ID &&
-  process.env.AWS_SECRET_ACCESS_KEY
+  clean(process.env.S3_BUCKET_NAME) &&
+  clean(process.env.AWS_ACCESS_KEY_ID) &&
+  clean(process.env.AWS_SECRET_ACCESS_KEY)
 );
 
 const s3 = new S3Client({
-  region: process.env.AWS_REGION || 'us-east-1',
+  region: clean(process.env.AWS_REGION) || 'us-east-1',
+  endpoint: clean(process.env.S3_ENDPOINT) || undefined,
   maxAttempts: 2,
 });
 
@@ -31,8 +37,9 @@ async function putObject(key, buffer, contentType = 'image/webp') {
   if (!hasS3Config) {
     throw new Error('S3 is not configured');
   }
-  const bucket = process.env.S3_BUCKET_NAME;
-  const region = process.env.AWS_REGION || 'us-east-1';
+  const bucket = clean(process.env.S3_BUCKET_NAME);
+  const region = clean(process.env.AWS_REGION) || 'us-east-1';
+  const publicBase = clean(process.env.S3_PUBLIC_URL);
 
   await s3Breaker.exec(async () => {
     await s3.send(new PutObjectCommand({
@@ -44,6 +51,7 @@ async function putObject(key, buffer, contentType = 'image/webp') {
     }));
   });
 
+  if (publicBase) return `${publicBase.replace(/\/$/, '')}/${key}`;
   return `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
 }
 

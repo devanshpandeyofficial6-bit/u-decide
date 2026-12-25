@@ -70,13 +70,13 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/88 backdrop-blur-xl transition-colors duration-500">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-        <NavLink to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="transition-transform duration-300 group-hover:scale-[1.03]">
-            <BrandWordmark height={36} />
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/92 backdrop-blur-md transition-colors duration-200 pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-8">
+        <NavLink to="/" className="flex items-center gap-2 shrink-0 group">
+          <div className="transition-transform duration-200 group-hover:scale-[1.03]">
+            <BrandWordmark height={34} className="!h-7 sm:!h-9" />
           </div>
-          <span className="hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent-deep)] lg:inline-flex">
+          <span className="hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--color-accent-deep)] xl:inline-flex">
             {activeTheme === 'seller' ? 'Seller' : 'Buyer'}
           </span>
         </NavLink>
@@ -140,13 +140,13 @@ export default function Navbar() {
                   Admin
                 </span>
               )}
-              <span className="hidden sm:inline max-w-[9rem] truncate text-xs font-semibold text-[var(--color-fg)]/75">
+              <span className="hidden xl:inline max-w-[9rem] truncate text-xs font-semibold text-[var(--color-fg)]/75">
                 {auth?.name || auth?.email}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="hidden sm:inline-flex cursor-pointer rounded-full border border-[var(--color-border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--color-fg)]/80 transition hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent-deep)]"
+                className="hidden md:inline-flex cursor-pointer rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-fg)]/80 transition hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent-deep)]"
               >
                 Log out
               </button>
@@ -181,8 +181,8 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-[var(--color-border)] bg-[var(--color-card)]/98 backdrop-blur-xl md:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3">
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-card)]/98 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
             <MobileNavItem to="/browse" onClick={closeMenu}>Browse</MobileNavItem>
             {isLoggedIn && mode === 'seller' && <MobileNavItem to="/sell" onClick={closeMenu}>Sell an item</MobileNavItem>}
             {isLoggedIn && mode === 'seller' && <MobileNavItem to="/my-listings" onClick={closeMenu}>My Listings</MobileNavItem>}

@@ -3,6 +3,7 @@ const fs = require('fs/promises');
 const crypto = require('crypto');
 const sharp = require('sharp');
 const { putObject, hasS3Config } = require('./s3');
+const { uploadWebP, hasCloudinaryConfig } = require('./cloudinary');
 const { logger } = require('./platform/logger');
 
 const LOCAL_UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
@@ -37,6 +38,23 @@ async function processAndStoreImage(fileBuffer, originalName = 'photo') {
 
   let imageUrl = null;
   let thumbUrl = null;
+
+  if (hasCloudinaryConfig) {
+    try {
+      [imageUrl, thumbUrl] = await Promise.all([
+        uploadWebP(id, mainBuf, mainName),
+        uploadWebP(`${id}-thumb`, thumbBuf, thumbName),
+      ]);
+      logger.info('image_stored_cloudinary_webp', {
+        originalName,
+        mainBytes: mainBuf.length,
+        thumbBytes: thumbBuf.length,
+      });
+      return { imageUrl, thumbUrl };
+    } catch (err) {
+      logger.warn('cloudinary_upload_fallback', { error: err.message });
+    }
+  }
 
   if (hasS3Config) {
     try {

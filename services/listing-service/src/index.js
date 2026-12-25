@@ -12,6 +12,7 @@ const { init, ping, pool } = require('./db');
 const routes = require('./routes');
 const { stripeBreaker } = require('./stripe');
 const { s3Breaker } = require('./s3');
+const { cloudinaryBreaker } = require('./cloudinary');
 const { closeQueue } = require('./queue');
 const { logger, requestLogger } = require('./platform/logger');
 const { metricsMiddleware, getSummary, toPrometheus } = require('./platform/metrics');
@@ -50,7 +51,7 @@ app.get('/health/ready', async (_req, res) => {
     status: dbOk ? 'ready' : 'degraded',
     service: 'listing-service',
     checks: { postgres: dbOk, redis: redisOk },
-    circuitBreakers: [redisBreaker.getStatus(), stripeBreaker.getStatus(), s3Breaker.getStatus()],
+    circuitBreakers: [redisBreaker.getStatus(), stripeBreaker.getStatus(), cloudinaryBreaker.getStatus(), s3Breaker.getStatus()],
   });
 });
 

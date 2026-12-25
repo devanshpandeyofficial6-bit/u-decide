@@ -102,7 +102,7 @@ export default function ListingDetail() {
   const pickupSpots = [listing.pickup_location_1, listing.pickup_location_2, listing.pickup_location_3].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 pb-24 lg:pb-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 pb-28 lg:pb-10">
       <div className="mb-5">
         <Link
           to="/browse"
@@ -242,9 +242,9 @@ export default function ListingDetail() {
         </div>
       </div>
 
-      {/* Sticky mobile quick-buy bar */}
+      {/* Sticky mobile quick-buy bar with iPhone safe-area inset */}
       {!canManage && !listing.is_sold && auth && mode === 'buyer' && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-card)]/95 px-5 py-3 backdrop-blur-xl lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
               {negotiatedPrice != null ? 'Your offer' : 'Price'}
@@ -424,7 +424,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   };
 
   return (
-    <div className="glass fade-up flex h-[540px] flex-col overflow-hidden rounded-3xl">
+    <div className="glass fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-3xl lg:h-[540px]">
       <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-6 py-4">
         <div>
           <h2 className="font-display text-lg text-[var(--color-fg)]">
@@ -485,13 +485,13 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
         </form>
       )}
 
-      <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[var(--color-border)] bg-white/80 px-4 py-3.5">
+      <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-card)]/85 px-3 py-3 sm:px-4 sm:py-3.5">
         <input
           type="text"
           placeholder="Write a message…"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--color-accent)]"
+          className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2.5 text-sm outline-none focus:border-[var(--color-accent)] sm:px-3.5"
         />
         {!isOwner && (
           <Button

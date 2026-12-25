@@ -52,37 +52,39 @@ export default function Login() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-16">
-      <Link to="/" className="absolute left-6 top-6 flex items-center sm:left-10 sm:top-10 transition-transform hover:scale-[1.03]">
-        <BrandWordmark height={38} />
-      </Link>
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-10">
+      {/* Responsive top bar: zero overlap on 320px-1920px screens */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 py-3 sm:py-5">
+        <Link to="/" className="relative z-10 flex shrink-0 items-center transition-transform hover:scale-[1.03]">
+          <BrandWordmark height={36} className="!h-7 sm:!h-9" />
+        </Link>
 
-      {/* Top-right live mode & dark toggle */}
-      <div className="absolute right-6 top-6 sm:right-10 sm:top-10 flex items-center gap-2">
-        <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1 backdrop-blur">
-          <button
-            type="button"
-            onClick={() => setPreviewTheme('buyer')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              activeTheme === 'buyer' ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
-            }`}
-          >
-            Buyer
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreviewTheme('seller')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              activeTheme === 'seller' ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
-            }`}
-          >
-            Seller
-          </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1">
+            <button
+              type="button"
+              onClick={() => setPreviewTheme('buyer')}
+              className={`cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold transition-colors ${
+                activeTheme === 'buyer' ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
+              }`}
+            >
+              Buyer
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewTheme('seller')}
+              className={`cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold transition-colors ${
+                activeTheme === 'seller' ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
+              }`}
+            >
+              Seller
+            </button>
+          </div>
+          <ThemeToggle />
         </div>
-        <ThemeToggle />
-      </div>
+      </header>
 
-      <div className="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
+      <div className="mx-auto my-auto grid w-full max-w-md items-center gap-10 py-6 sm:max-w-lg lg:max-w-5xl lg:grid-cols-2 lg:gap-12">
         {/* 3D Animated Logo Stage (replaces old rotating cube) */}
         <div className="order-2 hidden flex-col items-center justify-center text-center lg:order-1 lg:flex">
           <LogoStage3D compact />

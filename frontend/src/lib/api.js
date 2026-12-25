@@ -31,8 +31,21 @@ export function getAuth() {
   }
 }
 
+export function isCrossOriginUrl(url) {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URL(url, window.location.origin).origin !== window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 export function setAuth(auth) {
-  // Prefer HttpOnly session cookie issued by server; store non-sensitive profile metadata + optional csrf token.
+  // On same-origin deployments, rely strictly on the HttpOnly session cookie.
+  // On cross-origin multi-service hosts (e.g. separate *.onrender.com subdomains on the Public Suffix List),
+  // browsers will not share cookies across services, so keep the short-lived session token for Bearer auth.
+  const crossOrigin = isCrossOriginUrl(API.users) || isCrossOriginUrl(API.listings) || isCrossOriginUrl(API.chat);
+  const existing = getAuth();
   const safe = {
     id: auth.id,
     name: auth.name,
@@ -40,6 +53,7 @@ export function setAuth(auth) {
     role: auth.role || 'user',
     mode: auth.mode ?? null,
     csrfToken: auth.csrfToken || null,
+    ...(crossOrigin ? { token: auth.token || existing?.token || null } : {}),
   };
   localStorage.setItem(AUTH_KEY, JSON.stringify(safe));
   localStorage.removeItem(PREV_AUTH_KEY);
@@ -63,11 +77,19 @@ export function createIdempotencyKey() {
   return `mb-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-function securityHeaders(method, extraHeaders = {}) {
+function securityHeaders(method, url, extraHeaders = {}) {
   const headers = { ...extraHeaders };
+  const auth = getAuth();
+
+  // When talking to a separate service origin (e.g. *.onrender.com), cookies cannot cross services,
+  // so attach the short-lived Bearer token issued at login/register.
+  if (isCrossOriginUrl(url) && auth?.token && !headers.Authorization && !headers.authorization) {
+    headers.Authorization = `Bearer ${auth.token}`;
+  }
+
   const upper = (method || 'GET').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(upper)) {
-    const csrf = getCookie('mb_csrf') || getAuth()?.csrfToken;
+    const csrf = getCookie('mb_csrf') || auth?.csrfToken;
     if (csrf && !headers['X-CSRF-Token']) {
       headers['X-CSRF-Token'] = csrf;
     }
@@ -95,7 +117,7 @@ export async function apiFetch(url, options = {}) {
   const headers = {
     ...(rest.body && !(rest.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
     ...(idempotent && !rest.headers?.['Idempotency-Key'] ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
-    ...securityHeaders(method, rest.headers || {}),
+    ...securityHeaders(method, url, rest.headers || {}),
   };
 
   const controller = new AbortController();

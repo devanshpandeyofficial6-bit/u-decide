@@ -1,0 +1,157 @@
+# Render Blueprint for U-decide — 100% Free Tier ($0/mo)
+# Deploy from GitHub: New -> Blueprint -> select devanshpandeyofficial6-bit/u-decide
+# Branch: feat/molbhaav-v4-production
+
+databases:
+  # Single free Render Postgres database shared cleanly by user-service (users)
+  # and listing-service (listings, orders, negotiated_prices) with zero table collisions.
+  - name: udecide-db
+    databaseName: udecide
+    user: udecide
+    plan: free
+
+services:
+  # Free Redis Key-Value store (cache, rate limiting, idempotency)
+  - type: keyvalue
+    name: udecide-redis
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+  # 1. User Service (Auth, RBAC, Profiles)
+  - type: web
+    name: udecide-user-service
+    runtime: docker
+    dockerfilePath: ./services/user-service/Dockerfile
+    dockerContext: ./services/user-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: SERVICE_NAME
+        value: user-service
+      - key: DATABASE_URL
+        fromDatabase:
+          name: udecide-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  # 2. Listing Service (Listings, Search, Orders, Inline WebP processing)
+  - type: web
+    name: udecide-listing-service
+    runtime: docker
+    dockerfilePath: ./services/listing-service/Dockerfile
+    dockerContext: ./services/listing-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3002"
+      - key: SERVICE_NAME
+        value: listing-service
+      - key: DATABASE_URL
+        fromDatabase:
+          name: udecide-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: udecide-user-service
+          envVarKey: JWT_SECRET
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: ASYNC_IMAGE_JOBS
+        value: "false"
+
+  # 3. Chat Service (Buyer-Seller Messaging & Offers)
+  - type: web
+    name: udecide-chat-service
+    runtime: docker
+    dockerfilePath: ./services/chat-service/Dockerfile
+    dockerContext: ./services/chat-service
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3003"
+      - key: SERVICE_NAME
+        value: chat-service
+      - key: MONGO_URI
+        sync: false # Paste your free MongoDB Atlas M0 connection string
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: udecide-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: udecide-user-service
+          envVarKey: JWT_SECRET
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: "none"
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  # 4. React Frontend (Free Static Site with SPA fallback)
+  - type: web
+    name: udecide-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_USERS_API
+        sync: false # https://udecide-user-service.onrender.com/api/users
+      - key: VITE_LISTINGS_API
+        sync: false # https://udecide-listing-service.onrender.com/api/listings
+      - key: VITE_CHAT_API
+        sync: false # https://udecide-chat-service.onrender.com/api/chat

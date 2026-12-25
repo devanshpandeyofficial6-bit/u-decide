@@ -54,7 +54,7 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
       width={width}
       height={height}
       style={{ height, width: 'auto' }}
-      className={`block shrink-0 overflow-visible select-none ${className}`}
+      className={`logo-smooth-colors block shrink-0 overflow-visible select-none ${className}`}
       role="img"
       aria-label="U-decide"
     >
