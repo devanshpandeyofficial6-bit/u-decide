@@ -161,6 +161,9 @@ export async function apiFetch(url, options = {}) {
 
   if (!res.ok) {
     const message = (data && data.error) || (data && data.message) || `Request failed (${res.status})`;
+    if (res.status === 401 && typeof window !== 'undefined' && !url.includes('/login') && !url.includes('/register')) {
+      window.dispatchEvent(new CustomEvent('udecide:unauthorized', { detail: { message } }));
+    }
     throw new ApiError(message, res.status, data?.code || null);
   }
   return data;

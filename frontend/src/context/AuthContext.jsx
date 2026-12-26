@@ -66,6 +66,16 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  // Automatically clear stale/expired sessions if any protected API returns 401
+  useEffect(() => {
+    const onUnauthorized = () => {
+      wipeAuth();
+      setAuthState(null);
+    };
+    window.addEventListener('udecide:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('udecide:unauthorized', onUnauthorized);
+  }, []);
+
   // Keep session profile fresh with cookie / Bearer verification on load
   useEffect(() => {
     const existing = getAuth();
