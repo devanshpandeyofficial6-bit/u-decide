@@ -88,6 +88,7 @@ export function AuthProvider({ children }) {
           email: me.email,
           role: me.role || 'user',
           mode: existing.mode ?? null,
+          wallet_address: me.wallet_address || null,
           csrfToken: existing.csrfToken || null,
           token: existing.token || null,
         };
@@ -115,6 +116,7 @@ export function AuthProvider({ children }) {
       email: me.email,
       role: me.role || 'user',
       mode: null,
+      wallet_address: me.wallet_address || null,
       csrfToken: res.csrfToken || null,
       token: res.token || null,
     };
@@ -166,6 +168,20 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const linkWallet = useCallback(async (walletAddress) => {
+    const updated = await apiFetch(`${API.users}/wallet`, {
+      method: 'PATCH',
+      body: JSON.stringify({ walletAddress }),
+    });
+    setAuthState((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, wallet_address: updated.wallet_address || null };
+      persistAuth(next);
+      return next;
+    });
+    return updated.wallet_address || null;
+  }, []);
+
   const setPreviewTheme = useCallback((theme) => {
     if (theme !== 'buyer' && theme !== 'seller') return;
     setPreviewThemeState(theme);
@@ -188,6 +204,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         setMode,
+        linkWallet,
       }}
     >
       {children}

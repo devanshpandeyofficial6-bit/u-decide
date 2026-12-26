@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useEffect, useState, useCallback } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
+import {
+  fetchChainConfig,
+  getTokenStatus,
+  claimMockUsdcFaucet,
+  executePayBatch,
+} from '../lib/web3';
+import WalletButton from '../components/WalletButton';
 import {
   Field,
   Input,
@@ -36,13 +44,22 @@ function saveShipping(phone, address) {
 export default function CheckoutDetails({ mode: checkoutMode }) {
   const { id: listingId } = useParams();
   const { auth, isLoggedIn, mode } = useAuth();
-  const { cartIds } = useCart();
+  const { cartIds, setCartIds } = useCart();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [items, setItems] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [form, setForm] = useState({ buyerName: '', buyerPhone: '', buyerAddress: '', deliveryMethod: 'delivery', pickupLocation: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // On-chain EIP-712 / payBatch state
+  const [chainConfig, setChainConfig] = useState(null);
+  const [signedOffers, setSignedOffers] = useState([]);
+  const [tokenStatus, setTokenStatus] = useState(null);
+  const [faucetBusy, setFaucetBusy] = useState(false);
+  const [chainBusy, setChainBusy] = useState(false);
 
   // Uses POST /batch so cart checkout resolves all items + negotiated prices in 1 query!
   useEffect(() => {
@@ -78,6 +95,47 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
     const saved = getSavedShipping();
     setForm((f) => ({ ...f, buyerName: auth.name || '', buyerPhone: saved?.phone || '', buyerAddress: saved?.address || '' }));
   }, [auth]);
+
+  // Load blockchain config + active signed EIP-712 seller offers for these items
+  useEffect(() => {
+    if (!items || items.length === 0 || !isLoggedIn) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [cfg, batch] = await Promise.all([
+          fetchChainConfig(),
+          apiFetch(`${API.listings}/chain/offers/batch`, {
+            method: 'POST',
+            body: JSON.stringify({ listingIds: items.map((i) => i.id) }),
+          }),
+        ]);
+        if (cancelled) return;
+        setChainConfig(cfg);
+        setSignedOffers(batch?.offers || []);
+      } catch {
+        // non-blocking
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [items, isLoggedIn]);
+
+  const refreshTokenBalance = useCallback(async (walletOverride) => {
+    const owner = walletOverride || auth?.wallet_address;
+    if (!chainConfig?.configured || !owner) return;
+    try {
+      const status = await getTokenStatus({
+        tokenAddress: chainConfig.tokenAddress,
+        spenderAddress: chainConfig.contractAddress,
+        ownerAddress: owner,
+        chainId: chainConfig.chainId,
+      });
+      setTokenStatus(status);
+    } catch {
+      // ignore if user hasn't added/switched network yet
+    }
+  }, [chainConfig, auth?.wallet_address]);
+
+  useEffect(() => { refreshTokenBalance(); }, [refreshTokenBalance]);
 
   if (!isLoggedIn) return <RestrictedNotice>You need to <LoginLink /> before checking out.</RestrictedNotice>;
   if (mode === 'seller') {
@@ -157,31 +215,150 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
     }
   };
 
+  const signedByListing = new Map(signedOffers.map((so) => [Number(so.listing_id), so]));
+  const allItemsSigned = items.length > 0 && items.every((item) => signedByListing.has(Number(item.id)));
+  const totalUsdc = chainConfig
+    ? (signedOffers.length > 0
+        ? signedOffers.reduce((s, o) => s + Number(o.token_amount) / 1e6, 0)
+        : total / (chainConfig.inrPerUsdc || 100))
+    : null;
+
+  const handleFaucet = async () => {
+    if (!chainConfig?.tokenAddress) return;
+    setFaucetBusy(true);
+    try {
+      await claimMockUsdcFaucet({ tokenAddress: chainConfig.tokenAddress, chainId: chainConfig.chainId });
+      showToast('10,000 test mUSDC minted to your wallet!');
+      await refreshTokenBalance();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      setFaucetBusy(false);
+    }
+  };
+
+  const handlePayBatch = async () => {
+    setError('');
+    const buyerName = form.buyerName.trim();
+    const buyerPhone = form.buyerPhone.trim();
+    const buyerAddress = form.buyerAddress.trim();
+
+    if (!buyerName || !buyerPhone) { setError('Please fill in your name and phone number.'); return; }
+    if (isPickup && !form.pickupLocation) { setError('Please choose a pickup spot.'); return; }
+    if (!isPickup && !buyerAddress) { setError('Please fill in your delivery address.'); return; }
+
+    setChainBusy(true);
+    try {
+      const batchOffers = items.map((i) => signedByListing.get(Number(i.id))).filter(Boolean);
+      const { txHash, offerHashes } = await executePayBatch({ chainConfig, signedOffers: batchOffers });
+
+      // Never trust the frontend saying "paid" — record pending and let the backend indexer confirm!
+      await apiFetch(`${API.listings}/chain/orders/pending`, {
+        method: 'POST',
+        body: JSON.stringify({
+          txHash,
+          offerHashes,
+          buyerName,
+          buyerPhone,
+          buyerAddress,
+          deliveryMethod: isPickup ? 'pickup' : 'delivery',
+          pickupLocation: isPickup ? form.pickupLocation : undefined,
+        }),
+      });
+      if (!isPickup) saveShipping(buyerPhone, buyerAddress);
+      // Kick an immediate backend receipt check (still verified directly from chain RPC)
+      apiFetch(`${API.listings}/chain/tx/${txHash}/sync`, { method: 'POST' }).catch(() => {});
+      if (checkoutMode === 'cart') setCartIds([]);
+      showToast('Transaction broadcast! Confirming on-chain…');
+      navigate('/orders');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setChainBusy(false);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
-      <div className="glass fade-up relative overflow-hidden rounded-3xl p-6 sm:p-9">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-8 sm:py-10">
+      <div className="glass fade-up relative overflow-hidden rounded-3xl p-5 sm:p-9">
         <Badge tone="teal" className="mb-3">Protected Checkout</Badge>
         <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)]">
           Delivery &amp; <GradWord>contact</GradWord> details
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Share where your item should go. You’ll review and confirm payment next.
+          Share where your item should go. Pay atomically with signed seller offers or standard checkout.
         </p>
 
         <div className="mt-6 space-y-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 p-4">
-          {items.map((item) => (
-            <div key={item.id} className="flex items-center gap-3">
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-white">
-                <ImageWithFallback src={item.image_thumb_url || item.image_url} alt={item.title} />
+          {items.map((item) => {
+            const hasSig = signedByListing.has(Number(item.id));
+            return (
+              <div key={item.id} className="flex items-center gap-3">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--color-card)]">
+                  <ImageWithFallback src={item.image_thumb_url || item.image_url} alt={item.title} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-[var(--color-fg)]">{item.title}</span>
+                  {hasSig ? (
+                    <span className="text-[11px] font-semibold text-[var(--color-accent)]">✓ EIP-712 signed offer</span>
+                  ) : (
+                    <span className="text-[11px] text-[var(--color-muted)]">Awaiting seller signature for wallet pay</span>
+                  )}
+                </div>
+                <span className="font-mono text-sm font-bold grad-text">{formatPrice(item.effectivePrice)}</span>
               </div>
-              <span className="flex-1 truncate text-sm font-medium text-[var(--color-fg)]">{item.title}</span>
-              <span className="font-mono text-sm font-bold grad-text">{formatPrice(item.effectivePrice)}</span>
-            </div>
-          ))}
+            );
+          })}
           <div className="mt-2 flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-sm font-bold">
             <span>Total</span>
-            <span className="font-mono text-lg grad-text">{formatPrice(total)}</span>
+            <div className="text-right">
+              <div className="font-mono text-lg grad-text">{formatPrice(total)}</div>
+              {totalUsdc != null && (
+                <div className="font-mono text-[11px] font-medium text-[var(--color-muted)]">
+                  ≈ {totalUsdc.toFixed(2)} mUSDC ({chainConfig?.chainName || 'L2 testnet'})
+                </div>
+              )}
+            </div>
           </div>
+        </div>
+
+        {/* Atomic multi-seller wallet checkout panel */}
+        <div className="mt-5 rounded-2xl border border-[var(--color-accent)]/25 bg-[var(--color-surface-mint)]/35 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-accent-deep)]">
+                Wallet Checkout (Atomic Batch)
+              </div>
+              <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                {items.length > 1
+                  ? `Settles all ${items.length} sellers in one transaction or reverts completely.`
+                  : 'Pays seller directly using their signed off-chain offer.'}
+              </p>
+            </div>
+            <WalletButton size="xs" onConnected={refreshTokenBalance} />
+          </div>
+
+          {chainConfig?.configured && auth?.wallet_address && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/70 pt-3 text-xs">
+              <span className="font-mono text-[var(--color-muted)]">
+                Balance: {tokenStatus ? `${Number(tokenStatus.balanceFormatted).toLocaleString()} ${tokenStatus.symbol}` : '—'}
+              </span>
+              <button
+                type="button"
+                onClick={handleFaucet}
+                disabled={faucetBusy}
+                className="cursor-pointer rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-card)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)] disabled:opacity-60"
+              >
+                {faucetBusy ? 'Minting…' : 'Get test mUSDC'}
+              </button>
+            </div>
+          )}
+
+          {!chainConfig?.configured && (
+            <p className="mt-2.5 text-[11px] text-[var(--color-muted)]">
+              Settlement contract not deployed on this environment yet. Deploy <code>UdecideSettlement.sol</code> and set the contract env vars to activate live on-chain payments.
+            </p>
+          )}
         </div>
 
         <form onSubmit={submit} className="mt-6 space-y-5">
@@ -221,9 +398,18 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
             </div>
           )}
 
-          <Button type="submit" size="lg" disabled={busy} className="w-full">
-            {busy ? 'Redirecting to payment…' : 'Continue to payment →'}
-          </Button>
+          <div className="space-y-3">
+            {chainConfig?.configured && allItemsSigned && (
+              <Button type="button" size="lg" disabled={chainBusy} onClick={handlePayBatch} className="w-full">
+                {chainBusy
+                  ? 'Confirming wallet transaction…'
+                  : `Pay ${items.length > 1 ? `all ${items.length} sellers ` : ''}with wallet (${totalUsdc?.toFixed(2)} mUSDC)`}
+              </Button>
+            )}
+            <Button type="submit" size="lg" variant={chainConfig?.configured && allItemsSigned ? 'outline' : 'primary'} disabled={busy} className="w-full">
+              {busy ? 'Redirecting to payment…' : 'Continue with card checkout →'}
+            </Button>
+          </div>
           <ErrorText>{error}</ErrorText>
         </form>
       </div>

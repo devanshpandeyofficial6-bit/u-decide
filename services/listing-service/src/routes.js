@@ -369,7 +369,7 @@ router.get('/orders/mine/:userId', authenticate, async (req, res) => {
       `SELECT o.*, l.title, l.image_url, l.image_thumb_url
        FROM orders o
        JOIN listings l ON l.id = o.listing_id
-       WHERE o.buyer_id = $1 AND o.status = 'paid'
+       WHERE o.buyer_id = $1 AND (o.status = 'paid' OR o.payment_method = 'onchain')
        ORDER BY o.created_at DESC
        LIMIT $2 OFFSET $3`,
       [userId, limit, offset]
@@ -395,7 +395,7 @@ router.get('/orders/selling/:userId', authenticate, async (req, res) => {
       `SELECT o.*, l.title, l.image_url, l.image_thumb_url
        FROM orders o
        JOIN listings l ON l.id = o.listing_id
-       WHERE o.seller_id = $1 AND o.status = 'paid'
+       WHERE o.seller_id = $1 AND (o.status = 'paid' OR o.payment_method = 'onchain')
        ORDER BY o.created_at DESC
        LIMIT $2 OFFSET $3`,
       [userId, limit, offset]

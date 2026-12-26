@@ -52,6 +52,7 @@ export function setAuth(auth) {
     email: auth.email,
     role: auth.role || 'user',
     mode: auth.mode ?? null,
+    wallet_address: auth.wallet_address ?? existing?.wallet_address ?? null,
     csrfToken: auth.csrfToken || null,
     ...(crossOrigin ? { token: auth.token || existing?.token || null } : {}),
   };

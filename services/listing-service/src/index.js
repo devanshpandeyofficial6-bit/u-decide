@@ -10,9 +10,11 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { init, ping, pool } = require('./db');
 const routes = require('./routes');
+const chainRoutes = require('./chainRoutes');
 const { stripeBreaker } = require('./stripe');
 const { s3Breaker } = require('./s3');
 const { cloudinaryBreaker } = require('./cloudinary');
+const { rpcBreaker, startChainIndexer, stopChainIndexer } = require('./blockchain');
 const { closeQueue } = require('./queue');
 const { logger, requestLogger } = require('./platform/logger');
 const { metricsMiddleware, getSummary, toPrometheus } = require('./platform/metrics');
@@ -51,7 +53,7 @@ app.get('/health/ready', async (_req, res) => {
     status: dbOk ? 'ready' : 'degraded',
     service: 'listing-service',
     checks: { postgres: dbOk, redis: redisOk },
-    circuitBreakers: [redisBreaker.getStatus(), stripeBreaker.getStatus(), cloudinaryBreaker.getStatus(), s3Breaker.getStatus()],
+    circuitBreakers: [redisBreaker.getStatus(), stripeBreaker.getStatus(), cloudinaryBreaker.getStatus(), s3Breaker.getStatus(), rpcBreaker.getStatus()],
   });
 });
 
@@ -67,6 +69,7 @@ app.get('/metrics/json', (_req, res) => {
   res.json(getSummary());
 });
 
+app.use('/api/listings/chain', apiLimiter, chainRoutes);
 app.use('/api/listings', apiLimiter, routes);
 
 app.use((_req, res) => {
@@ -92,6 +95,7 @@ async function start() {
   try {
     getRedis();
     await init();
+    startChainIndexer();
     server = app.listen(PORT, () => {
       logger.info('service_started', { port: PORT, nodeEnv: process.env.NODE_ENV || 'development' });
     });
@@ -106,6 +110,7 @@ async function start() {
 
 async function shutdown(signal) {
   logger.info('service_shutting_down', { signal });
+  stopChainIndexer();
   if (server) {
     server.close(async () => {
       await Promise.allSettled([pool.end(), closeQueue(), closeRedis(), shutdownTelemetry()]);

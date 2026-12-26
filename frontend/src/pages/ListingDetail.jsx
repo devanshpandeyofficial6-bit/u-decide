@@ -5,6 +5,8 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
+import { fetchChainConfig, signSellerOfferEip712, connectWallet } from '../lib/web3';
+import WalletButton from '../components/WalletButton';
 import {
   Button,
   Badge,
@@ -396,7 +398,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
     }
   };
 
-  // Optimistic offer accept / reject with rollback
+  // Optimistic offer accept / reject with rollback + optional gasless EIP-712 signature
   const respondToOffer = async (messageId, status, buyerId, amount) => {
     const previous = messages;
     setMessages((prev) => prev.map((m) => (m._id === messageId ? { ...m, status } : m)));
@@ -423,16 +425,71 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
     }
   };
 
+  // Gasless EIP-712 off-chain signature (zero gas during bargaining!)
+  const signAcceptedOffer = async (buyerId, amount) => {
+    try {
+      const sellerWallet = auth?.wallet_address || await connectWallet();
+      const { users } = await apiFetch(`${API.users}/batch`, {
+        method: 'POST',
+        body: JSON.stringify({ ids: [Number(buyerId)] }),
+      });
+      const buyerWallet = users?.[0]?.wallet_address;
+      if (!buyerWallet) {
+        showToast('Ask the buyer to connect their wallet first so you can bind the signed offer.', true);
+        return;
+      }
+
+      const chainCfg = await fetchChainConfig();
+      const prepared = await apiFetch(`${API.listings}/chain/offers/prepare`, {
+        method: 'POST',
+        body: JSON.stringify({
+          listingId: listing.id,
+          buyerId: Number(buyerId),
+          priceInr: Number(amount),
+          buyerWallet,
+          sellerWallet,
+        }),
+      });
+
+      const { signature } = await signSellerOfferEip712({
+        domain: prepared.domain,
+        types: prepared.types,
+        offer: prepared.offer,
+        chainId: prepared.chainId,
+      });
+
+      await apiFetch(`${API.listings}/chain/offers`, {
+        method: 'POST',
+        idempotent: true,
+        body: JSON.stringify({
+          listingId: listing.id,
+          buyerId: Number(buyerId),
+          priceInr: Number(amount),
+          chainId: prepared.chainId,
+          contractAddress: prepared.contractAddress,
+          offer: prepared.offer,
+          signature,
+        }),
+      });
+      showToast(`Signed offer ready (${chainCfg.chainName}, zero gas paid)`);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+
   return (
     <div className="glass fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-3xl lg:h-[540px]">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-6 py-4">
-        <div>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="min-w-0">
           <h2 className="font-display text-lg text-[var(--color-fg)]">
             {isOwner ? 'Reply to buyer' : 'Message & bargain'}
           </h2>
           <p className="text-[11px] font-medium text-[var(--color-muted)]">Private 1-on-1 negotiation</p>
         </div>
-        <Badge tone="teal">Live</Badge>
+        <div className="flex shrink-0 items-center gap-2">
+          <WalletButton size="xs" />
+          <Badge tone="teal">Live</Badge>
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
@@ -452,6 +509,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
               mine={String(m.senderId) === myId}
               isOwner={isOwner}
               onRespond={respondToOffer}
+              onSignOffer={signAcceptedOffer}
             />
           ) : (
             <div
@@ -510,8 +568,9 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   );
 }
 
-function OfferBubble({ m, mine, isOwner, onRespond }) {
+function OfferBubble({ m, mine, isOwner, onRespond, onSignOffer }) {
   const canRespond = isOwner && !mine && m.status === 'pending';
+  const canSign = isOwner && !mine && m.status === 'accepted' && onSignOffer;
   return (
     <div
       className={`max-w-[82%] rounded-2xl border p-3.5 text-sm ${
@@ -546,9 +605,21 @@ function OfferBubble({ m, mine, isOwner, onRespond }) {
           </button>
         </div>
       ) : (
-        <span className="mt-1 inline-block text-xs font-semibold capitalize text-[var(--color-muted)]">
-          {m._optimistic ? 'Sending…' : m.status}
-        </span>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <span className="inline-block text-xs font-semibold capitalize text-[var(--color-muted)]">
+            {m._optimistic ? 'Sending…' : m.status}
+          </span>
+          {canSign && (
+            <button
+              type="button"
+              onClick={() => onSignOffer(m.senderId, m.amount)}
+              className="cursor-pointer rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-card)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)]"
+              title="Sign a typed EIP-712 offer off-chain (zero gas fee)"
+            >
+              Sign offer (0 gas)
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
