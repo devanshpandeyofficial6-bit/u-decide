@@ -338,6 +338,35 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
             <WalletButton size="xs" onConnected={refreshTokenBalance} />
           </div>
 
+          {chainConfig?.configured && (
+            <div className="mt-3 space-y-1.5 border-t border-[var(--color-border)]/70 pt-3 text-xs">
+              <div className="flex items-center gap-2">
+                <span className={auth?.wallet_address ? 'font-bold text-[var(--color-accent)]' : 'text-[var(--color-muted)]'}>
+                  {auth?.wallet_address ? '✓' : '1.'}
+                </span>
+                <span className="text-[var(--color-fg)]">
+                  {auth?.wallet_address ? 'Wallet connected' : 'Connect your wallet above'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={allItemsSigned ? 'font-bold text-[var(--color-accent)]' : 'text-[var(--color-muted)]'}>
+                  {allItemsSigned ? '✓' : '2.'}
+                </span>
+                <span className="text-[var(--color-fg)]">
+                  {allItemsSigned
+                    ? 'Seller signed off-chain EIP-712 offer (0 gas)'
+                    : 'Waiting for seller to accept & click "Sign offer (0 gas)" in chat'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--color-muted)]">3.</span>
+                <span className="text-[var(--color-fg)]">
+                  Pay atomically with {tokenStatus?.symbol || 'mUSDC'} in one transaction
+                </span>
+              </div>
+            </div>
+          )}
+
           {chainConfig?.configured && auth?.wallet_address && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/70 pt-3 text-xs">
               <span className="font-mono text-[var(--color-muted)]">
@@ -399,16 +428,29 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           )}
 
           <div className="space-y-3">
-            {chainConfig?.configured && allItemsSigned && (
+            {chainConfig?.configured && allItemsSigned ? (
               <Button type="button" size="lg" disabled={chainBusy} onClick={handlePayBatch} className="w-full">
                 {chainBusy
                   ? 'Confirming wallet transaction…'
                   : `Pay ${items.length > 1 ? `all ${items.length} sellers ` : ''}with wallet (${totalUsdc?.toFixed(2)} mUSDC)`}
               </Button>
+            ) : chainConfig?.configured && items.length === 1 ? (
+              <Link to={`/listing/${items[0].id}?focus=chat`} className="block">
+                <Button type="button" size="lg" className="w-full">
+                  Message seller to get signed offer (0 gas) →
+                </Button>
+              </Link>
+            ) : chainConfig?.configured ? (
+              <Link to="/messages" className="block">
+                <Button type="button" size="lg" className="w-full">
+                  Open messages to collect seller signatures →
+                </Button>
+              </Link>
+            ) : (
+              <Button type="submit" size="lg" disabled={busy} className="w-full">
+                {busy ? 'Redirecting to payment…' : 'Continue to payment →'}
+              </Button>
             )}
-            <Button type="submit" size="lg" variant={chainConfig?.configured && allItemsSigned ? 'outline' : 'primary'} disabled={busy} className="w-full">
-              {busy ? 'Redirecting to payment…' : 'Continue with card checkout →'}
-            </Button>
           </div>
           <ErrorText>{error}</ErrorText>
         </form>
