@@ -614,7 +614,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
           signature,
         }),
       });
-      showToast(`Signed offer ready (${chainCfg.chainName}, zero gas paid)`);
+      showToast('Price confirmed and ready for checkout.');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -757,9 +757,9 @@ function OfferBubble({ m, mine, isOwner, onRespond, onSignOffer }) {
               type="button"
               onClick={() => onSignOffer(m.senderId, m.amount)}
               className="cursor-pointer rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-card)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)]"
-              title="Sign a typed EIP-712 offer off-chain (zero gas fee)"
+              title="Confirm this agreed price for checkout at no fee"
             >
-              Sign offer (0 gas)
+              Confirm offer
             </button>
           )}
         </div>

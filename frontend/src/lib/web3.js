@@ -80,7 +80,7 @@ export async function ensureNetwork(targetChainId) {
         params: [NETWORK_PARAMS[Number(targetChainId)]],
       });
     } else {
-      throw new Error(`Please switch your wallet to chain ${targetChainId} and try again.`);
+      throw new Error('Please switch your payment app to the supported network and try again.');
     }
   }
 }
@@ -140,8 +140,8 @@ export async function claimMockUsdcFaucet({ tokenAddress, chainId }) {
  * Approves exact total mUSDC allowance if needed, then executes ONE atomic transaction.
  */
 export async function executePayBatch({ chainConfig, signedOffers }) {
-  if (!hasWalletProvider()) throw new Error('Install MetaMask or Coinbase Wallet to pay on-chain.');
-  if (!chainConfig?.configured) throw new Error('On-chain settlement contract is not configured yet.');
+  if (!hasWalletProvider()) throw new Error('Install a supported wallet app to pay here.');
+  if (!chainConfig?.configured) throw new Error('Express checkout is currently unavailable.');
   if (!Array.isArray(signedOffers) || signedOffers.length === 0) {
     throw new Error('No signed seller offers ready for checkout.');
   }
@@ -176,7 +176,7 @@ export async function executePayBatch({ chainConfig, signedOffers }) {
     token.allowance(buyerAddr, chainConfig.contractAddress),
   ]);
   if (balance < totalAmount) {
-    throw new Error('Insufficient mUSDC balance. Use the free faucet button first.');
+    throw new Error('Not enough demo balance. Tap "Add demo funds" first.');
   }
   if (allowance < totalAmount) {
     const approveTx = await token.approve(chainConfig.contractAddress, totalAmount);

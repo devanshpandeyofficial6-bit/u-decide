@@ -93,7 +93,7 @@ const TRUST_ITEMS = [
     ),
   },
   {
-    title: 'Atomic Checkout',
+    title: 'Combined Checkout',
     desc: 'Pay multiple sellers in one step.',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
@@ -132,8 +132,8 @@ export default function Frontpage() {
     <div className="relative overflow-x-hidden">
       {/* ── Announcement Strip ────────────────────────────────────── */}
       <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--color-announcement-fg)]">
-        <span className="hidden sm:inline">Direct buyer &amp; seller bargaining  ·  Zero-gas signed offers  ·  Safe settlement</span>
-        <span className="sm:hidden">Direct deals  ·  Zero-gas offers</span>
+        <span className="hidden sm:inline">Direct buyer &amp; seller bargaining  ·  Protected offers  ·  Simple checkout</span>
+        <span className="sm:hidden">Direct deals  ·  Protected offers</span>
       </div>
 
       {/* ── Minimal Editorial Top Bar ────────────────────────────── */}
@@ -234,7 +234,7 @@ export default function Frontpage() {
       <div className="overflow-hidden border-y border-[var(--color-border)] bg-[var(--color-card)] py-2.5">
         <div className="animate-marquee flex items-center gap-10 text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
           {[...Array(2)].flatMap((_, dup) =>
-            ['Direct buyer-seller chat', 'Zero-gas signed offers', 'Atomic multi-item checkout', 'Verified local pickup', 'Curated daily finds'].map((phrase) => (
+            ['Direct buyer-seller chat', 'Protected offers', 'Single-step multi-item checkout', 'Verified local pickup', 'Curated daily finds'].map((phrase) => (
               <span key={`${dup}-${phrase}`} className="flex shrink-0 items-center gap-10">
                 <span>{phrase}</span>
                 <span className="h-1 w-1 rounded-full bg-[var(--color-accent)]" />
@@ -325,7 +325,7 @@ export default function Frontpage() {
           <div className="flex flex-col justify-center gap-4 bg-[var(--color-card)] p-8 sm:p-12">
             {[
               { step: '01', title: 'Start a private chat', desc: 'Ask about condition, pickup spots, or propose your own price.' },
-              { step: '02', title: 'Lock the agreed offer', desc: 'Seller accepts and confirms off-chain with zero fees.' },
+              { step: '02', title: 'Lock the agreed offer', desc: 'Seller accepts and confirms with one free tap.' },
               { step: '03', title: 'Settle in one step', desc: 'Pay one or multiple sellers together with live verified receipts.' },
             ].map((item) => (
               <div key={item.step} className="flex gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 p-5 transition hover:border-[var(--color-accent)]/40">

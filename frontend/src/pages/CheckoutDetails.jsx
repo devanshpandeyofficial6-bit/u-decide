@@ -228,7 +228,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
     setFaucetBusy(true);
     try {
       await claimMockUsdcFaucet({ tokenAddress: chainConfig.tokenAddress, chainId: chainConfig.chainId });
-      showToast('10,000 test mUSDC minted to your wallet!');
+      showToast('Demo balance added to your account.');
       await refreshTokenBalance();
     } catch (err) {
       showToast(err.message, true);
@@ -269,7 +269,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
       // Kick an immediate backend receipt check (still verified directly from chain RPC)
       apiFetch(`${API.listings}/chain/tx/${txHash}/sync`, { method: 'POST' }).catch(() => {});
       if (checkoutMode === 'cart') setCartIds([]);
-      showToast('Transaction broadcast! Confirming on-chain…');
+      showToast('Payment submitted. Confirming your order…');
       navigate('/orders');
     } catch (err) {
       setError(err.message);
@@ -286,7 +286,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           Delivery &amp; <GradWord>contact</GradWord> details
         </h1>
         <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-          Share where your item should go. Pay atomically with signed seller offers or standard checkout.
+          Share where your item should go and complete your order in one step.
         </p>
 
         <div className="mt-6 space-y-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-mint)]/50 p-4">
@@ -300,9 +300,9 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
                 <div className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-[var(--color-fg)]">{item.title}</span>
                   {hasSig ? (
-                    <span className="text-[11px] font-semibold text-[var(--color-accent)]">✓ EIP-712 signed offer</span>
+                    <span className="text-[11px] font-semibold text-[var(--color-accent)]">✓ Price confirmed by seller</span>
                   ) : (
-                    <span className="text-[11px] text-[var(--color-muted)]">Awaiting seller signature for wallet pay</span>
+                    <span className="text-[11px] text-[var(--color-muted)]">Waiting for seller to confirm price</span>
                   )}
                 </div>
                 <span className="font-mono text-sm font-bold grad-text">{formatPrice(item.effectivePrice)}</span>
@@ -315,24 +315,24 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
               <div className="font-mono text-lg grad-text">{formatPrice(total)}</div>
               {totalUsdc != null && (
                 <div className="font-mono text-[11px] font-medium text-[var(--color-muted)]">
-                  ≈ {totalUsdc.toFixed(2)} mUSDC ({chainConfig?.chainName || 'L2 testnet'})
+                  ≈ {totalUsdc.toFixed(2)} USD demo balance
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Atomic multi-seller wallet checkout panel */}
+        {/* Express checkout panel */}
         <div className="mt-5 rounded-2xl border border-[var(--color-accent)]/25 bg-[var(--color-surface-mint)]/35 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-accent-deep)]">
-                Wallet Checkout (Atomic Batch)
+                Express Checkout
               </div>
               <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                 {items.length > 1
-                  ? `Settles all ${items.length} sellers in one transaction or reverts completely.`
-                  : 'Pays seller directly using their signed off-chain offer.'}
+                  ? `Pays all ${items.length} sellers together in one step.`
+                  : 'Pays the seller directly at your agreed price.'}
               </p>
             </div>
             <WalletButton size="xs" onConnected={refreshTokenBalance} />
@@ -345,7 +345,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
                   {auth?.wallet_address ? '✓' : '1.'}
                 </span>
                 <span className="text-[var(--color-fg)]">
-                  {auth?.wallet_address ? 'Wallet connected' : 'Connect your wallet above'}
+                  {auth?.wallet_address ? 'Account connected' : 'Connect your account above'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -354,14 +354,14 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
                 </span>
                 <span className="text-[var(--color-fg)]">
                   {allItemsSigned
-                    ? 'Seller signed off-chain EIP-712 offer (0 gas)'
-                    : 'Waiting for seller to accept & click "Sign offer (0 gas)" in chat'}
+                    ? 'Seller confirmed the agreed price'
+                    : 'Waiting for seller to accept & tap "Confirm offer" in chat'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[var(--color-muted)]">3.</span>
                 <span className="text-[var(--color-fg)]">
-                  Pay atomically with {tokenStatus?.symbol || 'mUSDC'} in one transaction
+                  Complete your purchase in one step
                 </span>
               </div>
             </div>
@@ -370,7 +370,7 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
           {chainConfig?.configured && auth?.wallet_address && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/70 pt-3 text-xs">
               <span className="font-mono text-[var(--color-muted)]">
-                Balance: {tokenStatus ? `${Number(tokenStatus.balanceFormatted).toLocaleString()} ${tokenStatus.symbol}` : '—'}
+                Balance: {tokenStatus ? `${Number(tokenStatus.balanceFormatted).toLocaleString()} USD` : '—'}
               </span>
               <button
                 type="button"
@@ -378,14 +378,14 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
                 disabled={faucetBusy}
                 className="cursor-pointer rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-card)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)] disabled:opacity-60"
               >
-                {faucetBusy ? 'Minting…' : 'Get test mUSDC'}
+                {faucetBusy ? 'Adding…' : 'Add demo funds'}
               </button>
             </div>
           )}
 
           {!chainConfig?.configured && (
             <p className="mt-2.5 text-[11px] text-[var(--color-muted)]">
-              Settlement contract not deployed on this environment yet. Deploy <code>UdecideSettlement.sol</code> and set the contract env vars to activate live on-chain payments.
+              Express checkout is currently unavailable. Please try again shortly.
             </p>
           )}
         </div>
@@ -431,19 +431,19 @@ export default function CheckoutDetails({ mode: checkoutMode }) {
             {chainConfig?.configured && allItemsSigned ? (
               <Button type="button" size="lg" disabled={chainBusy} onClick={handlePayBatch} className="w-full">
                 {chainBusy
-                  ? 'Confirming wallet transaction…'
-                  : `Pay ${items.length > 1 ? `all ${items.length} sellers ` : ''}with wallet (${totalUsdc?.toFixed(2)} mUSDC)`}
+                  ? 'Confirming payment…'
+                  : `Pay ${items.length > 1 ? `all ${items.length} sellers ` : ''}now (${totalUsdc?.toFixed(2)} USD)`}
               </Button>
             ) : chainConfig?.configured && items.length === 1 ? (
               <Link to={`/listing/${items[0].id}?focus=chat`} className="block">
                 <Button type="button" size="lg" className="w-full">
-                  Message seller to get signed offer (0 gas) →
+                  Message seller to confirm price →
                 </Button>
               </Link>
             ) : chainConfig?.configured ? (
               <Link to="/messages" className="block">
                 <Button type="button" size="lg" className="w-full">
-                  Open messages to collect seller signatures →
+                  Open messages to confirm prices →
                 </Button>
               </Link>
             ) : (

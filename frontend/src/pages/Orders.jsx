@@ -10,7 +10,7 @@ import RestrictedNotice, { LoginLink } from '../components/RestrictedNotice';
 
 function StatusBadge({ status }) {
   if (status === 'pending') return <Badge tone="amber">Pending</Badge>;
-  if (status === 'failed') return <Badge tone="sale">Failed / Reverted</Badge>;
+  if (status === 'failed') return <Badge tone="sale">Not completed</Badge>;
   return <Badge tone="teal">Confirmed</Badge>;
 }
 
@@ -39,7 +39,7 @@ function OrderRow({ order, label, explorerUrl }) {
             <span className="font-mono text-sm font-bold grad-text">{formatPrice(order.amount)}</span>
             {isOnChain && (
               <span className="font-mono text-[11px] text-[var(--color-muted)]">
-                On-chain{order.confirmations > 0 ? ` · ${order.confirmations} conf` : ''}
+                Verified receipt
               </span>
             )}
           </div>
@@ -57,7 +57,7 @@ function OrderRow({ order, label, explorerUrl }) {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-mint-soft)] px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)]"
-            title={`View transaction ${order.tx_hash}`}
+            title="View receipt"
           >
             {shortAddress(order.tx_hash)} ↗
           </a>
@@ -139,7 +139,7 @@ export default function Orders() {
       <PageHeader
         eyebrow={mode === 'seller' ? 'Sales History' : 'Purchases'}
         title={<>Your <GradWord>{mode === 'seller' ? 'sales' : 'orders'}</GradWord></>}
-        sub="Live status synced directly from confirmed payments and on-chain receipts."
+        sub="Live status of all your confirmed orders and receipts."
       />
 
       {loading ? (
