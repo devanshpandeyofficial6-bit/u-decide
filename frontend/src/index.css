@@ -280,11 +280,15 @@ body {
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
-/* Light mode: airy translucent linen / baby-pink veil so dark text stays effortless to read */
+/* Light-mode watercolor / pastel art stays gently visible with softer blur */
+.ambient-bg-light {
+  filter: blur(12px) saturate(1.08);
+}
+/* Light mode: light airy veil so watercolor florals & baby-pink clouds shine cleanly */
 .ambient-bg-veil {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 38%, transparent);
   transition: background-color 0.35s ease-out;
 }
 /* Dark mode: rich moody backdrop lets the blurred emerald / maroon artwork glow through */
