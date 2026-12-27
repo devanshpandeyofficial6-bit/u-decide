@@ -265,23 +265,36 @@ body {
   transition: background-color 0.24s ease-out, color 0.2s ease-out;
 }
 
-/* Pre-softened multi-stop ambient aura: identical dreamy glow with zero GPU blur() repaint lag */
-body::before {
-  content: '';
-  position: fixed;
-  inset: -8%;
-  z-index: -2;
-  pointer-events: none;
+/* Dreamy GPU-cached blurred photo backdrop (Buyer emerald petals / Seller maroon waves) */
+.ambient-bg-root {
   contain: strict;
-  background:
-    radial-gradient(52vw 48vh at 86% 6%, var(--glow-a) 0%, color-mix(in srgb, var(--glow-a) 40%, transparent) 36%, transparent 74%),
-    radial-gradient(50vw 46vh at 8% 18%, var(--glow-b) 0%, color-mix(in srgb, var(--glow-b) 42%, transparent) 38%, transparent 74%),
-    radial-gradient(48vw 44vh at 68% 84%, var(--glow-c) 0%, transparent 72%),
-    radial-gradient(40vw 36vh at 30% 62%, var(--glow-a) 0%, color-mix(in srgb, var(--glow-a) 28%, transparent) 36%, transparent 76%),
-    var(--color-bg);
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  animation: auroraDrift 22s ease-in-out infinite alternate;
+}
+.ambient-bg-layer {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(22px) saturate(1.18);
+  transform: scale(1.08) translateZ(0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+/* Light mode: airy translucent linen / baby-pink veil so dark text stays effortless to read */
+.ambient-bg-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  transition: background-color 0.35s ease-out;
+}
+/* Dark mode: rich moody backdrop lets the blurred emerald / maroon artwork glow through */
+html[data-theme="dark"] .ambient-bg-veil {
+  background: color-mix(in srgb, var(--color-bg) 52%, transparent);
+}
+
+/* Soft body base — artwork comes from <AmbientBackground /> */
+body::before {
+  content: none;
 }
 
 /* Cached tactile dot grid + subtle grain layer (composited once on GPU) */
