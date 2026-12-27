@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API, apiFetch } from '../lib/api';
-import { formatPrice } from '../lib/format';
-import { ImageWithFallback } from '../components/ui';
 import { BrandWordmark } from '../components/BrandMark';
 import ThemeToggle from '../components/ThemeToggle';
 import LogoStage3D from '../components/LogoStage3D';
+import FreshFindsDeck3D from '../components/FreshFindsDeck3D';
 
 const CATEGORY_BAND = [
   {
@@ -335,61 +334,24 @@ export default function Frontpage() {
         </div>
       </section>
 
-      {/* ── Fresh Finds Grid (Concentric Nested Border Radii + Skeleton) ── */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="font-display text-2xl sm:text-3xl font-medium uppercase tracking-[0.06em] text-[var(--color-fg)]">
+      {/* ── Centered 3D Fanned Fresh Finds Deck ──────────────────── */}
+      <section className="mx-auto max-w-7xl overflow-x-clip px-4 pt-14 pb-6 sm:px-6 lg:px-8">
+        <div className="mb-4 flex flex-col items-center text-center">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
+            Curated Spotlight
+          </p>
+          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-medium uppercase tracking-[0.06em] text-[var(--color-fg)]">
             Fresh Finds
           </h2>
           <Link
             to="/browse"
-            className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg)] underline decoration-[var(--color-border)] underline-offset-[5px] transition hover:decoration-[var(--color-fg)]"
+            className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-fg)] underline decoration-[var(--color-border)] underline-offset-[5px] transition hover:decoration-[var(--color-fg)]"
           >
-            View all
+            View all listings
           </Link>
         </div>
 
-        {loadingRecent ? (
-          <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="editorial-card" aria-hidden="true">
-                <div className="skeleton editorial-card-media aspect-[4/5] w-full" />
-                <div className="space-y-2 px-1 pt-3 pb-1">
-                  <div className="skeleton h-3.5 w-3/4 rounded-[4px]" />
-                  <div className="skeleton h-3 w-1/3 rounded-[4px]" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : recentListings.length === 0 ? (
-          <div className="rounded-[18px] border border-[var(--color-border)] bg-[var(--color-card)] px-6 py-12 text-center">
-            <p className="font-display text-2xl text-[var(--color-fg)]">New finds arriving soon.</p>
-            <p className="mt-2 text-sm text-[var(--color-muted)]">List an item to appear right here on the showcase.</p>
-            <Link to="/sell" className="btn-grad mt-6 inline-flex rounded-[4px] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
-              Post first listing
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {recentListings.map((l) => (
-              <Link key={l.id} to={`/listing/${l.id}`} className="editorial-card group flex flex-col">
-                <div className="editorial-card-media relative aspect-[4/5] w-full bg-[var(--color-surface-mint)]">
-                  <ImageWithFallback
-                    src={l.image_thumb_url || l.image_url}
-                    alt={l.title}
-                    imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="px-1 pt-3 pb-1">
-                  <h3 className="truncate text-sm font-medium text-[var(--color-fg)]">{l.title}</h3>
-                  <div className="mt-1 font-mono text-xs font-medium text-[var(--color-muted)]">
-                    {formatPrice(l.price)}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+        <FreshFindsDeck3D listings={recentListings} loading={loadingRecent} />
       </section>
 
       {/* ── 4-Column Editorial Trust Strip (VELVETIQUE placement right above footer) ── */}
