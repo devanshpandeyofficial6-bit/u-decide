@@ -219,45 +219,52 @@ export default function LogoStage3D({ className = '', compact = false }) {
           <rect
             className="logo3d-hyphen"
             x="148"
-            y="128"
+            y="130"
             width="34"
-            height="13"
-            rx="6.5"
+            height="9"
+            rx="4.5"
             fill={dashColor}
           />
 
-          {/* `u` character (left, x=79..130) */}
+          {/* `u` character (Cormorant Garamond serif body + mascot head & waving hand) */}
           <g className="logo3d-u">
             <g className="logo3d-bob-u">
-              <circle cx="104" cy="70" r="18" fill={uHeadColor} />
-              <circle cx="111" cy="65" r="3" fill={isDark ? '#082E32' : '#FFFEFB'} />
-              <path d="M 99 74 Q 106 81 114 73" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
-              <path
-                d="M 80 98 V 134 C 80 156 91 168 106 168 C 121 168 131 156 131 134 V 98"
-                fill="none"
-                stroke={uBodyColor}
-                strokeWidth="22"
-                strokeLinecap="round"
-              />
-              <circle cx="137" cy="96" r="6.5" fill={uHandColor} />
+              <circle cx="104" cy="68" r="18" fill={uHeadColor} />
+              <circle cx="111" cy="63" r="3" fill={isDark ? '#082E32' : '#FFFEFB'} />
+              <path d="M 99 72 Q 106 79 114 71" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
+              <text
+                x="104"
+                y="162"
+                textAnchor="middle"
+                fill={uBodyColor}
+                fontFamily="'Cormorant Garamond', Georgia, serif"
+                fontWeight="700"
+                fontSize="136"
+              >
+                u
+              </text>
+              <circle cx="141" cy="98" r="6" fill={uHandColor} />
             </g>
           </g>
 
-          {/* `e` character (right, x=412..472 — clear 16px gap after "decid"!) */}
+          {/* `e` character (Cormorant Garamond serif body + mascot head & waving hand, clear gap after "decid"!) */}
           <g className="logo3d-e">
             <g className="logo3d-bob-e">
-              <circle cx="442" cy="70" r="18" fill={eHeadColor} />
-              <circle cx="435" cy="65" r="3" fill="#082E32" />
-              <path d="M 432 73 Q 439 80 447 73" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
-              <path
-                d="M 416 132 H 469 C 469 109 457 96 441 96 C 423 96 411 111 411 132 C 411 153 424 167 444 167 C 455 167 463 163 469 156"
-                fill="none"
-                stroke={eBodyColor}
-                strokeWidth="18"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="404" cy="108" r="6" fill={eHandColor} />
+              <circle cx="440" cy="68" r="18" fill={eHeadColor} />
+              <circle cx="433" cy="63" r="3" fill="#082E32" />
+              <path d="M 430 71 Q 437 78 445 71" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
+              <text
+                x="440"
+                y="162"
+                textAnchor="middle"
+                fill={eBodyColor}
+                fontFamily="'Cormorant Garamond', Georgia, serif"
+                fontWeight="700"
+                fontSize="136"
+              >
+                e
+              </text>
+              <circle cx="403" cy="108" r="6" fill={eHandColor} />
             </g>
           </g>
 
