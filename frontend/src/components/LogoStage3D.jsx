@@ -26,22 +26,50 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
   const isSeller = activeTheme === 'seller';
 
-  // Exact locked H2 color system (Buyer vs Seller, Light vs Dark)
-  const wordColor = isDark ? (isSeller ? '#FAF3E6' : '#EEF6F6') : isSeller ? '#082E32' : '#0D5C63';
-  const uBodyColor = isDark ? (isSeller ? '#FAF3E6' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
-  const uHeadColor = isDark ? (isSeller ? '#FAF3E6' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
-  const uSmileColor = isSeller ? '#3BB8A1' : '#E89A2D';
-  const uHandColor = isSeller ? '#3BB8A1' : '#E89A2D';
+  // Dark mode keeps original teal + burgundy; light mode uses soft pastel green + pastel pink
+  const wordColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#8A4E61' : '#4A7559');
+  const uBodyColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#6E9C7B' : '#E09AB0');
+  const uHeadColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#6E9C7B' : '#ECB4C5');
+  const uSmileColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#B44C6B')
+    : (isSeller ? '#FFF5F7' : '#5B3240');
+  const uEyeColor = isDark ? '#082E32' : (isSeller ? '#FFFEFB' : '#5B3240');
+  const uHandColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#9E3354')
+    : '#9BC4A4';
 
-  const eBodyColor = isSeller ? (isDark ? '#F3B353' : '#9C5604') : isDark ? '#53CBB5' : '#0D5C63';
-  const eHeadColor = isSeller ? '#E89A2D' : '#3BB8A1';
-  const eSmileColor = '#082E32';
-  const eHandColor = isSeller ? '#3BB8A1' : '#E89A2D';
+  const eBodyColor = isDark
+    ? (isSeller ? '#C96380' : '#53CBB5')
+    : (isSeller ? '#E09AB0' : '#7AA887');
+  const eHeadColor = isDark
+    ? (isSeller ? '#B44C6B' : '#3BB8A1')
+    : (isSeller ? '#ECB4C5' : '#9BC4A4');
+  const eSmileColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#082E32')
+    : (isSeller ? '#5B3240' : '#2F4F3A');
+  const eHandColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#9E3354')
+    : (isSeller ? '#9BC4A4' : '#E5A2B4');
 
-  const dashColor = isSeller ? '#E89A2D' : '#3BB8A1';
-  const arrowColor = isSeller ? (isDark ? '#3BB8A1' : '#0D5C63') : '#E89A2D';
-  const dotArcColor = isSeller ? '#E89A2D' : '#3BB8A1';
-  const ballColor = '#E89A2D';
+  const dashColor = isDark
+    ? (isSeller ? '#9E3354' : '#3BB8A1')
+    : (isSeller ? '#E8A6B8' : '#9BC4A4');
+  const arrowColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#C96380')
+    : (isSeller ? '#92BE9B' : '#E3A0B2');
+  const dotArcColor = isDark
+    ? (isSeller ? '#9E3354' : '#3BB8A1')
+    : (isSeller ? '#E8A6B8' : '#9BC4A4');
+  const eEyeColor = isDark ? '#082E32' : (isSeller ? '#5B3240' : '#2F4F3A');
+  const glowColor = isDark
+    ? (isSeller ? '#8C2344' : '#3BB8A1')
+    : (isSeller ? '#ECB4C5' : '#9BC4A4');
 
   const onMove = (e) => {
     const el = stageRef.current;
@@ -74,20 +102,18 @@ export default function LogoStage3D({ className = '', compact = false }) {
       onMouseLeave={onLeave}
       className={`group perspective-1200 relative select-none ${compact ? 'w-full max-w-[440px]' : 'w-full max-w-[560px]'} ${className}`}
     >
-      {/* Interactive 3D Stage Card — native dark & light surface */}
+      {/* Interactive 3D Stage Card — harmonized NORA linen / Leafora forest surface */}
       <div
         ref={cardRef}
-        className="logo-stage-card preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-md"
+        className="logo-stage-card preserve-3d relative rounded-[20px] border p-5 sm:p-8 shadow-[0_24px_60px_-28px_var(--shadow-tint)]"
         style={{
           transform: 'rotateX(4deg) rotateY(-6deg)',
           willChange: 'transform',
           transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease-out, border-color 0.24s ease-out, box-shadow 0.24s ease-out',
           backgroundColor: isDark
-            ? (isSeller ? 'rgba(31, 24, 13, 0.88)' : 'rgba(8, 46, 50, 0.88)')
-            : 'rgba(255, 254, 251, 0.90)',
-          borderColor: isDark
-            ? (isSeller ? 'rgba(243, 179, 83, 0.25)' : 'rgba(59, 184, 161, 0.28)')
-            : 'var(--color-border)',
+            ? (isSeller ? '#2D0F18' : '#162620')
+            : (isSeller ? '#FFFFFF' : '#FAF7F2'),
+          borderColor: 'var(--color-border)',
         }}
       >
         <div
@@ -97,8 +123,8 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 bottom-5 h-10 w-3/4 -translate-x-1/2 rounded-full blur-2xl opacity-35 transition-colors duration-500"
-          style={{ background: isSeller ? '#E89A2D' : '#3BB8A1' }}
+          className="pointer-events-none absolute left-1/2 bottom-5 h-10 w-3/4 -translate-x-1/2 rounded-full blur-2xl opacity-35 transition-colors duration-300"
+          style={{ background: glowColor }}
         />
 
         {/* Animated H2 Logo SVG — wide 540px viewBox guarantees crisp zero-overlap spacing */}
@@ -119,9 +145,9 @@ export default function LogoStage3D({ className = '', compact = false }) {
               </feMerge>
             </filter>
             <radialGradient id={`ball-3d-${uid}`} cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#FFF7E6" />
-              <stop offset="48%" stopColor="#F3B353" />
-              <stop offset="100%" stopColor="#9C5604" />
+              <stop offset="0%" stopColor="#FCEEF2" />
+              <stop offset="48%" stopColor="#B44C6B" />
+              <stop offset="100%" stopColor="#4A0E22" />
             </radialGradient>
             <clipPath id={`decid-reveal-${uid}`}>
               <rect className="logo3d-clip-rect" x="190" y="60" width="0" height="125" rx="6" />
@@ -207,9 +233,9 @@ export default function LogoStage3D({ className = '', compact = false }) {
               x="196"
               y="162"
               fill={wordColor}
-              fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-              fontWeight="800"
-              fontSize="82"
+              fontFamily="'Cormorant Garamond', Georgia, serif"
+              fontWeight="700"
+              fontSize="102"
               textLength="196"
               lengthAdjust="spacing"
             >
@@ -221,45 +247,52 @@ export default function LogoStage3D({ className = '', compact = false }) {
           <rect
             className="logo3d-hyphen"
             x="148"
-            y="128"
+            y="130"
             width="34"
-            height="13"
-            rx="6.5"
+            height="9"
+            rx="4.5"
             fill={dashColor}
           />
 
-          {/* `u` character (left, x=79..130) */}
+          {/* `u` character (Cormorant Garamond serif body + mascot head & waving hand) */}
           <g className="logo3d-u">
             <g className="logo3d-bob-u">
-              <circle cx="104" cy="70" r="18" fill={uHeadColor} />
-              <circle cx="111" cy="65" r="3" fill={isDark ? '#082E32' : '#FFFEFB'} />
-              <path d="M 99 74 Q 106 81 114 73" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
-              <path
-                d="M 80 98 V 134 C 80 156 91 168 106 168 C 121 168 131 156 131 134 V 98"
-                fill="none"
-                stroke={uBodyColor}
-                strokeWidth="22"
-                strokeLinecap="round"
-              />
-              <circle cx="137" cy="96" r="6.5" fill={uHandColor} />
+              <circle cx="104" cy="68" r="18" fill={uHeadColor} />
+              <circle cx="111" cy="63" r="3" fill={uEyeColor} />
+              <path d="M 99 72 Q 106 79 114 71" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
+              <text
+                x="104"
+                y="162"
+                textAnchor="middle"
+                fill={uBodyColor}
+                fontFamily="'Cormorant Garamond', Georgia, serif"
+                fontWeight="700"
+                fontSize="136"
+              >
+                u
+              </text>
+              <circle cx="141" cy="98" r="6" fill={uHandColor} />
             </g>
           </g>
 
-          {/* `e` character (right, x=412..472 — clear 16px gap after "decid"!) */}
+          {/* `e` character (Cormorant Garamond serif body + mascot head & waving hand, clear gap after "decid"!) */}
           <g className="logo3d-e">
             <g className="logo3d-bob-e">
-              <circle cx="442" cy="70" r="18" fill={eHeadColor} />
-              <circle cx="435" cy="65" r="3" fill="#082E32" />
-              <path d="M 432 73 Q 439 80 447 73" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
-              <path
-                d="M 416 132 H 469 C 469 109 457 96 441 96 C 423 96 411 111 411 132 C 411 153 424 167 444 167 C 455 167 463 163 469 156"
-                fill="none"
-                stroke={eBodyColor}
-                strokeWidth="18"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="404" cy="108" r="6" fill={eHandColor} />
+              <circle cx="440" cy="68" r="18" fill={eHeadColor} />
+              <circle cx="433" cy="63" r="3" fill={eEyeColor} />
+              <path d="M 430 71 Q 437 78 445 71" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
+              <text
+                x="440"
+                y="162"
+                textAnchor="middle"
+                fill={eBodyColor}
+                fontFamily="'Cormorant Garamond', Georgia, serif"
+                fontWeight="700"
+                fontSize="136"
+              >
+                e
+              </text>
+              <circle cx="403" cy="108" r="6" fill={eHandColor} />
             </g>
           </g>
 

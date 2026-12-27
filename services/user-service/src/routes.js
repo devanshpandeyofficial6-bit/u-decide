@@ -99,7 +99,7 @@ router.post('/login', authLimiter, async (req, res) => {
 
   try {
     const result = await pool.query(
-      'SELECT id, email, name, role, password_hash, created_at FROM users WHERE email = $1',
+      'SELECT id, email, name, role, wallet_address, password_hash, created_at FROM users WHERE email = $1',
       [email]
     );
     const user = result.rows[0];
@@ -122,6 +122,7 @@ router.post('/login', authLimiter, async (req, res) => {
       email: user.email,
       name: user.name,
       role: user.role,
+      wallet_address: user.wallet_address || null,
       created_at: user.created_at,
     };
     await cacheSet(`user:me:${user.id}`, safeUser, 60);
@@ -150,7 +151,7 @@ router.get('/me', authenticate, async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT id, email, name, role, created_at FROM users WHERE id = $1',
+      'SELECT id, email, name, role, wallet_address, created_at FROM users WHERE id = $1',
       [req.user.userId]
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
@@ -172,7 +173,7 @@ router.patch('/me', authenticate, writeLimiter, async (req, res) => {
   try {
     const result = await pool.query(
       `UPDATE users SET name = $1 WHERE id = $2
-       RETURNING id, email, name, role, created_at`,
+       RETURNING id, email, name, role, wallet_address, created_at`,
       [name, req.user.userId]
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
@@ -185,6 +186,32 @@ router.patch('/me', authenticate, writeLimiter, async (req, res) => {
   }
 });
 
+// Link / update user's EVM wallet address for gasless EIP-712 signing & on-chain settlement
+const WALLET_RE = /^0x[a-fA-F0-9]{40}$/;
+router.patch('/wallet', authenticate, writeLimiter, async (req, res) => {
+  const raw = typeof req.body?.walletAddress === 'string' ? req.body.walletAddress.trim() : '';
+  const walletAddress = raw ? raw.toLowerCase() : null;
+  if (walletAddress && !WALLET_RE.test(walletAddress)) {
+    return res.status(400).json({ error: 'Invalid wallet address (expected 0x + 40 hex chars)' });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE users SET wallet_address = $1 WHERE id = $2
+       RETURNING id, email, name, role, wallet_address, created_at`,
+      [walletAddress, req.user.userId]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
+
+    await cacheDel(`user:me:${req.user.userId}`);
+    logger.info('wallet_linked', { userId: req.user.userId, hasWallet: Boolean(walletAddress) });
+    res.json(result.rows[0]);
+  } catch (err) {
+    logger.error('update_wallet_failed', { error: err.message, requestId: req.requestId });
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Batch lookup public display info (eliminates N+1 calls from chat/listing UI)
 router.post('/batch', authenticate, async (req, res) => {
   const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
@@ -193,7 +220,7 @@ router.post('/batch', authenticate, async (req, res) => {
 
   try {
     const result = await pool.query(
-      'SELECT id, name, role FROM users WHERE id = ANY($1::int[])',
+      'SELECT id, name, role, wallet_address FROM users WHERE id = ANY($1::int[])',
       [ids]
     );
     res.json({ users: result.rows });

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { API, apiFetch } from '../lib/api';
-import { CATEGORIES, isNewListing } from '../lib/format';
+import { CATEGORIES, isNewListing, formatPrice } from '../lib/format';
 import { useDebounce } from '../lib/hooks';
 import { useToast } from '../context/ToastContext';
 import {
@@ -14,6 +14,7 @@ import {
   Pagination,
   GradWord,
   Badge,
+  ImageWithFallback,
 } from '../components/ui';
 import ListingCard from '../components/ListingCard';
 
@@ -30,10 +31,14 @@ const PAGE_LIMIT = 12;
 
 export default function Browse() {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_FILTERS,
+    category: searchParams.get('category') || '',
+  }));
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -132,10 +137,10 @@ export default function Browse() {
               key={c.value || 'all'}
               type="button"
               onClick={() => setFilters((f) => ({ ...f, category: c.value }))}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 cursor-pointer rounded-[4px] border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
                 active
                   ? 'border-transparent btn-grad'
-                  : 'border-[var(--color-border)] bg-white/90 text-[var(--color-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-fg)]'
+                  : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted)] hover:border-[var(--color-fg)] hover:text-[var(--color-fg)]'
               }`}
             >
               {c.label}
@@ -247,37 +252,75 @@ export default function Browse() {
           }
         />
       ) : (
-        <>
-          {freshListings.length > 0 && (
-            <section className="mb-12">
-              <div className="mb-4 flex items-center gap-2.5">
-                <h2 className="font-display text-xl text-[var(--color-fg)]">Just listed</h2>
-                <Badge tone="amber">Last 48h</Badge>
-              </div>
-              <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 sm:gap-5">
-                {freshListings.map((l) => (
-                  <div key={l.id} className="w-[74vw] max-w-64 shrink-0 snap-start sm:w-64">
-                    <ListingCard listing={l} />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-7">
+          {/* Main catalog column */}
+          <div className="min-w-0 flex-1">
+            <div className={`grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 sm:gap-5 ${freshListings.length > 0 ? 'lg:grid-cols-2 xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-4'}`}>
+              {listings.map((l) => (
+                <ListingCard key={l.id} listing={l} />
+              ))}
+            </div>
 
-          <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-            {listings.map((l) => (
-              <ListingCard key={l.id} listing={l} />
-            ))}
+            <Pagination
+              pagination={pagination}
+              onPageChange={(nextPage) => {
+                setPage(nextPage);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           </div>
 
-          <Pagination
-            pagination={pagination}
-            onPageChange={(nextPage) => {
-              setPage(nextPage);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        </>
+          {/* Dedicated right-hand sticky "Just listed" corner */}
+          {freshListings.length > 0 && (
+            <aside
+              aria-label="Just listed"
+              className="w-full shrink-0 lg:sticky lg:top-28 lg:w-[272px] xl:w-[296px]"
+            >
+              <div className="rounded-[18px] border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 shadow-[0_12px_30px_-22px_var(--shadow-tint)]">
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--color-border)]/80 pb-2.5">
+                  <div>
+                    <h2 className="font-display text-xl font-medium leading-none text-[var(--color-fg)]">
+                      Just listed
+                    </h2>
+                    <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                      Last 48 hours
+                    </p>
+                  </div>
+                  <Badge tone="amber">{freshListings.length} new</Badge>
+                </div>
+
+                <div className="space-y-2.5">
+                  {freshListings.map((l) => (
+                    <Link
+                      key={l.id}
+                      to={`/listing/${l.id}`}
+                      className="group flex items-center gap-3 rounded-[10px] border border-transparent bg-[var(--color-surface-mint)]/55 p-2 transition hover:border-[var(--color-accent)]/35 hover:bg-[var(--color-surface-mint)]"
+                    >
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[6px] bg-[var(--color-surface)]">
+                        <ImageWithFallback
+                          src={l.image_thumb_url || l.image_url}
+                          alt={l.title}
+                          imgClassName="transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-xs font-semibold text-[var(--color-fg)] group-hover:text-[var(--color-accent)]">
+                          {l.title}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[10px] text-[var(--color-muted)]">
+                          {l.location || 'Local pickup'}
+                        </p>
+                        <div className="mt-1 font-mono text-xs font-semibold text-[var(--color-fg)]">
+                          {formatPrice(l.price)}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          )}
+        </div>
       )}
     </div>
   );

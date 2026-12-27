@@ -44,9 +44,9 @@ export function AuthProvider({ children }) {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       if (colorScheme === 'dark') {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#061516');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#1F0A10' : '#0E1915');
       } else {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#E89A2D' : '#0D5C63');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#FAF5F4' : '#F4F0E8');
       }
     }
 
@@ -64,6 +64,16 @@ export function AuthProvider({ children }) {
       try { localStorage.setItem(COLOR_SCHEME_KEY, next); } catch { /* ignore */ }
       return next;
     });
+  }, []);
+
+  // Automatically clear stale/expired sessions if any protected API returns 401
+  useEffect(() => {
+    const onUnauthorized = () => {
+      wipeAuth();
+      setAuthState(null);
+    };
+    window.addEventListener('udecide:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('udecide:unauthorized', onUnauthorized);
   }, []);
 
   // Keep session profile fresh with cookie / Bearer verification on load
@@ -88,6 +98,7 @@ export function AuthProvider({ children }) {
           email: me.email,
           role: me.role || 'user',
           mode: existing.mode ?? null,
+          wallet_address: me.wallet_address || null,
           csrfToken: existing.csrfToken || null,
           token: existing.token || null,
         };
@@ -115,6 +126,7 @@ export function AuthProvider({ children }) {
       email: me.email,
       role: me.role || 'user',
       mode: null,
+      wallet_address: me.wallet_address || null,
       csrfToken: res.csrfToken || null,
       token: res.token || null,
     };
@@ -166,6 +178,20 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const linkWallet = useCallback(async (walletAddress) => {
+    const updated = await apiFetch(`${API.users}/wallet`, {
+      method: 'PATCH',
+      body: JSON.stringify({ walletAddress }),
+    });
+    setAuthState((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, wallet_address: updated.wallet_address || null };
+      persistAuth(next);
+      return next;
+    });
+    return updated.wallet_address || null;
+  }, []);
+
   const setPreviewTheme = useCallback((theme) => {
     if (theme !== 'buyer' && theme !== 'seller') return;
     setPreviewThemeState(theme);
@@ -188,6 +214,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         setMode,
+        linkWallet,
       }}
     >
       {children}

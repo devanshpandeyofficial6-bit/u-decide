@@ -52,6 +52,7 @@ export function setAuth(auth) {
     email: auth.email,
     role: auth.role || 'user',
     mode: auth.mode ?? null,
+    wallet_address: auth.wallet_address ?? existing?.wallet_address ?? null,
     csrfToken: auth.csrfToken || null,
     ...(crossOrigin ? { token: auth.token || existing?.token || null } : {}),
   };
@@ -160,6 +161,9 @@ export async function apiFetch(url, options = {}) {
 
   if (!res.ok) {
     const message = (data && data.error) || (data && data.message) || `Request failed (${res.status})`;
+    if (res.status === 401 && typeof window !== 'undefined' && !url.includes('/login') && !url.includes('/register')) {
+      window.dispatchEvent(new CustomEvent('udecide:unauthorized', { detail: { message } }));
+    }
     throw new ApiError(message, res.status, data?.code || null);
   }
   return data;

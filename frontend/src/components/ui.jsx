@@ -2,18 +2,17 @@ import { useState, useEffect } from 'react';
 
 export function PageHeader({ eyebrow, title, sub, action }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between fade-up">
+    <div className="mb-8 flex flex-col gap-4 border-b border-[var(--color-border)] pb-6 sm:flex-row sm:items-end sm:justify-between fade-up">
       <div>
         {eyebrow && (
-          <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[var(--color-mint)]/60 bg-[var(--color-mint-soft)]/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--color-accent-deep)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
+          <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
             {eyebrow}
           </div>
         )}
-        <h1 className="font-display text-3xl sm:text-4xl leading-[1.12] tracking-tight text-[var(--color-fg)]">
+        <h1 className="font-display text-3xl sm:text-5xl font-medium leading-[1.06] tracking-tight text-[var(--color-fg)]">
           {title}
         </h1>
-        {sub && <p className="mt-2 max-w-xl text-sm sm:text-base text-[var(--color-muted)]">{sub}</p>}
+        {sub && <p className="mt-2.5 max-w-xl text-sm text-[var(--color-muted)] leading-relaxed">{sub}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -24,8 +23,8 @@ export function Field({ label, hint, children }) {
   return (
     <label className="block">
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-[var(--color-fg)]/85">{label}</span>
-        {hint && <span className="text-xs text-[var(--color-muted)]">{hint}</span>}
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg)]/80">{label}</span>
+        {hint && <span className="text-[11px] text-[var(--color-muted)]">{hint}</span>}
       </div>
       {children}
     </label>
@@ -33,7 +32,7 @@ export function Field({ label, hint, children }) {
 }
 
 const inputCls =
-  'w-full rounded-xl border border-[var(--color-border)] bg-white px-3.5 py-2.5 text-sm text-[var(--color-fg)] placeholder-[var(--color-muted)]/60 outline-none transition focus:border-[var(--color-accent)] focus:ring-3 focus:ring-[var(--color-mint)]/35';
+  'w-full rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-sm text-[var(--color-fg)] placeholder-[var(--color-muted)]/60 outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-mint)]/35';
 
 export function Input({ className = '', ...props }) {
   return <input {...props} className={`${inputCls} ${className}`} />;
@@ -51,22 +50,22 @@ export function Select({ className = '', children, ...props }) {
 
 export function Button({ variant = 'primary', size = 'md', className = '', children, ...rest }) {
   const sizes = {
-    sm: 'px-3.5 py-1.5 text-xs',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-7 py-3 text-sm sm:text-base',
+    sm: 'px-4 py-2 text-[11px] tracking-[0.14em]',
+    md: 'px-6 py-2.5 text-[11px] tracking-[0.16em]',
+    lg: 'px-8 py-3.5 text-xs tracking-[0.18em]',
   };
   const base =
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition focus:outline-none focus-visible:ring-3 focus-visible:ring-[var(--color-mint)]/60 disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] font-semibold uppercase transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/50 disabled:opacity-45 disabled:cursor-not-allowed';
   const variants = {
     primary: 'btn-grad',
     amber: 'btn-amber',
     outline:
-      'border border-[var(--color-border)] bg-white/80 text-[var(--color-fg)] hover:border-[var(--color-accent)]/45 hover:bg-[var(--color-surface-mint)]',
+      'border border-[var(--color-fg)]/25 bg-transparent text-[var(--color-fg)] hover:border-[var(--color-fg)] hover:bg-[var(--color-surface-mint)]/60',
     mint:
-      'border border-[var(--color-mint)]/70 bg-[var(--color-mint-soft)]/80 text-[var(--color-accent-deep)] hover:bg-[var(--color-mint-soft)]',
+      'border border-[var(--color-accent)]/30 bg-[var(--color-mint-soft)] text-[var(--color-accent-deep)] hover:border-[var(--color-accent)]',
     danger:
-      'border border-[var(--color-sale)]/30 bg-white text-[var(--color-sale)] hover:border-[var(--color-sale)]/60 hover:bg-[var(--color-sale)]/8',
-    ghost: 'text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-mint)]',
+      'border border-[var(--color-sale)]/35 bg-transparent text-[var(--color-sale)] hover:border-[var(--color-sale)] hover:bg-[var(--color-sale)]/8',
+    ghost: 'text-[var(--color-muted)] hover:text-[var(--color-fg)] hover:bg-[var(--color-surface-mint)]/60',
   };
   return (
     <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...rest}>
@@ -77,16 +76,16 @@ export function Button({ variant = 'primary', size = 'md', className = '', child
 
 export function Badge({ tone = 'teal', children, className = '' }) {
   const tones = {
-    teal: 'border-[var(--color-accent)]/20 bg-[var(--color-mint-soft)]/75 text-[var(--color-accent-deep)]',
+    teal: 'border-[var(--color-accent)]/20 bg-[var(--color-mint-soft)]/80 text-[var(--color-accent-deep)]',
     amber: 'border-[var(--color-amber)]/25 bg-[var(--color-amber-soft)] text-[var(--color-amber-deep)]',
-    neutral: 'border-[var(--color-border)] bg-white/95 text-[var(--color-fg)]/80',
+    neutral: 'border-[var(--color-border)] bg-[var(--color-card)]/95 text-[var(--color-fg)]/80',
     sale: 'border-[var(--color-sale)]/25 bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
-    solidTeal: 'border-transparent bg-[var(--color-accent)] text-white',
-    solidAmber: 'border-transparent bg-[var(--color-amber)] text-white',
+    solidTeal: 'border-transparent bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]',
+    solidAmber: 'border-transparent bg-[var(--color-amber)] text-[#3E272F]',
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${tones[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -132,14 +131,14 @@ export function Spinner() {
 /* Exact-dimension skeleton loaders to prevent layout shift (CLS) */
 export function ListingCardSkeleton() {
   return (
-    <div className="glass overflow-hidden rounded-2xl" aria-hidden="true">
-      <div className="skeleton aspect-[4/3] w-full" />
-      <div className="space-y-2.5 p-4">
-        <div className="skeleton h-4 w-3/4 rounded-md" />
-        <div className="skeleton h-3.5 w-1/2 rounded-md" />
+    <div className="editorial-card" aria-hidden="true">
+      <div className="skeleton editorial-card-media aspect-[4/5] w-full" />
+      <div className="space-y-2 px-1 pt-3 pb-1">
+        <div className="skeleton h-3.5 w-3/4 rounded-[4px]" />
+        <div className="skeleton h-3 w-1/2 rounded-[4px]" />
         <div className="flex items-center justify-between pt-1">
-          <div className="skeleton h-6 w-24 rounded-md" />
-          <div className="skeleton h-5 w-16 rounded-full" />
+          <div className="skeleton h-4 w-20 rounded-[4px]" />
+          <div className="skeleton h-4 w-14 rounded-[4px]" />
         </div>
       </div>
     </div>

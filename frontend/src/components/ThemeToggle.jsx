@@ -9,7 +9,7 @@ export default function ThemeToggle({ className = '' }) {
       onClick={toggleColorScheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Light mode' : 'Dark mode'}
-      className={`relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 text-[var(--color-fg)] shadow-xs backdrop-blur transition-colors duration-300 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)] ${className}`}
+      className={`relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-fg)] transition-colors duration-200 hover:border-[var(--color-fg)] ${className}`}
     >
       <svg
         width="16"

@@ -3,6 +3,8 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import MobileBottomNav from './components/MobileBottomNav';
+import AmbientBackground from './components/AmbientBackground';
 import { Spinner } from './components/ui';
 
 // Route-level code splitting for fast initial bundle load
@@ -56,9 +58,10 @@ export default function App() {
 
   return (
     <RoleGate>
-      <div className="flex min-h-screen flex-col">
+      <div className="relative isolate flex min-h-[100dvh] flex-col">
+        <AmbientBackground />
         {!hasOwnHeader && <Navbar />}
-        <main className="flex-1">
+        <main className="flex-1 pb-20 md:pb-0">
           <div key={location.pathname} className="page-transition">
             <Suspense fallback={<Spinner />}>
               <Routes location={location}>
@@ -81,6 +84,7 @@ export default function App() {
           </div>
         </main>
         {location.pathname !== '/login' && <Footer />}
+        {location.pathname !== '/login' && !location.pathname.startsWith('/listing/') && <MobileBottomNav />}
       </div>
     </RoleGate>
   );

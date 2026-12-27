@@ -60,12 +60,12 @@ export default function Login() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)]/90 p-1">
+          <div className="inline-flex items-center rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card)] p-0.5">
             <button
               type="button"
               onClick={() => setPreviewTheme('buyer')}
-              className={`cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold transition-colors ${
-                activeTheme === 'buyer' ? 'bg-[#0D5C63] text-white' : 'text-[var(--color-muted)]'
+              className={`cursor-pointer rounded-[3px] px-2.5 sm:px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                activeTheme === 'buyer' ? 'bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]' : 'text-[var(--color-muted)]'
               }`}
             >
               Buyer
@@ -73,8 +73,8 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setPreviewTheme('seller')}
-              className={`cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-bold transition-colors ${
-                activeTheme === 'seller' ? 'bg-[#E89A2D] text-[#082E32]' : 'text-[var(--color-muted)]'
+              className={`cursor-pointer rounded-[3px] px-2.5 sm:px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                activeTheme === 'seller' ? 'bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]' : 'text-[var(--color-muted)]'
               }`}
             >
               Seller
@@ -99,8 +99,8 @@ export default function Login() {
 
         {/* Auth card */}
         <div className="order-1 lg:order-2">
-          <div className="glass fade-up relative overflow-hidden rounded-3xl p-7 sm:p-10">
-            <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)] leading-tight">
+          <div className="glass fade-up relative overflow-hidden rounded-[20px] p-7 sm:p-10">
+            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[var(--color-fg)] leading-tight">
               {tab === 'login' ? (
                 <>Welcome back to <span className="grad-text">U-decide</span></>
               ) : (
@@ -113,11 +113,11 @@ export default function Login() {
                 : 'Create a free account in less than a minute.'}
             </p>
 
-            <div className="mt-6 mb-6 inline-flex rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)]/80 p-1 text-sm">
+            <div className="mt-6 mb-6 grid grid-cols-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface-mint)]/70 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setTab('login')}
-                className={`cursor-pointer rounded-full px-5 py-1.5 font-semibold transition ${
+                className={`cursor-pointer rounded-[4px] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
                   tab === 'login' ? 'btn-grad' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >
@@ -126,7 +126,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setTab('register')}
-                className={`cursor-pointer rounded-full px-5 py-1.5 font-semibold transition ${
+                className={`cursor-pointer rounded-[4px] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
                   tab === 'register' ? 'btn-grad' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >

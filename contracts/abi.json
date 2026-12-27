@@ -1,0 +1,22 @@
+{
+  "settlementAbi": [
+    "event OrderSettled(uint256 indexed orderId, uint256 indexed listingId, address indexed buyer, address seller, uint256 amount, bytes32 offerHash)",
+    "function DOMAIN_SEPARATOR() view returns (bytes32)",
+    "function OFFER_TYPEHASH() view returns (bytes32)",
+    "function MAX_BATCH_SIZE() view returns (uint256)",
+    "function token() view returns (address)",
+    "function usedNonces(address seller, uint256 nonce) view returns (bool)",
+    "function settledListings(uint256 listingId) view returns (bool)",
+    "function verifyOffer(tuple(uint256 orderId, uint256 listingId, address buyer, address seller, uint256 amount, uint256 expiry, uint256 nonce) offer, bytes signature) view returns (bool)",
+    "function payBatch(tuple(uint256 orderId, uint256 listingId, address buyer, address seller, uint256 amount, uint256 expiry, uint256 nonce)[] offers, bytes[] signatures)"
+  ],
+  "erc20Abi": [
+    "function name() view returns (string)",
+    "function symbol() view returns (string)",
+    "function decimals() view returns (uint8)",
+    "function balanceOf(address owner) view returns (uint256)",
+    "function allowance(address owner, address spender) view returns (uint256)",
+    "function approve(address spender, uint256 amount) returns (bool)",
+    "function faucet()"
+  ]
+}

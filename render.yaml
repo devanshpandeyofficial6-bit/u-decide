@@ -100,6 +100,20 @@ services:
         sync: false
       - key: ASYNC_IMAGE_JOBS
         value: "false"
+      - key: CHAIN_ID
+        value: "84532"
+      - key: CHAIN_RPC_URL
+        value: "https://sepolia.base.org"
+      - key: USDC_TOKEN_ADDRESS
+        value: "0x11670171fe7658196eF7D0FA778130c4B551F76b"
+      - key: SETTLEMENT_CONTRACT_ADDRESS
+        value: "0x2026C46A0fE7c5087E46ECA0ED6eAF5A32b286e0"
+      - key: CHAIN_CONFIRMATIONS
+        value: "2"
+      - key: CHAIN_INDEXER_ENABLED
+        value: "true"
+      - key: CHAIN_EXPLORER_URL
+        value: "https://sepolia.basescan.org"
 
   # 3. Chat Service (Buyer-Seller Messaging & Offers)
   - type: web
@@ -155,3 +169,11 @@ services:
         sync: false # https://udecide-listing-service.onrender.com/api/listings
       - key: VITE_CHAT_API
         sync: false # https://udecide-chat-service.onrender.com/api/chat
+      - key: VITE_CHAIN_ID
+        value: "84532"
+      - key: VITE_USDC_TOKEN_ADDRESS
+        value: "0x11670171fe7658196eF7D0FA778130c4B551F76b"
+      - key: VITE_SETTLEMENT_CONTRACT_ADDRESS
+        value: "0x2026C46A0fE7c5087E46ECA0ED6eAF5A32b286e0"
+      - key: VITE_CHAIN_EXPLORER_URL
+        value: "https://sepolia.basescan.org"

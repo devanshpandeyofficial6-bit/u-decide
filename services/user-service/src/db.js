@@ -57,6 +57,14 @@ async function init() {
   await pool.query(`
     CREATE INDEX IF NOT EXISTS users_role_idx ON users (role);
   `);
+
+  // Wallet address for gasless EIP-712 offer signing & direct on-chain settlement
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS wallet_address VARCHAR(42);
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS users_wallet_address_idx ON users (wallet_address) WHERE wallet_address IS NOT NULL;
+  `);
 }
 
 async function ping() {
