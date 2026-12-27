@@ -17,10 +17,9 @@ const poolConfig = process.env.DATABASE_URL
 
 const pool = new Pool({
   ...poolConfig,
-  max: Number(process.env.DB_POOL_MAX || 25),
+  max: Number(process.env.DB_POOL_MAX || 10),
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: Number(process.env.DB_CONNECT_TIMEOUT_MS || 5000),
-  statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS || 8000),
+  connectionTimeoutMillis: Number(process.env.DB_CONNECT_TIMEOUT_MS || 10000),
   query_timeout: Number(process.env.DB_QUERY_TIMEOUT_MS || 8000),
 });
 
@@ -71,6 +70,12 @@ async function init() {
   await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_1 VARCHAR(255);`);
   await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_2 VARCHAR(255);`);
   await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS pickup_location_3 VARCHAR(255);`);
+  // Listing safety signals (price outlier, text lures, perceptual image hash, optional vision check)
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_hash VARCHAR(16);`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS safety_level VARCHAR(16) NOT NULL DEFAULT 'low';`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS safety_reasons JSONB NOT NULL DEFAULT '[]'::jsonb;`);
+  await pool.query(`ALTER TABLE listings ADD COLUMN IF NOT EXISTS safety_checked_at TIMESTAMP;`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS listings_image_hash_idx ON listings (image_hash) WHERE image_hash IS NOT NULL;`);
   await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_name VARCHAR(255);`);
   await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_phone VARCHAR(30);`);
   await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_address TEXT;`);

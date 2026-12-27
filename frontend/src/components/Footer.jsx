@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 
-export default function Footer() {
+export default function Footer({ className = '' }) {
   const [email, setEmail] = useState('');
   const { showToast } = useToast();
 
@@ -14,7 +14,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-20 bg-[var(--color-band)] text-[var(--color-band-fg)] transition-colors duration-300">
+    <footer className={`mt-16 bg-[var(--color-band)] text-[var(--color-band-fg)] transition-colors duration-300 sm:mt-20 ${className}`}>
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 sm:px-8">
         <div>
           <div className="font-display text-3xl font-medium tracking-wide">U-decide</div>

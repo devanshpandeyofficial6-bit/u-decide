@@ -8,6 +8,8 @@ const messageSchema = new mongoose.Schema({
   type: { type: String, enum: ['text', 'offer'], default: 'text' },
   amount: { type: Number, min: 1 },
   status: { type: String, enum: ['pending', 'accepted', 'rejected'] },
+  safetyLevel: { type: String, enum: ['none', 'caution', 'high'], default: 'none' },
+  safetyReasons: { type: [String], default: [] },
   createdAt: { type: Date, default: Date.now },
 });
 

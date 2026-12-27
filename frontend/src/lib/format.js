@@ -16,5 +16,7 @@ export const CATEGORIES = [
   { value: 'furniture', label: 'Furniture' },
   { value: 'fashion', label: 'Fashion' },
   { value: 'books', label: 'Books' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'home', label: 'Home' },
   { value: 'other', label: 'Other' },
 ];

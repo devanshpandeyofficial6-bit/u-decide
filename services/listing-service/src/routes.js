@@ -6,6 +6,9 @@ const { upload } = require('./s3');
 const { stripe, stripeBreaker, FRONTEND_URL } = require('./stripe');
 const { processAndStoreImage, LOCAL_UPLOAD_DIR } = require('./imageProcessor');
 const { enqueueJob } = require('./queue');
+const { analyzeListingPhoto } = require('./listingAi');
+const { parseSmartQuery, buildOfferHint } = require('./smartSearch');
+const { evaluateListingSafety, verifyPhotoMatchesListing } = require('./listingGuard');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('./platform/redis');
 const { writeLimiter } = require('./platform/rateLimiter');
 const { idempotency } = require('./platform/idempotency');
@@ -78,6 +81,31 @@ router.get('/admin/stats', authenticate, requireRole('admin', 'moderator'), asyn
   }
 });
 
+// Photo to auto-fill listing suggestion (tries Gemini Flash vision, falls back to smart rule-based)
+router.post(
+  '/analyze-photo',
+  authenticate,
+  writeLimiter,
+  upload.single('image'),
+  async (req, res) => {
+    try {
+      if (!req.file?.buffer) {
+        return res.status(400).json({ error: 'Please upload a photo first' });
+      }
+      const hint = sanitizeText(req.body?.hint || '', 120);
+      const suggestion = await analyzeListingPhoto({
+        buffer: req.file.buffer,
+        fileName: req.file.originalname || '',
+        hint,
+      });
+      res.json(suggestion);
+    } catch (err) {
+      logger.error('analyze_photo_failed', { error: err.message, requestId: req.requestId });
+      res.status(500).json({ error: 'Could not analyze photo right now. Please enter details manually.' });
+    }
+  }
+);
+
 // List / search / filter listings — paginated, SQLi-safe, Redis cached
 router.get('/', async (req, res) => {
   try {
@@ -102,6 +130,7 @@ router.get('/', async (req, res) => {
         conditions.push(`location ILIKE $${values.length} ESCAPE '\\'`);
       }
     }
+    let smart = null;
     if (minPrice !== undefined && minPrice !== '') {
       const minP = parseNonNegativeNumber(minPrice);
       if (minP === null) return res.status(400).json({ error: 'Invalid minPrice' });
@@ -114,11 +143,54 @@ router.get('/', async (req, res) => {
       values.push(maxP);
       conditions.push(`price <= $${values.length}`);
     }
+    let rankExpr = null;
     if (q) {
-      const term = escapeLike(sanitizeText(q, 120));
-      if (term) {
-        values.push(`%${term}%`);
-        conditions.push(`(title ILIKE $${values.length} ESCAPE '\\' OR description ILIKE $${values.length} ESCAPE '\\')`);
+      smart = parseSmartQuery(q);
+      // Apply natural-language price hints ("under 3000") when explicit filter isn't set
+      if ((minPrice === undefined || minPrice === '') && smart.inferredMinPrice !== null) {
+        values.push(smart.inferredMinPrice);
+        conditions.push(`price >= $${values.length}`);
+      }
+      if ((maxPrice === undefined || maxPrice === '') && smart.inferredMaxPrice !== null) {
+        values.push(smart.inferredMaxPrice);
+        conditions.push(`price <= $${values.length}`);
+      }
+
+      if (smart.expandedTerms.length > 0) {
+        const orClauses = [];
+        const scoreParts = [];
+
+        // Exact phrase bonus
+        const fullPhrase = escapeLike(smart.raw);
+        if (fullPhrase) {
+          values.push(`%${fullPhrase}%`);
+          const pIdx = values.length;
+          orClauses.push(`title ILIKE $${pIdx} ESCAPE '\\' OR description ILIKE $${pIdx} ESCAPE '\\'`);
+          scoreParts.push(`CASE WHEN title ILIKE $${pIdx} ESCAPE '\\' THEN 50 ELSE 0 END`);
+        }
+
+        // Core terms + synonym expansion (parameterized, SQLi-safe, valid Postgres ESCAPE syntax)
+        const patterns = smart.expandedTerms.map((t) => `%${t}%`);
+        values.push(patterns);
+        const arrIdx = values.length;
+        orClauses.push(`EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\' OR description ILIKE p ESCAPE '\\')`);
+        scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 20 ELSE 0 END`);
+
+        if (smart.inferredCategory && (!category || !VALID_CATEGORIES.has(String(category).toLowerCase()))) {
+          values.push(smart.inferredCategory);
+          const catIdx = values.length;
+          orClauses.push(`category = $${catIdx}`);
+          scoreParts.push(`CASE WHEN category = $${catIdx} THEN 10 ELSE 0 END`);
+        }
+
+        conditions.push(`(${orClauses.join(' OR ')})`);
+        rankExpr = scoreParts;
+      } else {
+        const term = escapeLike(smart.raw);
+        if (term) {
+          values.push(`%${term}%`);
+          conditions.push(`(title ILIKE $${values.length} ESCAPE '\\' OR description ILIKE $${values.length} ESCAPE '\\')`);
+        }
       }
     }
 
@@ -136,14 +208,28 @@ router.get('/', async (req, res) => {
 
     const whereClause = conditions.join(' AND ');
     const countQuery = `SELECT COUNT(*)::int AS total FROM listings WHERE ${whereClause}`;
-    const dataValues = [...values, limit, offset];
+
+    // Keep countQuery parameters strictly matched to whereClause; attach core-term boost ONLY to dataQuery
+    const dataValues = [...values];
+    let finalOrderBy = orderBy;
+    if (Array.isArray(rankExpr) && rankExpr.length > 0 && String(sort) === 'newest') {
+      const scoreParts = [...rankExpr];
+      if (smart?.coreTerms?.length > 0) {
+        dataValues.push(smart.coreTerms.map((t) => `%${t}%`));
+        const coreIdx = dataValues.length;
+        scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${coreIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 30 ELSE 0 END`);
+      }
+      finalOrderBy = `(${scoreParts.join(' + ')}) DESC, ${orderBy}`;
+    }
+
+    dataValues.push(limit, offset);
     const dataQuery = `
       SELECT id, user_id, title, description, price, category, location,
              image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-             pickup_location_3, is_sold, created_at
+             pickup_location_3, is_sold, safety_level, safety_reasons, created_at
       FROM listings
       WHERE ${whereClause}
-      ORDER BY ${orderBy}
+      ORDER BY ${finalOrderBy}
       LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
     `;
 
@@ -159,6 +245,16 @@ router.get('/', async (req, res) => {
       page,
       limit,
       total,
+      ...(smart && smart.isExpanded
+        ? {
+            searchHint: {
+              inferredMaxPrice: smart.inferredMaxPrice,
+              inferredMinPrice: smart.inferredMinPrice,
+              inferredCategory: smart.inferredCategory,
+              expanded: true,
+            },
+          }
+        : {}),
       pagination: {
         page,
         limit,
@@ -190,7 +286,7 @@ router.post('/batch', optionalAuthenticate, async (req, res) => {
       ? await pool.query(
           `SELECT l.id, l.user_id, l.title, l.description, l.price, l.category, l.location,
                   l.image_url, l.image_thumb_url, l.pickup_location_1, l.pickup_location_2,
-                  l.pickup_location_3, l.is_sold, l.created_at,
+                  l.pickup_location_3, l.is_sold, l.safety_level, l.safety_reasons, l.created_at,
                   np.price AS negotiated_price
            FROM listings l
            LEFT JOIN negotiated_prices np
@@ -201,7 +297,7 @@ router.post('/batch', optionalAuthenticate, async (req, res) => {
       : await pool.query(
           `SELECT id, user_id, title, description, price, category, location,
                   image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-                  pickup_location_3, is_sold, created_at, NULL::numeric AS negotiated_price
+                  pickup_location_3, is_sold, safety_level, safety_reasons, created_at, NULL::numeric AS negotiated_price
            FROM listings
            WHERE id = ANY($1::int[])`,
           [ids]
@@ -236,7 +332,7 @@ router.get('/mine/:userId', authenticate, async (req, res) => {
       pool.query(
         `SELECT id, user_id, title, description, price, category, location,
                 image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-                pickup_location_3, is_sold, created_at
+                pickup_location_3, is_sold, safety_level, safety_reasons, created_at
          FROM listings
          WHERE user_id = $1
          ORDER BY created_at DESC
@@ -510,6 +606,52 @@ router.post('/checkout/cart', authenticate, writeLimiter, idempotency('checkout-
   }
 });
 
+// Smart bargaining assistant: returns suggested offer range & polite tip (public, cached 60s)
+router.get('/:id/offer-hint', async (req, res) => {
+  try {
+    const listingId = parsePositiveInt(req.params.id);
+    if (!listingId) return res.status(400).json({ error: 'Invalid listing id' });
+
+    const cacheKey = `listings:offer-hint:${listingId}`;
+    const cached = await cacheGet(cacheKey);
+    if (cached) return res.json(cached);
+
+    const lRes = await pool.query(
+      'SELECT id, price, category, created_at FROM listings WHERE id = $1',
+      [listingId]
+    );
+    const listing = lRes.rows[0];
+    if (!listing) return res.status(404).json({ error: 'Listing not found' });
+
+    let categoryMedian = null;
+    if (listing.category) {
+      const mRes = await pool.query(
+        `SELECT COUNT(*)::int AS cnt,
+                percentile_cont(0.5) WITHIN GROUP (ORDER BY price) AS median_price
+         FROM listings
+         WHERE is_sold = FALSE AND category = $1 AND price > 0`,
+        [listing.category]
+      );
+      if (mRes.rows[0]?.cnt >= 3 && Number(mRes.rows[0]?.median_price) > 0) {
+        categoryMedian = Number(mRes.rows[0].median_price);
+      }
+    }
+
+    const hint = buildOfferHint({
+      askingPrice: listing.price,
+      categoryMedian,
+      createdAt: listing.created_at,
+    });
+    if (!hint) return res.status(404).json({ error: 'Offer hint unavailable' });
+
+    await cacheSet(cacheKey, hint, 60);
+    res.json(hint);
+  } catch (err) {
+    logger.error('offer_hint_failed', { error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Seller accepts a bargain — records private negotiated price (RBAC: listing owner or admin)
 router.post('/:id/negotiated-price', authenticate, writeLimiter, idempotency('negotiated-price'), async (req, res) => {
   try {
@@ -598,7 +740,7 @@ router.get('/:id', async (req, res) => {
     const result = await pool.query(
       `SELECT id, user_id, title, description, price, category, location,
               image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-              pickup_location_3, is_sold, created_at
+              pickup_location_3, is_sold, safety_level, safety_reasons, created_at
        FROM listings WHERE id = $1`,
       [id]
     );
@@ -646,12 +788,29 @@ router.post('/', authenticate, writeLimiter, upload.single('image'), idempotency
       }
     }
 
+    // Fast Layer 1 safety check (price outliers, text lures, perceptual duplicate photo hash)
+    const safety = await evaluateListingSafety({
+      userId,
+      title,
+      description,
+      price,
+      category,
+      imageBuffer: req.file?.buffer || null,
+    });
+
     const result = await pool.query(
       `INSERT INTO listings (user_id, title, description, price, category, location,
-                             image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       RETURNING *`,
-      [userId, title, description, price, category, location, imageUrl, imageThumbUrl, pickupLocation1, pickupLocation2, pickupLocation3]
+                             image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3,
+                             image_hash, safety_level, safety_reasons, safety_checked_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, NOW())
+       RETURNING id, user_id, title, description, price, category, location,
+                 image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3,
+                 is_sold, safety_level, safety_reasons, created_at`,
+      [
+        userId, title, description, price, category, location,
+        imageUrl, imageThumbUrl, pickupLocation1, pickupLocation2, pickupLocation3,
+        safety.imageHash, safety.safetyLevel, JSON.stringify(safety.safetyReasons),
+      ]
     );
     const listing = result.rows[0];
 
@@ -660,6 +819,22 @@ router.post('/', authenticate, writeLimiter, upload.single('image'), idempotency
         listingId: listing.id,
         base64Buffer: req.file.buffer.toString('base64'),
         originalName: path.basename(req.file.originalname),
+      });
+    }
+
+    // Non-blocking Layer 2 photo-vs-title check (runs right after response so posting stays instant)
+    if (req.file?.buffer) {
+      const photoBuf = Buffer.from(req.file.buffer);
+      setImmediate(() => {
+        verifyPhotoMatchesListing({
+          listingId: listing.id,
+          imageBuffer: photoBuf,
+          title,
+          category,
+          currentPoints: safety.points,
+          currentReasons: safety.safetyReasons,
+          onUpdated: invalidateListingCaches,
+        }).catch(() => {});
       });
     }
 

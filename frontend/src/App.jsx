@@ -61,7 +61,7 @@ export default function App() {
       <div className="relative isolate flex min-h-[100dvh] flex-col">
         <AmbientBackground />
         {!hasOwnHeader && <Navbar />}
-        <main className="flex-1 pb-20 md:pb-0">
+        <main className="flex-1 min-w-0">
           <div key={location.pathname} className="page-transition">
             <Suspense fallback={<Spinner />}>
               <Routes location={location}>
@@ -83,7 +83,9 @@ export default function App() {
             </Suspense>
           </div>
         </main>
-        {location.pathname !== '/login' && <Footer />}
+        {location.pathname !== '/login' && (
+          <Footer className={location.pathname.startsWith('/listing/') ? 'pb-20 lg:pb-0' : 'pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0'} />
+        )}
         {location.pathname !== '/login' && !location.pathname.startsWith('/listing/') && <MobileBottomNav />}
       </div>
     </RoleGate>

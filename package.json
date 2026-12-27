@@ -7,5 +7,9 @@
     "test": "node --test tests/integration.test.mjs",
     "test:live": "node -e \"process.env.LIVE_BASE_URL=process.env.LIVE_BASE_URL||'http://localhost:8080'; import('child_process').then(c=>c.execFileSync('node',['--test','tests/integration.test.mjs'],{stdio:'inherit',env:process.env}))\"",
     "build:frontend": "npm --prefix frontend run build && node frontend/scripts/precompress.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1"
   }
 }

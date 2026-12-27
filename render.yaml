@@ -2,13 +2,8 @@
 # Deploy from GitHub: New -> Blueprint -> select devanshpandeyofficial6-bit/u-decide
 # Branch: feat/molbhaav-v4-production
 
-databases:
-  # Single free Render Postgres database shared cleanly by user-service (users)
-  # and listing-service (listings, orders, negotiated_prices) with zero table collisions.
-  - name: udecide-db
-    databaseName: udecide
-    user: udecide
-    plan: free
+# PostgreSQL is hosted externally on forever-free Neon (paste DATABASE_URL into
+# udecide-user-service and udecide-listing-service on Render — avoids Render's 90-day expiry).
 
 services:
   # Free Redis Key-Value store (cache, rate limiting, idempotency)
@@ -34,9 +29,9 @@ services:
       - key: SERVICE_NAME
         value: user-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: udecide-db
-          property: connectionString
+        sync: false # Paste your forever-free Neon Postgres connection string
+      - key: DB_POOL_MAX
+        value: "10"
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -69,9 +64,9 @@ services:
       - key: SERVICE_NAME
         value: listing-service
       - key: DATABASE_URL
-        fromDatabase:
-          name: udecide-db
-          property: connectionString
+        sync: false # Paste your forever-free Neon Postgres connection string
+      - key: DB_POOL_MAX
+        value: "10"
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -114,6 +109,10 @@ services:
         value: "true"
       - key: CHAIN_EXPLORER_URL
         value: "https://sepolia.basescan.org"
+      - key: GEMINI_API_KEY
+        sync: false # Optional free Gemini API key for photo auto-fill (auto-falls back to smart rules if empty or unavailable)
+      - key: GEMINI_MODEL
+        value: "gemini-flash-latest"
 
   # 3. Chat Service (Buyer-Seller Messaging & Offers)
   - type: web
