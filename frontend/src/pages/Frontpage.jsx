@@ -109,17 +109,22 @@ export default function Frontpage() {
   const navigate = useNavigate();
   const isSeller = activeTheme === 'seller';
   const [recentListings, setRecentListings] = useState([]);
+  const [loadingRecent, setLoadingRecent] = useState(true);
 
   const ctaLabel = isLoggedIn ? (mode ? 'Enter catalog' : 'Choose your mode') : 'Explore catalog';
   const ctaTo = isLoggedIn ? (mode ? '/browse' : '/choose-role') : '/browse';
 
   useEffect(() => {
     let cancelled = false;
+    setLoadingRecent(true);
     apiFetch(`${API.listings}?page=1&limit=5`)
       .then((d) => {
         if (!cancelled) setRecentListings(d?.listings || []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingRecent(false);
+      });
     return () => { cancelled = true; };
   }, []);
 
@@ -183,17 +188,19 @@ export default function Frontpage() {
         </div>
       </header>
 
-      {/* ── Monumental Editorial Hero (NORA architecture) ────────── */}
+      {/* ── Monumental Editorial Hero (NORA architecture + motion choreography) ── */}
       <section className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8">
         <div
           aria-hidden="true"
-          className="font-display select-none text-center text-[clamp(3.6rem,15.5vw,13.2rem)] font-medium leading-[0.86] tracking-[0.06em] text-[var(--color-fg)]"
+          className="hero-wordmark-enter font-display select-none text-center text-[clamp(3.6rem,15.5vw,13.2rem)] font-medium leading-[0.86] text-[var(--color-fg)]"
         >
           U·DECIDE
         </div>
 
+        <div className="editorial-line-draw mt-5 h-px w-full bg-[var(--color-border)]" />
+
         <div className="mt-8 grid items-center gap-10 lg:mt-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
-          <div className="fade-up max-w-md">
+          <div className="editorial-stagger max-w-md" style={{ animationDelay: '0.16s' }}>
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
               {isSeller ? 'Seller Studio' : 'Buyer Marketplace'}
             </p>
@@ -224,12 +231,26 @@ export default function Frontpage() {
             </div>
           </div>
 
-          {/* 3D Animated Logo Stage inside clean editorial surface */}
-          <div className="flex justify-center lg:justify-end">
+          {/* 3D Animated Logo Stage with subtle editorial float */}
+          <div className="editorial-stagger editorial-float flex justify-center lg:justify-end" style={{ animationDelay: '0.28s' }}>
             <LogoStage3D />
           </div>
         </div>
       </section>
+
+      {/* ── Calm Luxury Micro-Caps Marquee ───────────────────────── */}
+      <div className="overflow-hidden border-y border-[var(--color-border)] bg-[var(--color-card)] py-2.5">
+        <div className="animate-marquee flex items-center gap-10 text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
+          {[...Array(2)].flatMap((_, dup) =>
+            ['Direct buyer-seller chat', 'Zero-gas signed offers', 'Atomic multi-item checkout', 'Verified local pickup', 'Curated daily finds'].map((phrase) => (
+              <span key={`${dup}-${phrase}`} className="flex shrink-0 items-center gap-10">
+                <span>{phrase}</span>
+                <span className="h-1 w-1 rounded-full bg-[var(--color-accent)]" />
+              </span>
+            ))
+          )}
+        </div>
+      </div>
 
       {/* ── Full-Width Dark Contrast Category Band (NORA) ────────── */}
       <section className="bg-[var(--color-band)] text-[var(--color-band-fg)]">
@@ -280,40 +301,40 @@ export default function Frontpage() {
         </div>
       </section>
 
-      {/* ── 50/50 Editorial Split Showcase (NORA + VELVETIQUE) ──── */}
+      {/* ── 50/50 Editorial Split Showcase (VELVETIQUE dusty rose / forest promo panel) ── */}
       <section id="how-it-works" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid overflow-hidden rounded-[20px] border border-[var(--color-border)] lg:grid-cols-2">
-          <div className="flex flex-col justify-center bg-[var(--color-card)] p-8 sm:p-12 lg:p-14">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
+          <div className="flex flex-col justify-center bg-[var(--color-promo-bg)] p-8 text-[var(--color-promo-fg)] transition-colors duration-300 sm:p-12 lg:p-14">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] opacity-80">
               How Bargaining Works
             </p>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-medium leading-[1.06] text-[var(--color-fg)]">
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-medium leading-[1.06]">
               Agreed in chat. Locked on arrival.
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--color-muted)]">
+            <p className="mt-4 max-w-md text-sm leading-relaxed opacity-85">
               No awkward back-and-forth or broken promises. Once a seller accepts your offer, they confirm it with one free tap so your exact price is guaranteed at checkout.
             </p>
             <div className="mt-8">
               <Link
                 to={isLoggedIn ? '/sell' : '/login'}
-                className="btn-grad inline-flex rounded-[4px] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                className="inline-flex rounded-[4px] bg-[var(--color-promo-fg)] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-promo-bg)] transition hover:opacity-90"
               >
                 {isSeller ? 'Post a listing' : 'Start bargaining'}
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-col justify-center gap-4 bg-[var(--color-band)] p-8 text-[var(--color-band-fg)] sm:p-12">
+          <div className="flex flex-col justify-center gap-4 bg-[var(--color-card)] p-8 sm:p-12">
             {[
               { step: '01', title: 'Start a private chat', desc: 'Ask about condition, pickup spots, or propose your own price.' },
               { step: '02', title: 'Lock the agreed offer', desc: 'Seller accepts and confirms off-chain with zero fees.' },
               { step: '03', title: 'Settle in one step', desc: 'Pay one or multiple sellers together with live verified receipts.' },
             ].map((item) => (
-              <div key={item.step} className="flex gap-4 rounded-[12px] border border-white/10 bg-white/[0.04] p-5">
-                <span className="font-mono text-xs opacity-50">{item.step}</span>
+              <div key={item.step} className="flex gap-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 p-5 transition hover:border-[var(--color-accent)]/40">
+                <span className="font-mono text-xs text-[var(--color-muted)]">{item.step}</span>
                 <div>
-                  <h3 className="font-display text-xl font-medium">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed opacity-65">{item.desc}</p>
+                  <h3 className="font-display text-xl font-medium text-[var(--color-fg)]">{item.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -321,23 +342,8 @@ export default function Frontpage() {
         </div>
       </section>
 
-      {/* ── 4-Column Editorial Trust Strip (NORA / VELVETIQUE) ───── */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 border-y border-[var(--color-border)] py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {TRUST_ITEMS.map((t) => (
-            <div key={t.title} className="flex items-start gap-3.5">
-              <span className="mt-0.5 shrink-0 text-[var(--color-fg)]/75">{t.icon}</span>
-              <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg)]">{t.title}</h3>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">{t.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Fresh Finds Grid (Concentric Nested Border Radii) ────── */}
-      <section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+      {/* ── Fresh Finds Grid (Concentric Nested Border Radii + Skeleton) ── */}
+      <section className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="font-display text-2xl sm:text-3xl font-medium uppercase tracking-[0.06em] text-[var(--color-fg)]">
             Fresh Finds
@@ -350,7 +356,19 @@ export default function Frontpage() {
           </Link>
         </div>
 
-        {recentListings.length === 0 ? (
+        {loadingRecent ? (
+          <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="editorial-card" aria-hidden="true">
+                <div className="skeleton editorial-card-media aspect-[4/5] w-full" />
+                <div className="space-y-2 px-1 pt-3 pb-1">
+                  <div className="skeleton h-3.5 w-3/4 rounded-[4px]" />
+                  <div className="skeleton h-3 w-1/3 rounded-[4px]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : recentListings.length === 0 ? (
           <div className="rounded-[18px] border border-[var(--color-border)] bg-[var(--color-card)] px-6 py-12 text-center">
             <p className="font-display text-2xl text-[var(--color-fg)]">New finds arriving soon.</p>
             <p className="mt-2 text-sm text-[var(--color-muted)]">List an item to appear right here on the showcase.</p>
@@ -379,6 +397,21 @@ export default function Frontpage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* ── 4-Column Editorial Trust Strip (VELVETIQUE placement right above footer) ── */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 border-t border-[var(--color-border)] pt-10 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST_ITEMS.map((t) => (
+            <div key={t.title} className="flex items-start gap-3.5">
+              <span className="mt-0.5 shrink-0 text-[var(--color-accent)]">{t.icon}</span>
+              <div>
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg)]">{t.title}</h3>
+                <p className="mt-1 text-xs text-[var(--color-muted)]">{t.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

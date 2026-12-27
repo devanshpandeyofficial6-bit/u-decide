@@ -38,13 +38,15 @@
   --color-mint: #B9CCC0;
   --color-mint-soft: #E5EAE4;
 
-  /* Fixed semantic companion tokens */
+  /* Fixed semantic companion tokens — rose/plum replaces amber for VELVETIQUE harmony */
   --color-teal: #1E3F39;
   --color-teal-soft: #E3EAE6;
-  --color-amber: #A66A1E;
-  --color-amber-bright: #C68635;
-  --color-amber-soft: #F3E8D6;
-  --color-amber-deep: #7B4C12;
+  --color-amber: #AD7078;
+  --color-amber-bright: #C88C95;
+  --color-amber-soft: #F4E1E4;
+  --color-amber-deep: #582D3B;
+  --color-promo-bg: #1E3F39;
+  --color-promo-fg: #F4F0E8;
 
   --color-sale: #9F3A26;
   --color-success: #1E3F39;
@@ -53,14 +55,14 @@
   --accent-rgb: 30, 63, 57;
   --glow-a: rgba(185, 204, 192, 0.22);
   --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(166, 106, 30, 0.05);
+  --glow-c: rgba(173, 112, 120, 0.08);
   --shadow-tint: rgba(20, 19, 17, 0.09);
-  --alt-grad-a: #7B4C12;
-  --alt-grad-b: #A66A1E;
-  --alt-grad-c: #C68635;
+  --alt-grad-a: #582D3B;
+  --alt-grad-b: #AD7078;
+  --alt-grad-c: #D49AA2;
 }
 
-/* ── BUYER · LIGHT (NORA editorial linen + obsidian + muted forest-teal) ── */
+/* ── BUYER · LIGHT (NORA warm alabaster + obsidian + deep forest-teal) ── */
 html[data-role="buyer"] {
   --color-bg: #F4F0E8;
   --color-card: #FAF7F2;
@@ -72,6 +74,8 @@ html[data-role="buyer"] {
   --color-announcement: #786C5D;
   --color-band: #141311;
   --color-band-fg: #F4F0E8;
+  --color-promo-bg: #1E3F39;
+  --color-promo-fg: #F4F0E8;
   --color-accent: #1E3F39;
   --color-accent-hover: #142D29;
   --color-accent-deep: #141311;
@@ -85,40 +89,42 @@ html[data-role="buyer"] {
   --accent-rgb: 30, 63, 57;
   --glow-a: rgba(185, 204, 192, 0.24);
   --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(166, 106, 30, 0.04);
+  --glow-c: rgba(173, 112, 120, 0.08);
   --shadow-tint: rgba(20, 19, 17, 0.09);
-  --alt-grad-a: #7B4C12;
-  --alt-grad-b: #A66A1E;
-  --alt-grad-c: #C68635;
+  --alt-grad-a: #582D3B;
+  --alt-grad-b: #AD7078;
+  --alt-grad-c: #D49AA2;
 }
 
-/* ── SELLER · LIGHT (warm ivory + espresso + burnished bronze/amber) ───── */
+/* ── SELLER · LIGHT (VELVETIQUE exact pastel blush pink + dusty rose + berry plum) ── */
 html[data-role="seller"] {
-  --color-bg: #F8F2E7;
-  --color-card: #FCF8F1;
+  --color-bg: #FAF5F4;
+  --color-card: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-mint: #EDE1CE;
-  --color-fg: #1F1810;
-  --color-muted: #786248;
-  --color-border: #E2D4BF;
-  --color-announcement: #6E5538;
-  --color-band: #1F1810;
-  --color-band-fg: #F8F2E7;
-  --color-accent: #A66A1E;
-  --color-accent-hover: #855213;
-  --color-accent-deep: #5F3809;
-  --color-accent-light: #C68635;
-  --color-btn-bg: #1F1810;
-  --color-btn-fg: #F8F2E7;
-  --color-btn-bg-end: #3A2C1D;
-  --color-mint: #DFC39B;
-  --color-mint-soft: #F2E6D2;
+  --color-surface-mint: #F2E4E6;
+  --color-fg: #3B1E28;
+  --color-muted: #84636E;
+  --color-border: #E8D6D8;
+  --color-announcement: #582D3B;
+  --color-band: #582D3B;
+  --color-band-fg: #FAF5F4;
+  --color-promo-bg: #B4848B;
+  --color-promo-fg: #FFFFFF;
+  --color-accent: #AD7078;
+  --color-accent-hover: #955B63;
+  --color-accent-deep: #582D3B;
+  --color-accent-light: #D49AA2;
+  --color-btn-bg: #AD7078;
+  --color-btn-fg: #FFFFFF;
+  --color-btn-bg-end: #9B5F68;
+  --color-mint: #E8C5CB;
+  --color-mint-soft: #F4E1E4;
   --color-success: #1E3F39;
-  --accent-rgb: 166, 106, 30;
-  --glow-a: rgba(223, 195, 155, 0.28);
-  --glow-b: rgba(139, 106, 66, 0.12);
-  --glow-c: rgba(30, 63, 57, 0.04);
-  --shadow-tint: rgba(31, 24, 16, 0.10);
+  --accent-rgb: 173, 112, 120;
+  --glow-a: rgba(232, 197, 203, 0.42);
+  --glow-b: rgba(180, 132, 139, 0.16);
+  --glow-c: rgba(88, 45, 59, 0.06);
+  --shadow-tint: rgba(88, 45, 59, 0.12);
   --alt-grad-a: #142D29;
   --alt-grad-b: #1E3F39;
   --alt-grad-c: #3D6B61;
@@ -136,6 +142,8 @@ html[data-theme="dark"][data-role="buyer"] {
   --color-announcement: #1A2C25;
   --color-band: #0A120F;
   --color-band-fg: #EDF2EC;
+  --color-promo-bg: #1F352C;
+  --color-promo-fg: #EDF2EC;
   --color-accent: #B4CFA8;
   --color-accent-hover: #C8DEC0;
   --color-accent-deep: #DCE8D4;
@@ -149,39 +157,41 @@ html[data-theme="dark"][data-role="buyer"] {
   --accent-rgb: 180, 207, 168;
   --glow-a: rgba(180, 207, 168, 0.10);
   --glow-b: rgba(36, 72, 56, 0.24);
-  --glow-c: rgba(223, 189, 132, 0.05);
+  --glow-c: rgba(217, 159, 168, 0.06);
   --shadow-tint: rgba(0, 0, 0, 0.45);
-  --alt-grad-a: #C8A164;
-  --alt-grad-b: #DFBD84;
-  --alt-grad-c: #F3DFBB;
+  --alt-grad-a: #C78A94;
+  --alt-grad-b: #D99FA8;
+  --alt-grad-c: #F0CFD4;
 }
 
-/* ── SELLER · DARK (nocturnal espresso + warm champagne gold) ──────────── */
+/* ── SELLER · DARK (VELVETIQUE nocturnal velvet plum + pastel blush rose) ── */
 html[data-theme="dark"][data-role="seller"] {
-  --color-bg: #14100B;
-  --color-card: #1F1810;
-  --color-surface: #271F15;
-  --color-surface-mint: #2D2317;
-  --color-fg: #F6EFE2;
-  --color-muted: #BCA789;
-  --color-border: rgba(243, 223, 187, 0.14);
-  --color-announcement: #241C13;
-  --color-band: #0D0A06;
-  --color-band-fg: #F6EFE2;
-  --color-accent: #DFBD84;
-  --color-accent-hover: #EBD0A0;
-  --color-accent-deep: #F3DFBB;
-  --color-accent-light: #F3DFBB;
-  --color-btn-bg: #DFBD84;
-  --color-btn-fg: #14100B;
-  --color-btn-bg-end: #F3DFBB;
-  --color-mint: #DFBD84;
-  --color-mint-soft: rgba(223, 189, 132, 0.14);
+  --color-bg: #1B1015;
+  --color-card: #271820;
+  --color-surface: #33202A;
+  --color-surface-mint: #38222E;
+  --color-fg: #F9EFF1;
+  --color-muted: #C8A8B1;
+  --color-border: rgba(242, 206, 214, 0.14);
+  --color-announcement: #3B1E28;
+  --color-band: #140B0F;
+  --color-band-fg: #F9EFF1;
+  --color-promo-bg: #4A2734;
+  --color-promo-fg: #F9EFF1;
+  --color-accent: #D99FA8;
+  --color-accent-hover: #E7B7BF;
+  --color-accent-deep: #F0CFD4;
+  --color-accent-light: #F0CFD4;
+  --color-btn-bg: #D99FA8;
+  --color-btn-fg: #1B1015;
+  --color-btn-bg-end: #F0CFD4;
+  --color-mint: #D99FA8;
+  --color-mint-soft: rgba(217, 159, 168, 0.16);
   --color-success: #B4CFA8;
-  --accent-rgb: 223, 189, 132;
-  --glow-a: rgba(223, 189, 132, 0.10);
-  --glow-b: rgba(112, 74, 24, 0.18);
-  --glow-c: rgba(180, 207, 168, 0.04);
+  --accent-rgb: 217, 159, 168;
+  --glow-a: rgba(217, 159, 168, 0.14);
+  --glow-b: rgba(112, 54, 72, 0.24);
+  --glow-c: rgba(180, 207, 168, 0.05);
   --shadow-tint: rgba(0, 0, 0, 0.50);
   --alt-grad-a: #95B488;
   --alt-grad-b: #B4CFA8;
@@ -218,7 +228,7 @@ html[data-theme="dark"] .teal-text {
   background-image: linear-gradient(110deg, #9FB4A5 0%, #B4CFA8 55%, #DCE8D4 100%);
 }
 html[data-theme="dark"] .amber-text {
-  background-image: linear-gradient(110deg, #C8A164 0%, #DFBD84 55%, #F3DFBB 100%);
+  background-image: linear-gradient(110deg, #C78A94 0%, #D99FA8 55%, #F0CFD4 100%);
 }
 
 html {
@@ -330,17 +340,17 @@ html[data-theme="dark"] body::after {
   color: transparent;
 }
 
-/* Companion amber highlight text */
+/* Companion rose highlight text (replaces old amber) */
 .amber-text {
-  background-image: linear-gradient(110deg, #9A4105 0%, #D97706 55%, #F59E0B 100%);
+  background-image: linear-gradient(110deg, #582D3B 0%, #AD7078 55%, #D49AA2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Teal companion highlight text */
+/* Deep botanical highlight text */
 .teal-text {
-  background-image: linear-gradient(110deg, #115E59 0%, #0F766E 55%, #14B8A6 100%);
+  background-image: linear-gradient(110deg, #142D29 0%, #1E3F39 55%, #3D6B61 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -400,21 +410,55 @@ html[data-theme="dark"] body::after {
 .btn-grad:active { transform: translateY(0) scale(0.99); }
 .btn-grad:disabled { opacity: 0.48; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* Warm bronze/amber highlight button */
+/* VELVETIQUE dusty-rose highlight button */
 .btn-amber {
   position: relative;
   overflow: hidden;
-  background-image: linear-gradient(135deg, #A66A1E 0%, #8A5414 100%);
-  color: #FAF7F2;
-  box-shadow: 0 4px 14px -4px rgba(138, 84, 20, 0.38);
+  background-image: linear-gradient(135deg, #AD7078 0%, #955B63 100%);
+  color: #FAF5F4;
+  box-shadow: 0 4px 14px -4px rgba(88, 45, 59, 0.34);
   transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-amber:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -6px rgba(138, 84, 20, 0.48);
+  box-shadow: 0 8px 20px -6px rgba(88, 45, 59, 0.44);
 }
 .btn-amber:active { transform: translateY(0) scale(0.99); }
+
+/* Editorial motion primitives — GPU composited, subtle luxury choreography */
+@keyframes editorialWordmarkRise {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); letter-spacing: 0.14em; }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); letter-spacing: 0.06em; }
+}
+.hero-wordmark-enter {
+  animation: editorialWordmarkRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes editorialLineDraw {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+.editorial-line-draw {
+  transform-origin: left center;
+  animation: editorialLineDraw 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@keyframes editorialStaggerIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.editorial-stagger {
+  animation: editorialStaggerIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes editorialFloatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+.editorial-float {
+  animation: editorialFloatSlow 5.5s ease-in-out infinite;
+}
 
 /* Editorial concentric frosted card (outer radius matches inner radius + padding) */
 .editorial-card {
@@ -773,6 +817,10 @@ html[data-theme="dark"] body::after {
   body::before,
   .fade-up,
   .page-transition,
+  .hero-wordmark-enter,
+  .editorial-line-draw,
+  .editorial-stagger,
+  .editorial-float,
   .animate-floaty,
   .animate-orbit,
   .animate-orbit-rev,
