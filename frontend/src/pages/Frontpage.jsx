@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { API, apiFetch } from '../lib/api';
 import { formatPrice } from '../lib/format';
 import { ImageWithFallback } from '../components/ui';
+import { BrandWordmark } from '../components/BrandMark';
 import ThemeToggle from '../components/ThemeToggle';
 import LogoStage3D from '../components/LogoStage3D';
 
@@ -139,15 +140,16 @@ export default function Frontpage() {
       {/* ── Minimal Editorial Top Bar ────────────────────────────── */}
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/94 backdrop-blur-md">
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <nav className="hidden md:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--color-muted)]">
-            <Link to="/browse" className="transition hover:text-[var(--color-fg)]">Catalog</Link>
-            <Link to={isLoggedIn ? '/sell' : '/login'} className="transition hover:text-[var(--color-fg)]">Sell</Link>
-            <a href="#how-it-works" className="transition hover:text-[var(--color-fg)]">How it works</a>
-          </nav>
-
-          <Link to="/" className="font-display text-xl sm:text-2xl font-medium tracking-[0.14em] text-[var(--color-fg)] md:hidden">
-            U·DECIDE
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link to="/" className="flex shrink-0 items-center transition-transform hover:scale-[1.02]">
+              <BrandWordmark height={34} className="!h-7 sm:!h-8" />
+            </Link>
+            <nav className="hidden md:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--color-muted)]">
+              <Link to="/browse" className="transition hover:text-[var(--color-fg)]">Catalog</Link>
+              <Link to={isLoggedIn ? '/sell' : '/login'} className="transition hover:text-[var(--color-fg)]">Sell</Link>
+              <a href="#how-it-works" className="transition hover:text-[var(--color-fg)]">How it works</a>
+            </nav>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Compact Buyer / Seller switcher */}
@@ -188,18 +190,9 @@ export default function Frontpage() {
         </div>
       </header>
 
-      {/* ── Monumental Editorial Hero (NORA architecture + motion choreography) ── */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8">
-        <div
-          aria-hidden="true"
-          className="hero-wordmark-enter font-display select-none text-center text-[clamp(3.6rem,15.5vw,13.2rem)] font-medium leading-[0.86] text-[var(--color-fg)]"
-        >
-          U·DECIDE
-        </div>
-
-        <div className="editorial-line-draw mt-5 h-px w-full bg-[var(--color-border)]" />
-
-        <div className="mt-8 grid items-center gap-10 lg:mt-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
+      {/* ── Editorial Hero Split ─────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
           <div className="editorial-stagger max-w-md" style={{ animationDelay: '0.16s' }}>
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
               {isSeller ? 'Seller Studio' : 'Buyer Marketplace'}
