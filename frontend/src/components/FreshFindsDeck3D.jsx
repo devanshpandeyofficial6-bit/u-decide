@@ -104,7 +104,7 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
   const fanTransform = (offset) => {
     if (offset === 0) {
       return {
-        transform: 'translate3d(-50%, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1)',
+        transform: 'perspective(1200px) translate3d(-50%, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1)',
         opacity: 1,
         zIndex: 30,
       };
@@ -113,41 +113,41 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
     if (!revealed) {
       const depth = Math.min(Math.abs(offset), 2);
       return {
-        transform: `translate3d(-50%, ${depth * 6}px, ${depth * -36}px) rotateZ(0deg) rotateY(0deg) scale(${1 - depth * 0.05})`,
+        transform: `perspective(1200px) translate3d(-50%, ${depth * 6}px, 0) rotateZ(0deg) rotateY(0deg) scale(${1 - depth * 0.05})`,
         opacity: 0.45,
         zIndex: 30 - depth * 10,
       };
     }
     if (offset === -1) {
       return {
-        transform: 'translate3d(calc(-50% - min(42%, 175px)), 10px, -40px) rotateZ(-9deg) rotateY(14deg) scale(0.9)',
-        opacity: 0.9,
+        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(52px, 14vw, 155px)), 6px, 0) rotateZ(-8deg) rotateY(14deg) scale(0.9)',
+        opacity: 0.92,
         zIndex: 20,
       };
     }
     if (offset === 1) {
       return {
-        transform: 'translate3d(calc(-50% + min(42%, 175px)), 10px, -40px) rotateZ(9deg) rotateY(-14deg) scale(0.9)',
-        opacity: 0.9,
+        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(52px, 14vw, 155px)), 6px, 0) rotateZ(8deg) rotateY(-14deg) scale(0.9)',
+        opacity: 0.92,
         zIndex: 20,
       };
     }
     if (offset === -2) {
       return {
-        transform: 'translate3d(calc(-50% - min(68%, 275px)), 24px, -80px) rotateZ(-16deg) rotateY(20deg) scale(0.82)',
-        opacity: 0.68,
+        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(86px, 24vw, 265px)), 18px, 0) rotateZ(-15deg) rotateY(20deg) scale(0.83)',
+        opacity: 0.72,
         zIndex: 10,
       };
     }
     if (offset === 2) {
       return {
-        transform: 'translate3d(calc(-50% + min(68%, 275px)), 24px, -80px) rotateZ(16deg) rotateY(-20deg) scale(0.82)',
-        opacity: 0.68,
+        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(86px, 24vw, 265px)), 18px, 0) rotateZ(15deg) rotateY(-20deg) scale(0.83)',
+        opacity: 0.72,
         zIndex: 10,
       };
     }
     return {
-      transform: 'translate3d(-50%, 34px, -120px) scale(0.75)',
+      transform: 'perspective(1200px) translate3d(-50%, 30px, 0) scale(0.75)',
       opacity: 0,
       zIndex: 0,
     };
@@ -160,11 +160,8 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* 3D Perspective Stage */}
-      <div
-        className="relative mx-auto h-[485px] w-full max-w-[900px] sm:h-[525px]"
-        style={{ perspective: '1250px', transformStyle: 'preserve-3d' }}
-      >
+      {/* 2D Stacking Context with per-card 3D perspective prevents rotated back cards from intersecting the hero card */}
+      <div className="relative isolate mx-auto h-[490px] w-full max-w-[900px] sm:h-[530px]">
         {/* Decorative fanned backing cards when fewer than 5 real listings exist (keeps iconic 3D deck look!) */}
         {count < 5 &&
           phantomCards
@@ -180,12 +177,12 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
                 <div
                   key={p.key}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-2 h-[420px] w-[265px] rounded-[24px] border border-white/15 p-3 shadow-2xl sm:h-[462px] sm:w-[330px]"
+                  className="pointer-events-none absolute left-1/2 top-2 h-[428px] w-[min(78vw,285px)] rounded-[24px] border border-white/18 p-3 shadow-2xl sm:h-[466px] sm:w-[332px]"
                   style={{
                     ...st,
                     background: p.gradient,
                     transition: `transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) ${revealed ? delay : '0ms'}, opacity 0.5s ease ${revealed ? delay : '0ms'}`,
-                    opacity: revealed ? Math.min(st.opacity, 0.78) : 0.45,
+                    opacity: revealed ? Math.min(st.opacity, 0.85) : 0.45,
                   }}
                 >
                   <div className="h-full w-full rounded-[12px] border border-white/12 bg-black/15" />
@@ -203,11 +200,14 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
             <div
               key={item.id}
               onClick={!isFront && Math.abs(offset) <= 2 ? () => setActive(idx) : undefined}
-              className={`leafora-frost absolute left-1/2 top-2 w-[min(86vw,310px)] rounded-[24px] p-3 sm:w-[348px] ${
-                isFront ? 'cursor-default' : 'cursor-pointer hover:brightness-105'
+              className={`leafora-frost absolute left-1/2 top-2 w-[min(80vw,300px)] rounded-[24px] p-3 sm:w-[348px] ${
+                isFront
+                  ? 'cursor-default shadow-[0_28px_70px_-18px_rgba(0,0,0,0.5)]'
+                  : 'cursor-pointer hover:brightness-105'
               }`}
               style={{
                 ...st,
+                background: isFront ? 'color-mix(in srgb, var(--color-card) 86%, transparent)' : undefined,
                 transition: `transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${
                   revealed && !isFront ? (Math.abs(offset) === 1 ? '60ms' : '160ms') : '0ms'
                 }, opacity 0.45s ease, box-shadow 0.45s ease`,
