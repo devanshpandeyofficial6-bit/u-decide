@@ -55,7 +55,7 @@ export default function Sell() {
       const data = await apiFetch(`${API.listings}/analyze-photo`, {
         method: 'POST',
         body: fd,
-        timeoutMs: 26000,
+        timeoutMs: 32000,
       });
 
       if (seq !== analyzeSeqRef.current) return;

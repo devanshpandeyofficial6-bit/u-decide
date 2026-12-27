@@ -1,7 +1,17 @@
+const dns = require('dns');
 const sharp = require('sharp');
 const { pool } = require('./db');
 const { CircuitBreaker } = require('./platform/circuitBreaker');
 const { logger } = require('./platform/logger');
+
+// Prevent Node 20+ Alpine Docker IPv6 stalls when contacting Google APIs
+try {
+  if (typeof dns.setDefaultResultOrder === 'function') {
+    dns.setDefaultResultOrder('ipv4first');
+  }
+} catch {
+  // ignore
+}
 
 const VALID_CATEGORIES = [
   'electronics',
@@ -16,21 +26,23 @@ const VALID_CATEGORIES = [
 const VALID_CATEGORY_SET = new Set(VALID_CATEGORIES);
 
 const aiBreaker = new CircuitBreaker('gemini-vision', {
-  failureThreshold: 3,
-  cooldownMs: 25000,
-  timeoutMs: 22000,
+  failureThreshold: 4,
+  cooldownMs: 20000,
+  timeoutMs: 28000,
 });
 
 // Track safe, non-secret runtime diagnostics for /health/ready
 const aiDiagnostics = {
   activeModel: null,
+  activeProvider: null,
   lastSource: null,
   lastError: null,
   lastStatus: null,
+  lastAttempts: [],
   lastCheckedAt: null,
 };
 
-let cachedWorkingModel = null;
+let cachedWorkingTarget = null; // { provider: 'aistudio' | 'vertex', model: string }
 let cachedDiscoveredModels = null;
 let cachedDiscoveredAt = 0;
 
@@ -251,88 +263,132 @@ async function discoverGeminiFlashModels(apiKey) {
   if (cachedDiscoveredModels && Date.now() - cachedDiscoveredAt < 1000 * 60 * 30) {
     return cachedDiscoveredModels;
   }
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-    method: 'GET',
-    headers: { 'x-goog-api-key': apiKey },
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    const err = new Error(`Gemini listModels HTTP ${res.status}: ${body.slice(0, 180)}`);
-    err.status = res.status;
-    throw err;
-  }
-  const data = await res.json();
-  const models = Array.isArray(data?.models) ? data.models : [];
-  const names = models
-    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-    .map((m) => String(m.name || '').replace(/^models\//, ''))
-    .filter((n) => n && /gemini/i.test(n) && !/embedding|imagen|veo|tts|audio|live|aqa|robotics/i.test(n));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      const err = new Error(`Gemini listModels HTTP ${res.status}: ${body.slice(0, 180)}`);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    const models = Array.isArray(data?.models) ? data.models : [];
+    const names = models
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => n && /gemini/i.test(n) && !/embedding|imagen|veo|tts|audio|live|aqa|robotics/i.test(n));
 
-  // Rank: flash-latest > newest flash > flash-lite > pro
-  const score = (n) => {
-    let s = 0;
-    if (/gemini-flash-latest/i.test(n)) s += 100;
-    if (/flash/i.test(n)) s += 50;
-    if (/lite/i.test(n)) s -= 10;
-    if (/exp|preview/i.test(n)) s -= 5;
-    const ver = n.match(/gemini-(\d+(?:\.\d+)?)/i);
-    if (ver) s += parseFloat(ver[1]) * 10;
-    return s;
-  };
-  names.sort((a, b) => score(b) - score(a));
-  cachedDiscoveredModels = names.slice(0, 5);
-  cachedDiscoveredAt = Date.now();
-  logger.info('gemini_models_discovered', { models: cachedDiscoveredModels });
-  return cachedDiscoveredModels;
+    const score = (n) => {
+      let s = 0;
+      if (/gemini-flash-latest/i.test(n)) s += 120;
+      if (/flash-lite/i.test(n)) s += 40;
+      if (/flash/i.test(n)) s += 60;
+      if (/exp|preview/i.test(n)) s -= 5;
+      const ver = n.match(/gemini-(\d+(?:\.\d+)?)/i);
+      if (ver) s += parseFloat(ver[1]) * 10;
+      return s;
+    };
+    names.sort((a, b) => score(b) - score(a));
+    cachedDiscoveredModels = names.slice(0, 4);
+    cachedDiscoveredAt = Date.now();
+    logger.info('gemini_models_discovered', { models: cachedDiscoveredModels });
+    return cachedDiscoveredModels;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-async function callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt }) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+function buildEndpoint(provider, model) {
+  const safeModel = encodeURIComponent(model);
+  if (provider === 'vertex') {
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${safeModel}:generateContent`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent`;
+}
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            {
-              inline_data: {
-                mime_type: 'image/jpeg',
-                data: optimizedBase64,
-              },
-            },
-          ],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: 512,
-        responseMimeType: 'application/json',
+async function callSingleGeminiTarget({ provider, model, apiKey, optimizedBase64, prompt, includeThinkingConfig = true, timeoutMs = 9000 }) {
+  const endpoint = buildEndpoint(provider, model);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const generationConfig = {
+    temperature: 0.2,
+    maxOutputTokens: 420,
+    responseMimeType: 'application/json',
+    ...(includeThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+  };
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
       },
-    }),
-  });
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              {
+                inline_data: {
+                  mime_type: 'image/jpeg',
+                  data: optimizedBase64,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig,
+      }),
+    });
 
-  if (!res.ok) {
-    const bodyText = await res.text().catch(() => '');
-    const err = new Error(`Gemini (${model}) HTTP ${res.status}: ${bodyText.slice(0, 200)}`);
-    err.status = res.status;
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '');
+      // If this model rejects thinkingConfig, retry once immediately without it
+      if (res.status === 400 && includeThinkingConfig && /thinking/i.test(bodyText)) {
+        clearTimeout(timer);
+        return callSingleGeminiTarget({
+          provider,
+          model,
+          apiKey,
+          optimizedBase64,
+          prompt,
+          includeThinkingConfig: false,
+          timeoutMs,
+        });
+      }
+      const err = new Error(`${provider}:${model} HTTP ${res.status}: ${bodyText.slice(0, 180)}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const textPart = parts.find((p) => p?.text && !p.thought) || parts.find((p) => p?.text);
+    const rawText = textPart?.text || '';
+    if (!rawText) {
+      throw new Error(`Empty response from ${provider}:${model}`);
+    }
+    return extractJsonObject(rawText);
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      const timeoutErr = new Error(`${provider}:${model} timed out after ${timeoutMs}ms`);
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
     throw err;
+  } finally {
+    clearTimeout(timer);
   }
-
-  const data = await res.json();
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  // Prefer the non-thought text part for Gemini 2.5+/3+ models
-  const textPart = parts.find((p) => p?.text && !p.thought) || parts.find((p) => p?.text);
-  const rawText = textPart?.text || '';
-  if (!rawText) {
-    throw new Error(`Empty response from Gemini (${model})`);
-  }
-  return extractJsonObject(rawText);
 }
 
 async function callGeminiVision({ buffer, hint }) {
@@ -343,23 +399,23 @@ async function callGeminiVision({ buffer, hint }) {
     throw err;
   }
 
-  // Resize photo to max 1024px JPEG for crisp object/brand recognition while staying fast
+  // Resize photo to crisp 640px JPEG for ultra-fast upload and low-latency vision inference
   const optimized = await sharp(buffer)
     .rotate()
-    .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 84 })
+    .resize(640, 640, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 78 })
     .toBuffer();
   const optimizedBase64 = optimized.toString('base64');
 
   const prompt = [
     'You are an expert resale assistant on an Indian local marketplace called U-decide.',
-    'Carefully inspect the uploaded photo (do NOT mention filenames). Identify the main item being sold, visible brand/model if readable, color, material, visible condition, and notable features.',
+    'Carefully inspect the uploaded photo (do NOT mention filenames). Identify the exact main item being sold, visible brand/model if readable, color, material, visible condition, and notable features.',
     'Return ONLY valid JSON with these exact keys:',
     '{"title": string, "category": string, "description": string, "suggestedPrice": number, "priceLow": number, "priceHigh": number}',
     `Rules:
 - category must be exactly one of: ${VALID_CATEGORIES.join(', ')}
 - title: clear, accurate, concise item name (3 to 8 words, include visible brand/model/color when clearly visible; never write generic words like "Item" or "Photo")
-- description: 2 to 3 genuinely helpful natural sentences describing what you actually see (item type, color, finish, visible features/condition, ideal use) and politely noting what a buyer should check or ask about (size, accessories, battery health, etc.). No markdown, no hashtags, no em-dashes.
+- description: 2 to 3 genuinely helpful natural sentences describing what you actually see (item type, color, finish, visible features/condition, ideal use) and politely noting what a buyer should check or ask about (size, specs, accessories, battery health, etc.). No markdown, no hashtags, no em-dashes.
 - suggestedPrice, priceLow, priceHigh: realistic second-hand resale values in INR (whole integers) for India.
 - priceLow < suggestedPrice < priceHigh`,
     hint ? `Optional seller note: "${stripDashes(hint).slice(0, 120)}"` : '',
@@ -367,56 +423,109 @@ async function callGeminiVision({ buffer, hint }) {
     .filter(Boolean)
     .join('\n');
 
-  // Build ordered candidate list without stale retired defaults breaking things
   const envModel = cleanEnv(process.env.GEMINI_MODEL);
-  const candidates = [];
-  const pushUnique = (m) => {
-    if (m && !candidates.includes(m)) candidates.push(m);
+  const preferVertexFirst = /^AQ\./.test(apiKey);
+  const targets = [];
+  const pushTarget = (provider, model) => {
+    if (!provider || !model) return;
+    if (!targets.some((t) => t.provider === provider && t.model === model)) {
+      targets.push({ provider, model });
+    }
   };
-  pushUnique(cachedWorkingModel);
-  pushUnique('gemini-flash-latest');
-  // Put env model before legacy fallbacks unless it's the retired gemini-2.0-flash
-  if (envModel && !/^gemini-2\.0-flash$/i.test(envModel)) pushUnique(envModel);
-  pushUnique('gemini-2.5-flash');
-  pushUnique('gemini-3-flash-preview');
-  pushUnique(envModel);
 
+  if (cachedWorkingTarget) {
+    pushTarget(cachedWorkingTarget.provider, cachedWorkingTarget.model);
+  }
+
+  const aiStudioModels = [];
+  if (envModel && !/^gemini-2\.0-flash$/i.test(envModel)) aiStudioModels.push(envModel);
+  aiStudioModels.push('gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview');
+
+  const vertexModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-001'];
+
+  // AQ. keys work on Vertex Express Mode and/or newer AI Studio — try the most likely endpoint first
+  if (preferVertexFirst) {
+    pushTarget('vertex', 'gemini-2.5-flash');
+    pushTarget('aistudio', 'gemini-flash-latest');
+    pushTarget('aistudio', 'gemini-2.5-flash');
+    pushTarget('vertex', 'gemini-2.5-flash-lite');
+  } else {
+    for (const m of aiStudioModels) pushTarget('aistudio', m);
+    for (const m of vertexModels) pushTarget('vertex', m);
+  }
+
+  aiDiagnostics.lastAttempts = [];
   let lastErr = null;
-  for (const model of candidates) {
+
+  for (const target of targets.slice(0, 4)) {
+    const t0 = Date.now();
     try {
-      const parsed = await callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt });
-      cachedWorkingModel = model;
-      aiDiagnostics.activeModel = model;
+      const parsed = await callSingleGeminiTarget({
+        provider: target.provider,
+        model: target.model,
+        apiKey,
+        optimizedBase64,
+        prompt,
+        timeoutMs: 9000,
+      });
+      const ms = Date.now() - t0;
+      cachedWorkingTarget = target;
+      aiDiagnostics.activeModel = target.model;
+      aiDiagnostics.activeProvider = target.provider;
+      aiDiagnostics.lastAttempts.push({ target: `${target.provider}:${target.model}`, status: 200, ms });
       return parsed;
     } catch (err) {
+      const ms = Date.now() - t0;
       lastErr = err;
-      logger.warn('gemini_model_attempt_failed', { model, status: err.status || null, error: err.message });
-      // Stop immediately on auth errors (no point retrying other models with a rejected key)
-      if (err.status === 401 || err.status === 403) break;
+      aiDiagnostics.lastAttempts.push({
+        target: `${target.provider}:${target.model}`,
+        status: err.status || null,
+        ms,
+        err: String(err.message || '').slice(0, 110),
+      });
+      logger.warn('gemini_target_failed', { provider: target.provider, model: target.model, status: err.status || null, ms, error: err.message });
     }
   }
 
-  // If all hardcoded candidates returned 404/unsupported, discover live models from this key
-  if (lastErr && lastErr.status !== 401 && lastErr.status !== 403) {
-    try {
-      const discovered = await discoverGeminiFlashModels(apiKey);
-      for (const model of discovered) {
-        if (candidates.includes(model)) continue;
-        try {
-          const parsed = await callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt });
-          cachedWorkingModel = model;
-          aiDiagnostics.activeModel = model;
-          return parsed;
-        } catch (err) {
-          lastErr = err;
-          logger.warn('gemini_discovered_model_failed', { model, status: err.status || null, error: err.message });
-          if (err.status === 401 || err.status === 403) break;
-        }
+  // Fallback discovery on AI Studio if hardcoded targets didn't match
+  try {
+    const discovered = await discoverGeminiFlashModels(apiKey);
+    for (const model of discovered.slice(0, 2)) {
+      if (targets.slice(0, 4).some((t) => t.provider === 'aistudio' && t.model === model)) continue;
+      const t0 = Date.now();
+      try {
+        const parsed = await callSingleGeminiTarget({
+          provider: 'aistudio',
+          model,
+          apiKey,
+          optimizedBase64,
+          prompt,
+          timeoutMs: 9000,
+        });
+        const ms = Date.now() - t0;
+        cachedWorkingTarget = { provider: 'aistudio', model };
+        aiDiagnostics.activeModel = model;
+        aiDiagnostics.activeProvider = 'aistudio';
+        aiDiagnostics.lastAttempts.push({ target: `aistudio:${model}`, status: 200, ms });
+        return parsed;
+      } catch (err) {
+        const ms = Date.now() - t0;
+        lastErr = err;
+        aiDiagnostics.lastAttempts.push({
+          target: `aistudio:${model}`,
+          status: err.status || null,
+          ms,
+          err: String(err.message || '').slice(0, 110),
+        });
       }
-    } catch (discErr) {
-      logger.warn('gemini_model_discovery_failed', { error: discErr.message });
-      lastErr = lastErr || discErr;
     }
+  } catch (discErr) {
+    aiDiagnostics.lastAttempts.push({
+      target: 'aistudio:listModels',
+      status: discErr.status || null,
+      ms: 0,
+      err: String(discErr.message || '').slice(0, 110),
+    });
   }
 
   throw lastErr || new Error('No working Gemini vision model found');
@@ -425,10 +534,12 @@ async function callGeminiVision({ buffer, hint }) {
 function getAiStatus() {
   return {
     configured: Boolean(cleanEnv(process.env.GEMINI_API_KEY)),
+    activeProvider: aiDiagnostics.activeProvider,
     activeModel: aiDiagnostics.activeModel,
     lastSource: aiDiagnostics.lastSource,
     lastStatus: aiDiagnostics.lastStatus,
     lastError: aiDiagnostics.lastError,
+    lastAttempts: aiDiagnostics.lastAttempts,
     lastCheckedAt: aiDiagnostics.lastCheckedAt,
   };
 }
