@@ -120,23 +120,36 @@ export default function ListingDetail() {
   return (
     <div className="mx-auto max-w-6xl px-0 py-0 sm:px-6 sm:py-8 lg:px-8 pb-28 lg:pb-12">
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
-        {/* Leafora-inspired Listing Showcase: Edge-to-edge hero + floating circles + overlapping frosted sheet */}
+        {/* Leafora-inspired Listing Showcase: Edge-to-edge hero + ambient photo blur + overlapping frosted glass sheet */}
         <article className="fade-up relative">
+          {/* Ambient softly blurred glow echoing the listing photo (Leafora depth!) */}
+          {listing.image_url && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 -z-10 hidden rounded-[36px] opacity-35 blur-3xl sm:block"
+              style={{
+                backgroundImage: `url(${listing.image_url})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            />
+          )}
+
           {/* Hero photo with floating circular glass actions */}
           <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[var(--color-surface-mint)] sm:aspect-[4/3.6] sm:rounded-[24px]">
             <ImageWithFallback src={listing.image_url} alt={listing.title} eager />
 
-            {/* Soft bottom vignette so overlapping glass sheet melts naturally */}
+            {/* Soft bottom vignette so overlapping frosted glass sheet melts naturally */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
             />
 
             {/* Floating top-left Back circle */}
             <Link
               to="/browse"
               aria-label="Back to catalog"
-              className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition hover:bg-black/45"
+              className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-black/28 text-white backdrop-blur-md transition hover:bg-black/42"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 18l-6-6 6-6" />
@@ -156,7 +169,7 @@ export default function ListingDetail() {
                   className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition ${
                     inWishlist
                       ? 'border-[var(--color-amber)] bg-[var(--color-amber)] text-[#3E272F]'
-                      : 'border-white/25 bg-black/30 text-white hover:bg-black/45'
+                      : 'border-white/30 bg-black/28 text-white hover:bg-black/42'
                   }`}
                 >
                   <svg width="17" height="17" viewBox="0 0 24 24" fill={inWishlist ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -168,7 +181,7 @@ export default function ListingDetail() {
                 type="button"
                 onClick={handleShare}
                 aria-label="Share listing"
-                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition hover:bg-black/45"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/28 text-white backdrop-blur-md transition hover:bg-black/42"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
@@ -179,8 +192,8 @@ export default function ListingDetail() {
             </div>
           </div>
 
-          {/* Overlapping Translucent Frosted Detail Sheet (Leafora bottom-left card) */}
-          <div className="relative z-10 mx-3 -mt-12 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-card)]/94 p-5 shadow-[0_20px_50px_-24px_var(--shadow-tint)] backdrop-blur-xl sm:mx-4 sm:-mt-14 sm:p-7">
+          {/* Overlapping Translucent Frosted Detail Sheet (genuine backdrop-filter blur over photo) */}
+          <div className="leafora-frost relative z-10 mx-3 -mt-16 rounded-[24px] p-5 sm:mx-4 sm:-mt-20 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <h1 className="font-display text-3xl sm:text-4xl font-medium leading-[1.06] text-[var(--color-fg)]">
@@ -430,8 +443,8 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
 
   if (!auth) {
     return (
-      <div className="glass fade-up rounded-3xl p-6 sm:p-8">
-        <h2 className="font-display text-lg text-[var(--color-fg)]">Bargain with the seller</h2>
+      <div className="leafora-frost fade-up rounded-[24px] p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-medium text-[var(--color-fg)]">Bargain with the seller</h2>
         <p className="mt-3 text-sm text-[var(--color-muted)]">
           <Link to="/login" className="font-bold grad-text">Log in</Link> to message the seller and send private price offers.
         </p>
@@ -440,8 +453,8 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   }
   if (isOwner && !partnerParam) {
     return (
-      <div className="glass fade-up rounded-3xl p-6 sm:p-8">
-        <h2 className="font-display text-lg text-[var(--color-fg)]">Buyer conversations</h2>
+      <div className="leafora-frost fade-up rounded-[24px] p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-medium text-[var(--color-fg)]">Buyer conversations</h2>
         <p className="mt-3 text-sm text-[var(--color-muted)]">
           Reply to interested buyers and accept offers from your{' '}
           <Link to="/messages" className="font-bold grad-text">Messages</Link> inbox.
@@ -608,7 +621,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   };
 
   return (
-    <div className="glass fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-3xl lg:h-[540px]">
+    <div className="leafora-frost fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-[24px] lg:h-[560px]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="min-w-0">
           <h2 className="font-display text-lg text-[var(--color-fg)]">
