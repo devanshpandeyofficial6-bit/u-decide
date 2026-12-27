@@ -54,12 +54,12 @@ const CATEGORY_BAND = [
 ];
 
 const CIRCLE_CATEGORIES = [
-  { key: 'electronics', label: 'Electronics' },
-  { key: 'fashion', label: 'Fashion' },
-  { key: 'furniture', label: 'Furniture' },
-  { key: 'books', label: 'Books' },
-  { key: 'sports', label: 'Sports' },
-  { key: 'vehicles', label: 'Vehicles' },
+  { key: 'electronics', label: 'Electronics', img: '/categories/electronics.jpg' },
+  { key: 'fashion', label: 'Fashion', img: '/categories/fashion.jpg' },
+  { key: 'furniture', label: 'Furniture', img: '/categories/furniture.jpg' },
+  { key: 'books', label: 'Books', img: '/categories/books.jpg' },
+  { key: 'sports', label: 'Sports', img: '/categories/sports.jpg' },
+  { key: 'vehicles', label: 'Vehicles', img: '/categories/vehicles.jpg' },
 ];
 
 const TRUST_ITEMS = [
@@ -282,8 +282,14 @@ export default function Frontpage() {
               to={`/browse?category=${c.key}`}
               className="group flex shrink-0 flex-col items-center gap-2.5"
             >
-              <span className="grid h-20 w-20 sm:h-24 sm:w-24 place-items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] font-display text-2xl font-medium text-[var(--color-fg)]/80 transition group-hover:border-[var(--color-accent)] group-hover:scale-[1.04]">
-                {c.label[0]}
+              <span className="block h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-surface-mint)] shadow-[0_8px_24px_-14px_var(--shadow-tint)] transition duration-300 group-hover:border-[var(--color-accent)] group-hover:shadow-[0_12px_28px_-14px_var(--shadow-tint)]">
+                <img
+                  src={c.img}
+                  alt={c.label}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.08]"
+                />
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-muted)] transition group-hover:text-[var(--color-fg)]">
                 {c.label}
