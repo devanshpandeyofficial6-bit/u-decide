@@ -114,6 +114,10 @@ services:
         value: "true"
       - key: CHAIN_EXPLORER_URL
         value: "https://sepolia.basescan.org"
+      - key: GEMINI_API_KEY
+        sync: false # Optional free Gemini API key for photo auto-fill (auto-falls back to smart rules if empty or unavailable)
+      - key: GEMINI_MODEL
+        value: "gemini-2.0-flash"
 
   # 3. Chat Service (Buyer-Seller Messaging & Offers)
   - type: web

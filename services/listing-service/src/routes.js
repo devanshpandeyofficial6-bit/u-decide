@@ -6,6 +6,7 @@ const { upload } = require('./s3');
 const { stripe, stripeBreaker, FRONTEND_URL } = require('./stripe');
 const { processAndStoreImage, LOCAL_UPLOAD_DIR } = require('./imageProcessor');
 const { enqueueJob } = require('./queue');
+const { analyzeListingPhoto } = require('./listingAi');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('./platform/redis');
 const { writeLimiter } = require('./platform/rateLimiter');
 const { idempotency } = require('./platform/idempotency');
@@ -77,6 +78,31 @@ router.get('/admin/stats', authenticate, requireRole('admin', 'moderator'), asyn
     res.status(500).json({ error: 'Internal server error' });
   }
 });
+
+// Photo to auto-fill listing suggestion (tries Gemini Flash vision, falls back to smart rule-based)
+router.post(
+  '/analyze-photo',
+  authenticate,
+  writeLimiter,
+  upload.single('image'),
+  async (req, res) => {
+    try {
+      if (!req.file?.buffer) {
+        return res.status(400).json({ error: 'Please upload a photo first' });
+      }
+      const hint = sanitizeText(req.body?.hint || '', 120);
+      const suggestion = await analyzeListingPhoto({
+        buffer: req.file.buffer,
+        fileName: req.file.originalname || '',
+        hint,
+      });
+      res.json(suggestion);
+    } catch (err) {
+      logger.error('analyze_photo_failed', { error: err.message, requestId: req.requestId });
+      res.status(500).json({ error: 'Could not analyze photo right now. Please enter details manually.' });
+    }
+  }
+);
 
 // List / search / filter listings — paginated, SQLi-safe, Redis cached
 router.get('/', async (req, res) => {
