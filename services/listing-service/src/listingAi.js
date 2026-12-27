@@ -286,16 +286,21 @@ async function discoverGeminiFlashModels(apiKey) {
 
     const score = (n) => {
       let s = 0;
-      if (/gemini-flash-latest/i.test(n)) s += 120;
-      if (/flash-lite/i.test(n)) s += 40;
+      // Prefer fast, live Gemini 3.x / latest Flash models over retired 2.x models
+      if (/^gemini-3\.5-flash$/i.test(n)) s += 200;
+      if (/^gemini-3\.5-flash-lite$/i.test(n)) s += 190;
+      if (/^gemini-flash-lite-latest$/i.test(n)) s += 170;
+      if (/^gemini-flash-latest$/i.test(n)) s += 150;
       if (/flash/i.test(n)) s += 60;
-      if (/exp|preview/i.test(n)) s -= 5;
+      if (/lite/i.test(n)) s += 15;
+      if (/2\.0|2\.5/i.test(n)) s -= 100;
+      if (/exp|preview|image|thinking/i.test(n)) s -= 20;
       const ver = n.match(/gemini-(\d+(?:\.\d+)?)/i);
       if (ver) s += parseFloat(ver[1]) * 10;
       return s;
     };
     names.sort((a, b) => score(b) - score(a));
-    cachedDiscoveredModels = names.slice(0, 4);
+    cachedDiscoveredModels = names.slice(0, 6);
     cachedDiscoveredAt = Date.now();
     logger.info('gemini_models_discovered', { models: cachedDiscoveredModels });
     return cachedDiscoveredModels;
@@ -312,16 +317,15 @@ function buildEndpoint(provider, model) {
   return `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent`;
 }
 
-async function callSingleGeminiTarget({ provider, model, apiKey, optimizedBase64, prompt, includeThinkingConfig = true, timeoutMs = 9000 }) {
+async function callSingleGeminiTarget({ provider, model, apiKey, optimizedBase64, prompt, includeResponseMime = true, timeoutMs = 10000 }) {
   const endpoint = buildEndpoint(provider, model);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const generationConfig = {
     temperature: 0.2,
-    maxOutputTokens: 420,
-    responseMimeType: 'application/json',
-    ...(includeThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    maxOutputTokens: 1024,
+    ...(includeResponseMime ? { responseMimeType: 'application/json' } : {}),
   };
 
   try {
@@ -353,8 +357,8 @@ async function callSingleGeminiTarget({ provider, model, apiKey, optimizedBase64
 
     if (!res.ok) {
       const bodyText = await res.text().catch(() => '');
-      // If this model rejects thinkingConfig, retry once immediately without it
-      if (res.status === 400 && includeThinkingConfig && /thinking/i.test(bodyText)) {
+      // If a model rejects responseMimeType with HTTP 400, retry once with plain text JSON instruction
+      if (res.status === 400 && includeResponseMime) {
         clearTimeout(timer);
         return callSingleGeminiTarget({
           provider,
@@ -362,7 +366,7 @@ async function callSingleGeminiTarget({ provider, model, apiKey, optimizedBase64
           apiKey,
           optimizedBase64,
           prompt,
-          includeThinkingConfig: false,
+          includeResponseMime: false,
           timeoutMs,
         });
       }
@@ -399,11 +403,11 @@ async function callGeminiVision({ buffer, hint }) {
     throw err;
   }
 
-  // Resize photo to crisp 640px JPEG for ultra-fast upload and low-latency vision inference
+  // Resize photo to crisp 640px JPEG for fast upload and sharp object/brand recognition
   const optimized = await sharp(buffer)
     .rotate()
     .resize(640, 640, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 78 })
+    .jpeg({ quality: 80 })
     .toBuffer();
   const optimizedBase64 = optimized.toString('base64');
 
@@ -424,7 +428,6 @@ async function callGeminiVision({ buffer, hint }) {
     .join('\n');
 
   const envModel = cleanEnv(process.env.GEMINI_MODEL);
-  const preferVertexFirst = /^AQ\./.test(apiKey);
   const targets = [];
   const pushTarget = (provider, model) => {
     if (!provider || !model) return;
@@ -437,27 +440,29 @@ async function callGeminiVision({ buffer, hint }) {
     pushTarget(cachedWorkingTarget.provider, cachedWorkingTarget.model);
   }
 
-  const aiStudioModels = [];
-  if (envModel && !/^gemini-2\.0-flash$/i.test(envModel)) aiStudioModels.push(envModel);
-  aiStudioModels.push('gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview');
-
-  const vertexModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-001'];
-
-  // AQ. keys work on Vertex Express Mode and/or newer AI Studio — try the most likely endpoint first
-  if (preferVertexFirst) {
-    pushTarget('vertex', 'gemini-2.5-flash');
-    pushTarget('aistudio', 'gemini-flash-latest');
-    pushTarget('aistudio', 'gemini-2.5-flash');
-    pushTarget('vertex', 'gemini-2.5-flash-lite');
-  } else {
-    for (const m of aiStudioModels) pushTarget('aistudio', m);
-    for (const m of vertexModels) pushTarget('vertex', m);
+  // Prefer live discovered AI Studio models first (AQ. keys work natively on AI Studio!)
+  aiDiagnostics.lastAttempts = [];
+  let discovered = [];
+  try {
+    discovered = await discoverGeminiFlashModels(apiKey);
+    for (const m of discovered) pushTarget('aistudio', m);
+  } catch (discErr) {
+    aiDiagnostics.lastAttempts.push({
+      target: 'aistudio:listModels',
+      status: discErr.status || null,
+      ms: 0,
+      err: String(discErr.message || '').slice(0, 110),
+    });
   }
 
-  aiDiagnostics.lastAttempts = [];
-  let lastErr = null;
+  if (envModel && !/^gemini-2\.(0|5)-flash$/i.test(envModel)) pushTarget('aistudio', envModel);
+  pushTarget('aistudio', 'gemini-flash-lite-latest');
+  pushTarget('aistudio', 'gemini-flash-latest');
+  pushTarget('aistudio', 'gemini-3.5-flash-lite');
+  pushTarget('aistudio', 'gemini-3.5-flash');
 
-  for (const target of targets.slice(0, 4)) {
+  let lastErr = null;
+  for (const target of targets.slice(0, 6)) {
     const t0 = Date.now();
     try {
       const parsed = await callSingleGeminiTarget({
@@ -466,7 +471,7 @@ async function callGeminiVision({ buffer, hint }) {
         apiKey,
         optimizedBase64,
         prompt,
-        timeoutMs: 9000,
+        timeoutMs: 10000,
       });
       const ms = Date.now() - t0;
       cachedWorkingTarget = target;
@@ -481,51 +486,11 @@ async function callGeminiVision({ buffer, hint }) {
         target: `${target.provider}:${target.model}`,
         status: err.status || null,
         ms,
-        err: String(err.message || '').slice(0, 110),
+        err: String(err.message || '').slice(0, 140),
       });
       logger.warn('gemini_target_failed', { provider: target.provider, model: target.model, status: err.status || null, ms, error: err.message });
+      if (err.status === 401 || err.status === 403) break;
     }
-  }
-
-  // Fallback discovery on AI Studio if hardcoded targets didn't match
-  try {
-    const discovered = await discoverGeminiFlashModels(apiKey);
-    for (const model of discovered.slice(0, 2)) {
-      if (targets.slice(0, 4).some((t) => t.provider === 'aistudio' && t.model === model)) continue;
-      const t0 = Date.now();
-      try {
-        const parsed = await callSingleGeminiTarget({
-          provider: 'aistudio',
-          model,
-          apiKey,
-          optimizedBase64,
-          prompt,
-          timeoutMs: 9000,
-        });
-        const ms = Date.now() - t0;
-        cachedWorkingTarget = { provider: 'aistudio', model };
-        aiDiagnostics.activeModel = model;
-        aiDiagnostics.activeProvider = 'aistudio';
-        aiDiagnostics.lastAttempts.push({ target: `aistudio:${model}`, status: 200, ms });
-        return parsed;
-      } catch (err) {
-        const ms = Date.now() - t0;
-        lastErr = err;
-        aiDiagnostics.lastAttempts.push({
-          target: `aistudio:${model}`,
-          status: err.status || null,
-          ms,
-          err: String(err.message || '').slice(0, 110),
-        });
-      }
-    }
-  } catch (discErr) {
-    aiDiagnostics.lastAttempts.push({
-      target: 'aistudio:listModels',
-      status: discErr.status || null,
-      ms: 0,
-      err: String(discErr.message || '').slice(0, 110),
-    });
   }
 
   throw lastErr || new Error('No working Gemini vision model found');
