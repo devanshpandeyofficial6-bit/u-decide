@@ -200,14 +200,13 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
             <div
               key={item.id}
               onClick={!isFront && Math.abs(offset) <= 2 ? () => setActive(idx) : undefined}
-              className={`leafora-frost absolute left-1/2 top-2 w-[min(80vw,300px)] rounded-[24px] p-3 sm:w-[348px] ${
+              className={`absolute left-1/2 top-2 w-[min(80vw,300px)] rounded-[24px] border border-[var(--color-border)] bg-[var(--color-card)] p-3 sm:w-[348px] ${
                 isFront
-                  ? 'cursor-default shadow-[0_28px_70px_-18px_rgba(0,0,0,0.5)]'
+                  ? 'cursor-default border-white/20 shadow-[0_28px_70px_-18px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)]'
                   : 'cursor-pointer hover:brightness-105'
               }`}
               style={{
                 ...st,
-                background: isFront ? 'color-mix(in srgb, var(--color-card) 86%, transparent)' : undefined,
                 transition: `transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${
                   revealed && !isFront ? (Math.abs(offset) === 1 ? '60ms' : '160ms') : '0ms'
                 }, opacity 0.45s ease, box-shadow 0.45s ease`,
