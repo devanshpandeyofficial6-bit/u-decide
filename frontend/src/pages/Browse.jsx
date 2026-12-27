@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { API, apiFetch } from '../lib/api';
 import { CATEGORIES, isNewListing } from '../lib/format';
 import { useDebounce } from '../lib/hooks';
@@ -30,10 +30,14 @@ const PAGE_LIMIT = 12;
 
 export default function Browse() {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_FILTERS,
+    category: searchParams.get('category') || '',
+  }));
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -132,10 +136,10 @@ export default function Browse() {
               key={c.value || 'all'}
               type="button"
               onClick={() => setFilters((f) => ({ ...f, category: c.value }))}
-              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 cursor-pointer rounded-[4px] border px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
                 active
                   ? 'border-transparent btn-grad'
-                  : 'border-[var(--color-border)] bg-white/90 text-[var(--color-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-fg)]'
+                  : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted)] hover:border-[var(--color-fg)] hover:text-[var(--color-fg)]'
               }`}
             >
               {c.label}

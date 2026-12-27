@@ -74,20 +74,18 @@ export default function LogoStage3D({ className = '', compact = false }) {
       onMouseLeave={onLeave}
       className={`group perspective-1200 relative select-none ${compact ? 'w-full max-w-[440px]' : 'w-full max-w-[560px]'} ${className}`}
     >
-      {/* Interactive 3D Stage Card — native dark & light surface */}
+      {/* Interactive 3D Stage Card — harmonized NORA linen / Leafora forest surface */}
       <div
         ref={cardRef}
-        className="logo-stage-card preserve-3d relative rounded-[2rem] border p-5 sm:p-8 shadow-[0_28px_70px_-24px_var(--shadow-tint)] backdrop-blur-md"
+        className="logo-stage-card preserve-3d relative rounded-[20px] border p-5 sm:p-8 shadow-[0_24px_60px_-28px_var(--shadow-tint)]"
         style={{
           transform: 'rotateX(4deg) rotateY(-6deg)',
           willChange: 'transform',
           transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease-out, border-color 0.24s ease-out, box-shadow 0.24s ease-out',
           backgroundColor: isDark
-            ? (isSeller ? 'rgba(31, 24, 13, 0.88)' : 'rgba(8, 46, 50, 0.88)')
-            : 'rgba(255, 254, 251, 0.90)',
-          borderColor: isDark
-            ? (isSeller ? 'rgba(243, 179, 83, 0.25)' : 'rgba(59, 184, 161, 0.28)')
-            : 'var(--color-border)',
+            ? (isSeller ? '#1F1810' : '#162620')
+            : (isSeller ? '#FCF8F1' : '#FAF7F2'),
+          borderColor: 'var(--color-border)',
         }}
       >
         <div

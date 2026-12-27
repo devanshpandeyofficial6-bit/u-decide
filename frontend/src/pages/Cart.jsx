@@ -20,8 +20,8 @@ function CartRow({ listing, forWishlist, onMove, onRemove }) {
   const hasDiscount = Number(listing.effectivePrice) !== Number(listing.price);
 
   return (
-    <div className="glass flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:gap-4">
-      <Link to={`/listing/${listing.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[var(--color-surface-mint)]">
+    <div className="glass flex flex-col gap-3 rounded-[18px] p-2.5 sm:flex-row sm:items-center sm:gap-4">
+      <Link to={`/listing/${listing.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded-[8px] bg-[var(--color-surface-mint)]">
         <ImageWithFallback src={listing.image_thumb_url || listing.image_url} alt={listing.title} />
       </Link>
       <div className="min-w-0 flex-1">

@@ -44,9 +44,9 @@ export function AuthProvider({ children }) {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       if (colorScheme === 'dark') {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#141008' : '#061516');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#14100B' : '#0E1915');
       } else {
-        meta.setAttribute('content', activeTheme === 'seller' ? '#E89A2D' : '#0D5C63');
+        meta.setAttribute('content', activeTheme === 'seller' ? '#F8F2E7' : '#F4F0E8');
       }
     }
 
