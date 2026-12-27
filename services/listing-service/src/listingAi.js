@@ -17,9 +17,22 @@ const VALID_CATEGORY_SET = new Set(VALID_CATEGORIES);
 
 const aiBreaker = new CircuitBreaker('gemini-vision', {
   failureThreshold: 3,
-  cooldownMs: 30000,
-  timeoutMs: 12000,
+  cooldownMs: 25000,
+  timeoutMs: 22000,
 });
+
+// Track safe, non-secret runtime diagnostics for /health/ready
+const aiDiagnostics = {
+  activeModel: null,
+  lastSource: null,
+  lastError: null,
+  lastStatus: null,
+  lastCheckedAt: null,
+};
+
+let cachedWorkingModel = null;
+let cachedDiscoveredModels = null;
+let cachedDiscoveredAt = 0;
 
 const cleanEnv = (v) => {
   const s = (v || '').trim();
@@ -41,7 +54,6 @@ const roundNiceInr = (n) => {
   return Math.round(val / 1000) * 1000;
 };
 
-// Rich rule-based keyword dictionary for instant fallback when Gemini is unavailable or unconfigured
 const KEYWORD_RULES = [
   { match: /\b(macbook|thinkpad|ideapad|pavilion|inspiron|latitude|laptop|notebook|chromebook)\b/i, category: 'electronics', title: 'Laptop', low: 15000, high: 48000, desc: 'Pre-owned laptop in working condition. Message for specs, battery health, and charger details.' },
   { match: /\b(iphone)\b/i, category: 'electronics', title: 'iPhone', low: 18000, high: 55000, desc: 'Pre-owned iPhone in good condition. Message for storage capacity, battery health, and box status.' },
@@ -53,54 +65,32 @@ const KEYWORD_RULES = [
   { match: /\b(keyboard|mouse|router|webcam|hard\s?drive|ssd|charger|powerbank)\b/i, category: 'electronics', title: 'Tech Accessory', low: 600, high: 3500, desc: 'Working tech accessory in neat condition. Message to check compatibility and pickup time.' },
   { match: /\b(ps4|ps5|playstation|xbox|nintendo|switch|console|controller|gaming)\b/i, category: 'electronics', title: 'Gaming Console & Gear', low: 4500, high: 36000, desc: 'Gaming gear tested and working smoothly. Message for included controllers or titles.' },
   { match: /\b(watch|smartwatch|fitbit|apple\s?watch)\b/i, category: 'electronics', title: 'Watch', low: 1800, high: 14000, desc: 'Neat timepiece in good condition. Message for strap details, battery, and original box.' },
-
   { match: /\b(scooter|activa|vespa|jupiter|scooty)\b/i, category: 'vehicles', title: 'Scooter', low: 22000, high: 65000, desc: 'Well-maintained scooter with smooth ride. Message for model year, mileage, and documents.' },
   { match: /\b(bike|motorcycle|enfield|ktm|pulsar|apache|duke|yamaha|honda)\b/i, category: 'vehicles', title: 'Motorcycle', low: 35000, high: 140000, desc: 'Carefully ridden motorcycle with clean upkeep. Message for km run, service history, and RC details.' },
   { match: /\b(bicycle|cycle|mtb|hero|btwin|firefox)\b/i, category: 'vehicles', title: 'Bicycle', low: 2500, high: 12000, desc: 'Sturdy bicycle ready to ride. Message for frame size, gear count, and tire condition.' },
   { match: /\b(helmet|riding|gloves)\b/i, category: 'vehicles', title: 'Riding Helmet', low: 700, high: 3000, desc: 'Clean riding gear in safe condition. Message for size and visor details.' },
   { match: /\b(car|hatchback|sedan|suv|maruti|hyundai|tata)\b/i, category: 'vehicles', title: 'Pre-owned Car', low: 180000, high: 650000, desc: 'Well-kept car available for local inspection. Message for year, odometer, and service papers.' },
-
   { match: /\b(sofa|couch|loveseat|recliner)\b/i, category: 'furniture', title: 'Sofa', low: 5000, high: 22000, desc: 'Comfortable sofa in clean condition. Message for dimensions, fabric details, and pickup help.' },
   { match: /\b(desk|study\s?table|table|workstation)\b/i, category: 'furniture', title: 'Wooden Table', low: 1800, high: 8500, desc: 'Sturdy table with clean finish. Message for measurements and pickup location.' },
   { match: /\b(chair|stool|bench|ergonomic|bean\s?bag)\b/i, category: 'furniture', title: 'Chair', low: 1200, high: 7500, desc: 'Comfortable seating in solid condition. Message for height/dimension details.' },
   { match: /\b(bed|mattress|cot|frame)\b/i, category: 'furniture', title: 'Bed Frame', low: 4000, high: 18000, desc: 'Strong bed frame kept neatly indoors. Message for size (single/queen/king) and disassembly info.' },
   { match: /\b(wardrobe|almirah?|cabinet|shelf|bookshelf|rack|drawer|dresser)\b/i, category: 'furniture', title: 'Storage Cabinet', low: 2000, high: 11000, desc: 'Roomy storage piece in tidy condition. Message for exact dimensions and material.' },
   { match: /\b(lamp|lighting|mirror|vase|decor|rug|carpet|curtain|cushion)\b/i, category: 'furniture', title: 'Home Decor Piece', low: 450, high: 2800, desc: 'Stylish home piece kept in clean condition. Message for size and close-up photos.' },
-
   { match: /\b(jacket|coat|blazer|hoodie|sweater|cardigan|pullover)\b/i, category: 'fashion', title: 'Jacket', low: 700, high: 3200, desc: 'Clean outerwear with minimal wear. Message for size, fit, and fabric details.' },
   { match: /\b(shoes?|sneakers?|boots?|heels|sandals?|loafers?|nike|adidas|puma|vans|converse)\b/i, category: 'fashion', title: 'Footwear', low: 800, high: 4500, desc: 'Lightly worn pair kept clean. Message for UK/EU size and sole condition.' },
   { match: /\b(bag|backpack|handbag|tote|purse|wallet|luggage|suitcase)\b/i, category: 'fashion', title: 'Bag', low: 600, high: 3800, desc: 'Practical bag in good shape with clean straps and zips. Message for dimensions.' },
   { match: /\b(dress|saree|kurta|lehenga|top|shirt|tshirt|jeans|trousers?|skirt|denim)\b/i, category: 'fashion', title: 'Apparel', low: 450, high: 2500, desc: 'Well-kept clothing item, freshly cleaned. Message for exact size and measurements.' },
   { match: /\b(sunglasses|glasses|jewellery|jewelry|ring|necklace|bracelet|scarf|belt)\b/i, category: 'fashion', title: 'Accessory', low: 350, high: 2200, desc: 'Neat fashion accessory with gentle use. Message for close-up photos and pickup options.' },
-
   { match: /\b(books?|novels?|textbooks?|edition|ncert|jee|neet|gate|cat|upsc|comics?|manga|journal)\b/i, category: 'books', title: 'Book', low: 150, high: 900, desc: 'Clean copy with intact binding and readable pages. Message if you want to check for notes or highlights.' },
-
   { match: /\b(racket|racquet|badminton|tennis|cricket|bat|football|basketball|ball)\b/i, category: 'sports', title: 'Sports Equipment', low: 500, high: 3500, desc: 'Sports gear in playable condition. Message for grip, weight, and usage history.' },
   { match: /\b(yoga|mat|dumbbells?|kettlebell|gym|weights?|treadmill|roller|fitness)\b/i, category: 'sports', title: 'Fitness Gear', low: 450, high: 4000, desc: 'Clean fitness equipment ready for home workouts. Message for weight or size details.' },
   { match: /\b(guitar|piano|ukulele|violin|drums?|flute|music)\b/i, category: 'sports', title: 'Musical Instrument', low: 2000, high: 12000, desc: 'Well-kept instrument with clean sound. Message for brand details and included case.' },
-
   { match: /\b(kettle|blender|mixer|grinder|toaster|microwave|air\s?fryer|oven|fridge|washing|ac|fan|heater|iron|vacuum|cooker|pan|pot|mug|cup)\b/i, category: 'home', title: 'Home Appliance', low: 800, high: 7500, desc: 'Working home essential kept clean and tidy. Message for age, wattage, and pickup details.' },
 ];
 
-function cleanFilenameToWords(fileName) {
-  if (!fileName) return '';
-  const base = String(fileName)
-    .replace(/\.[^.]+$/, '') // strip extension
-    .replace(/\b(IMG|DSC|DCIM|PXL|PIC|PHOTO|IMAGE|SCREENSHOT|WHATSAPP|SNAP|WA)\b/gi, ' ')
-    .replace(/\b\d{4,}[-_]?\d*\b/g, ' ') // strip dates/timestamps/long numbers
-    .replace(/[_-]+/g, ' ')
-    .replace(/[^a-zA-Z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  // Discard empty or tiny junk tokens
-  const words = base.split(' ').filter((w) => w.length >= 2 && !/^(copy|final|new|edit|tmp|temp|jpeg|jpg|png|webp)$/i.test(w));
-  return words.slice(0, 6).join(' ');
-}
-
 function titleCase(str) {
-  return str
-    .split(' ')
+  return String(str || '')
+    .split(/\s+/)
     .filter(Boolean)
     .map((w) => (w.length <= 2 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()))
     .join(' ');
@@ -129,19 +119,20 @@ async function getCategoryPriceHint(category) {
   }
 }
 
+/**
+ * Rule-based fallback: NEVER dumps raw filenames into the title!
+ * Uses only the seller's typed title hint or recognized item keywords.
+ */
 async function analyzeRuleBased({ buffer, fileName, hint }) {
-  const cleanedName = cleanFilenameToWords(fileName);
-  const combinedText = [hint, cleanedName].filter(Boolean).join(' ').trim();
+  const hintText = stripDashes(hint || '').trim();
+  const baseName = String(fileName || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
 
-  let matched = null;
-  for (const rule of KEYWORD_RULES) {
-    if (rule.match.test(combinedText)) {
-      matched = rule;
-      break;
-    }
-  }
+  // Only match actual product keywords from hint (preferred) or filename — never copy raw filename!
+  const matched =
+    (hintText && KEYWORD_RULES.find((r) => r.match.test(hintText))) ||
+    KEYWORD_RULES.find((r) => r.match.test(baseName)) ||
+    null;
 
-  // Light image metadata inspection (pure local Sharp — $0, ~15ms)
   let width = 0;
   let height = 0;
   let avgBrightness = 128;
@@ -151,34 +142,28 @@ async function analyzeRuleBased({ buffer, fileName, hint }) {
     width = meta.width || 0;
     height = meta.height || 0;
     const means = (stats.channels || []).slice(0, 3).map((c) => c.mean);
-    if (means.length > 0) {
-      avgBrightness = means.reduce((a, b) => a + b, 0) / means.length;
-    }
+    if (means.length > 0) avgBrightness = means.reduce((a, b) => a + b, 0) / means.length;
   } catch {
     // Non-fatal
   }
 
-  const category = matched?.category || 'other';
-  const dbMedian = await getCategoryPriceHint(category);
+  const category = matched?.category || (hintText ? 'other' : '');
+  const dbMedian = category ? await getCategoryPriceHint(category) : null;
 
-  let title = '';
-  if (hint && hint.trim().length >= 3) {
-    title = titleCase(stripDashes(hint.trim())).slice(0, 80);
-  } else if (cleanedName && cleanedName.length >= 3) {
-    title = titleCase(cleanedName).slice(0, 80);
-  } else if (matched) {
-    title = matched.title;
-  } else {
-    title = 'Pre-owned Item';
-  }
+  // Never fill junk filenames as the title! Only fill when user typed a hint or we matched a real object keyword.
+  const title = hintText.length >= 3
+    ? titleCase(hintText).slice(0, 80)
+    : matched
+    ? matched.title
+    : '';
 
-  let priceLow = matched?.low || 500;
-  let priceHigh = matched?.high || 3500;
+  let priceLow = matched?.low || 0;
+  let priceHigh = matched?.high || 0;
   if (dbMedian) {
     priceLow = roundNiceInr(dbMedian * 0.65);
     priceHigh = roundNiceInr(dbMedian * 1.35);
   }
-  const suggestedPrice = roundNiceInr((priceLow + priceHigh) / 2);
+  const suggestedPrice = priceLow && priceHigh ? roundNiceInr((priceLow + priceHigh) / 2) : '';
 
   const photoQualityTip =
     avgBrightness < 55
@@ -187,94 +172,121 @@ async function analyzeRuleBased({ buffer, fileName, hint }) {
       ? ' Tip: a higher-resolution photo can help build buyer trust.'
       : '';
 
-  const description = stripDashes(
-    (matched?.desc ||
-      'Pre-owned item in good working condition. Share age, wear, and any included accessories so buyers can make fair offers.') +
-      photoQualityTip
-  ).slice(0, 500);
+  const description = matched
+    ? stripDashes(matched.desc + photoQualityTip).slice(0, 500)
+    : photoQualityTip.trim();
 
   return {
     title,
     category,
     description,
     suggestedPrice,
-    priceLow: roundNiceInr(priceLow),
-    priceHigh: roundNiceInr(priceHigh),
+    priceLow: priceLow ? roundNiceInr(priceLow) : 0,
+    priceHigh: priceHigh ? roundNiceInr(priceHigh) : 0,
     source: 'smart',
     message: matched
-      ? 'Starting details filled in. Adjust anything to match your item.'
-      : 'Quick starting template added. Add a few words in the title to get sharper suggestions.',
+      ? 'Suggested starting details filled in. Edit anything before publishing.'
+      : 'Photo ready. Visual recognition is temporarily busy, so enter a short title or tap Auto-fill again.',
   };
 }
 
-function normalizeAiPayload(parsed, fallback) {
+function extractJsonObject(rawText) {
+  const cleaned = String(rawText || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Could not parse JSON from vision model');
+  }
+}
+
+function normalizeAiPayload(parsed) {
   const rawCat = String(parsed?.category || '').trim().toLowerCase();
-  const category = VALID_CATEGORY_SET.has(rawCat) ? rawCat : fallback.category;
-  const title = stripDashes(parsed?.title || fallback.title).slice(0, 110);
-  const description = stripDashes(parsed?.description || fallback.description).slice(0, 600);
+  const category = VALID_CATEGORY_SET.has(rawCat) ? rawCat : 'other';
+  const title = stripDashes(parsed?.title || '').slice(0, 110);
+  const description = stripDashes(parsed?.description || '').slice(0, 700);
 
   const parsedLow = Number(parsed?.priceLow);
   const parsedHigh = Number(parsed?.priceHigh);
   const parsedMid = Number(parsed?.suggestedPrice);
 
-  let suggestedPrice = Number.isFinite(parsedMid) && parsedMid > 0
-    ? roundNiceInr(parsedMid)
-    : fallback.suggestedPrice;
+  let suggestedPrice = Number.isFinite(parsedMid) && parsedMid > 0 ? roundNiceInr(parsedMid) : 0;
   let priceLow = Number.isFinite(parsedLow) && parsedLow > 0
     ? roundNiceInr(parsedLow)
-    : roundNiceInr(suggestedPrice * 0.8);
+    : suggestedPrice ? roundNiceInr(suggestedPrice * 0.8) : 0;
   let priceHigh = Number.isFinite(parsedHigh) && parsedHigh >= priceLow
     ? roundNiceInr(parsedHigh)
-    : roundNiceInr(suggestedPrice * 1.25);
+    : suggestedPrice ? roundNiceInr(suggestedPrice * 1.25) : 0;
 
-  if (suggestedPrice < priceLow || suggestedPrice > priceHigh) {
+  if (!suggestedPrice && priceLow && priceHigh) {
+    suggestedPrice = roundNiceInr((priceLow + priceHigh) / 2);
+  } else if (suggestedPrice && (suggestedPrice < priceLow || suggestedPrice > priceHigh) && priceHigh > priceLow) {
     suggestedPrice = roundNiceInr((priceLow + priceHigh) / 2);
   }
 
   return {
-    title: title || fallback.title,
+    title,
     category,
-    description: description || fallback.description,
+    description,
     suggestedPrice,
     priceLow,
     priceHigh,
     source: 'ai',
-    message: 'Details suggested from your photo. Edit anything before publishing.',
+    message: 'Identified from your photo. Review and tweak anything before publishing.',
   };
 }
 
-async function callGeminiVision({ buffer, hint }) {
-  const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
-  if (!apiKey) {
-    const err = new Error('GEMINI_API_KEY not configured');
-    err.code = 'AI_UNCONFIGURED';
+/**
+ * Dynamically discover active Flash models on this Google API key
+ * so retired model names (like gemini-2.0-flash) never permanently break photo detection.
+ */
+async function discoverGeminiFlashModels(apiKey) {
+  if (cachedDiscoveredModels && Date.now() - cachedDiscoveredAt < 1000 * 60 * 30) {
+    return cachedDiscoveredModels;
+  }
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+    method: 'GET',
+    headers: { 'x-goog-api-key': apiKey },
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    const err = new Error(`Gemini listModels HTTP ${res.status}: ${body.slice(0, 180)}`);
+    err.status = res.status;
     throw err;
   }
+  const data = await res.json();
+  const models = Array.isArray(data?.models) ? data.models : [];
+  const names = models
+    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+    .map((m) => String(m.name || '').replace(/^models\//, ''))
+    .filter((n) => n && /gemini/i.test(n) && !/embedding|imagen|veo|tts|audio|live|aqa|robotics/i.test(n));
 
-  const model = cleanEnv(process.env.GEMINI_MODEL) || 'gemini-2.0-flash';
+  // Rank: flash-latest > newest flash > flash-lite > pro
+  const score = (n) => {
+    let s = 0;
+    if (/gemini-flash-latest/i.test(n)) s += 100;
+    if (/flash/i.test(n)) s += 50;
+    if (/lite/i.test(n)) s -= 10;
+    if (/exp|preview/i.test(n)) s -= 5;
+    const ver = n.match(/gemini-(\d+(?:\.\d+)?)/i);
+    if (ver) s += parseFloat(ver[1]) * 10;
+    return s;
+  };
+  names.sort((a, b) => score(b) - score(a));
+  cachedDiscoveredModels = names.slice(0, 5);
+  cachedDiscoveredAt = Date.now();
+  logger.info('gemini_models_discovered', { models: cachedDiscoveredModels });
+  return cachedDiscoveredModels;
+}
 
-  // Resize photo to max 768px JPEG for fast, cheap multimodal inference
-  const optimized = await sharp(buffer)
-    .rotate()
-    .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 80 })
-    .toBuffer();
-
-  const prompt = [
-    'You are helping a seller list a second-hand item on an Indian local marketplace.',
-    'Analyze the photo carefully and return ONLY valid JSON with these exact keys:',
-    '{"title": string, "category": string, "description": string, "suggestedPrice": number, "priceLow": number, "priceHigh": number}',
-    `Rules:
-- category must be exactly one of: ${VALID_CATEGORIES.join(', ')}
-- title: clear, concise item name (3 to 8 words, include visible brand/model only if clearly readable, no hype)
-- description: 1 to 2 natural sentences describing visible item type, color/style, and inviting buyers to ask about exact condition or accessories (no markdown, no em-dashes, no hashtags)
-- suggestedPrice, priceLow, priceHigh: realistic resale values in INR (whole integers) for India
-- priceLow < suggestedPrice < priceHigh`,
-    hint ? `Optional seller hint: "${stripDashes(hint).slice(0, 120)}"` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
-
+async function callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const res = await fetch(endpoint, {
@@ -291,7 +303,7 @@ async function callGeminiVision({ buffer, hint }) {
             {
               inline_data: {
                 mime_type: 'image/jpeg',
-                data: optimized.toString('base64'),
+                data: optimizedBase64,
               },
             },
           ],
@@ -299,7 +311,7 @@ async function callGeminiVision({ buffer, hint }) {
       ],
       generationConfig: {
         temperature: 0.25,
-        maxOutputTokens: 320,
+        maxOutputTokens: 512,
         responseMimeType: 'application/json',
       },
     }),
@@ -307,32 +319,134 @@ async function callGeminiVision({ buffer, hint }) {
 
   if (!res.ok) {
     const bodyText = await res.text().catch(() => '');
-    const err = new Error(`Gemini HTTP ${res.status}: ${bodyText.slice(0, 200)}`);
+    const err = new Error(`Gemini (${model}) HTTP ${res.status}: ${bodyText.slice(0, 200)}`);
     err.status = res.status;
     throw err;
   }
 
   const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  // Prefer the non-thought text part for Gemini 2.5+/3+ models
+  const textPart = parts.find((p) => p?.text && !p.thought) || parts.find((p) => p?.text);
+  const rawText = textPart?.text || '';
   if (!rawText) {
-    throw new Error('Empty response from Gemini');
+    throw new Error(`Empty response from Gemini (${model})`);
+  }
+  return extractJsonObject(rawText);
+}
+
+async function callGeminiVision({ buffer, hint }) {
+  const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
+  if (!apiKey) {
+    const err = new Error('GEMINI_API_KEY not configured');
+    err.code = 'AI_UNCONFIGURED';
+    throw err;
   }
 
-  // Strip optional markdown code fences just in case
-  const jsonText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  const parsed = JSON.parse(jsonText);
-  return parsed;
+  // Resize photo to max 1024px JPEG for crisp object/brand recognition while staying fast
+  const optimized = await sharp(buffer)
+    .rotate()
+    .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 84 })
+    .toBuffer();
+  const optimizedBase64 = optimized.toString('base64');
+
+  const prompt = [
+    'You are an expert resale assistant on an Indian local marketplace called U-decide.',
+    'Carefully inspect the uploaded photo (do NOT mention filenames). Identify the main item being sold, visible brand/model if readable, color, material, visible condition, and notable features.',
+    'Return ONLY valid JSON with these exact keys:',
+    '{"title": string, "category": string, "description": string, "suggestedPrice": number, "priceLow": number, "priceHigh": number}',
+    `Rules:
+- category must be exactly one of: ${VALID_CATEGORIES.join(', ')}
+- title: clear, accurate, concise item name (3 to 8 words, include visible brand/model/color when clearly visible; never write generic words like "Item" or "Photo")
+- description: 2 to 3 genuinely helpful natural sentences describing what you actually see (item type, color, finish, visible features/condition, ideal use) and politely noting what a buyer should check or ask about (size, accessories, battery health, etc.). No markdown, no hashtags, no em-dashes.
+- suggestedPrice, priceLow, priceHigh: realistic second-hand resale values in INR (whole integers) for India.
+- priceLow < suggestedPrice < priceHigh`,
+    hint ? `Optional seller note: "${stripDashes(hint).slice(0, 120)}"` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  // Build ordered candidate list without stale retired defaults breaking things
+  const envModel = cleanEnv(process.env.GEMINI_MODEL);
+  const candidates = [];
+  const pushUnique = (m) => {
+    if (m && !candidates.includes(m)) candidates.push(m);
+  };
+  pushUnique(cachedWorkingModel);
+  pushUnique('gemini-flash-latest');
+  // Put env model before legacy fallbacks unless it's the retired gemini-2.0-flash
+  if (envModel && !/^gemini-2\.0-flash$/i.test(envModel)) pushUnique(envModel);
+  pushUnique('gemini-2.5-flash');
+  pushUnique('gemini-3-flash-preview');
+  pushUnique(envModel);
+
+  let lastErr = null;
+  for (const model of candidates) {
+    try {
+      const parsed = await callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt });
+      cachedWorkingModel = model;
+      aiDiagnostics.activeModel = model;
+      return parsed;
+    } catch (err) {
+      lastErr = err;
+      logger.warn('gemini_model_attempt_failed', { model, status: err.status || null, error: err.message });
+      // Stop immediately on auth errors (no point retrying other models with a rejected key)
+      if (err.status === 401 || err.status === 403) break;
+    }
+  }
+
+  // If all hardcoded candidates returned 404/unsupported, discover live models from this key
+  if (lastErr && lastErr.status !== 401 && lastErr.status !== 403) {
+    try {
+      const discovered = await discoverGeminiFlashModels(apiKey);
+      for (const model of discovered) {
+        if (candidates.includes(model)) continue;
+        try {
+          const parsed = await callSingleGeminiModel({ model, apiKey, optimizedBase64, prompt });
+          cachedWorkingModel = model;
+          aiDiagnostics.activeModel = model;
+          return parsed;
+        } catch (err) {
+          lastErr = err;
+          logger.warn('gemini_discovered_model_failed', { model, status: err.status || null, error: err.message });
+          if (err.status === 401 || err.status === 403) break;
+        }
+      }
+    } catch (discErr) {
+      logger.warn('gemini_model_discovery_failed', { error: discErr.message });
+      lastErr = lastErr || discErr;
+    }
+  }
+
+  throw lastErr || new Error('No working Gemini vision model found');
+}
+
+function getAiStatus() {
+  return {
+    configured: Boolean(cleanEnv(process.env.GEMINI_API_KEY)),
+    activeModel: aiDiagnostics.activeModel,
+    lastSource: aiDiagnostics.lastSource,
+    lastStatus: aiDiagnostics.lastStatus,
+    lastError: aiDiagnostics.lastError,
+    lastCheckedAt: aiDiagnostics.lastCheckedAt,
+  };
 }
 
 /**
  * Analyze a listing photo:
- *  1) Tries Gemini Flash vision when GEMINI_API_KEY is configured.
- *  2) If unconfigured, rate-limited, timed out, or errored, seamlessly shifts to rule-based analysis.
+ *  1) Tries Gemini Flash vision (auto-discovering the live model if needed).
+ *  2) If unconfigured, rejected, rate-limited, or timed out, shifts cleanly to smart rules
+ *     WITHOUT ever stuffing the raw filename into the title.
  */
 async function analyzeListingPhoto({ buffer, fileName = '', hint = '' }) {
   const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
+  aiDiagnostics.lastCheckedAt = new Date().toISOString();
 
   if (!apiKey) {
+    aiDiagnostics.lastSource = 'smart';
+    aiDiagnostics.lastError = 'unconfigured';
+    aiDiagnostics.lastStatus = null;
     logger.info('listing_ai_fallback', { reason: 'unconfigured' });
     return analyzeRuleBased({ buffer, fileName, hint });
   }
@@ -340,20 +454,25 @@ async function analyzeListingPhoto({ buffer, fileName = '', hint = '' }) {
   return aiBreaker.exec(
     async () => {
       const parsed = await callGeminiVision({ buffer, hint });
-      const normalized = normalizeAiPayload(parsed, {
-        title: cleanFilenameToWords(fileName) ? titleCase(cleanFilenameToWords(fileName)) : 'Pre-owned Item',
-        category: 'other',
-        description: 'Pre-owned item in good working condition. Message for exact details and pickup options.',
-        suggestedPrice: 1500,
+      const normalized = normalizeAiPayload(parsed);
+      aiDiagnostics.lastSource = 'ai';
+      aiDiagnostics.lastError = null;
+      aiDiagnostics.lastStatus = 200;
+      logger.info('listing_ai_success', {
+        model: aiDiagnostics.activeModel,
+        category: normalized.category,
+        suggestedPrice: normalized.suggestedPrice,
       });
-      logger.info('listing_ai_success', { category: normalized.category, suggestedPrice: normalized.suggestedPrice });
       return normalized;
     },
     async (err) => {
-      logger.warn('listing_ai_fallback', { reason: err?.message || 'circuit_open' });
+      aiDiagnostics.lastSource = 'smart';
+      aiDiagnostics.lastStatus = err?.status || null;
+      aiDiagnostics.lastError = String(err?.message || 'fallback').slice(0, 180);
+      logger.warn('listing_ai_fallback', { reason: aiDiagnostics.lastError, status: aiDiagnostics.lastStatus });
       return analyzeRuleBased({ buffer, fileName, hint });
     }
   );
 }
 
-module.exports = { analyzeListingPhoto, aiBreaker, analyzeRuleBased };
+module.exports = { analyzeListingPhoto, aiBreaker, analyzeRuleBased, getAiStatus };

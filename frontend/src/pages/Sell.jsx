@@ -55,22 +55,22 @@ export default function Sell() {
       const data = await apiFetch(`${API.listings}/analyze-photo`, {
         method: 'POST',
         body: fd,
-        timeoutMs: 18000,
+        timeoutMs: 26000,
       });
 
       if (seq !== analyzeSeqRef.current) return;
       setSuggestion(data);
       setForm((prev) => ({
         ...prev,
-        title: overwrite || !prev.title.trim() ? (data.title || prev.title) : prev.title,
-        description: overwrite || !prev.description.trim() ? (data.description || prev.description) : prev.description,
-        category: overwrite || !prev.category ? (data.category || prev.category) : prev.category,
+        title: (data.title && (overwrite || !prev.title.trim())) ? data.title : prev.title,
+        description: (data.description && (overwrite || !prev.description.trim())) ? data.description : prev.description,
+        category: (data.category && (overwrite || !prev.category)) ? data.category : prev.category,
         price:
-          overwrite || !String(prev.price).trim()
-            ? (data.suggestedPrice ? String(data.suggestedPrice) : prev.price)
+          data.suggestedPrice && (overwrite || !String(prev.price).trim())
+            ? String(data.suggestedPrice)
             : prev.price,
       }));
-      showToast(data.message || 'Starting details added from your photo.');
+      showToast(data.message || 'Starting details added from your photo.', data.source !== 'ai' && !data.title);
     } catch {
       if (seq === analyzeSeqRef.current) {
         showToast('Could not auto-fill right now. You can enter details below.');
