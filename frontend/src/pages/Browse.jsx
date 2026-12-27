@@ -35,6 +35,7 @@ export default function Browse() {
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState([]);
   const [pagination, setPagination] = useState(null);
+  const [searchHint, setSearchHint] = useState(null);
   const [filters, setFilters] = useState(() => ({
     ...EMPTY_FILTERS,
     category: searchParams.get('category') || '',
@@ -74,11 +75,13 @@ export default function Browse() {
       });
       setListings(data.listings || []);
       setPagination(data.pagination || null);
+      setSearchHint(data.searchHint || null);
     } catch (err) {
       if (err?.name === 'AbortError') return;
       showToast(err.message, true);
       setListings([]);
       setPagination(null);
+      setSearchHint(null);
     } finally {
       if (abortRef.current === controller) setLoading(false);
     }
@@ -168,7 +171,7 @@ export default function Browse() {
             <Input
               aria-label="Search listings"
               className="pl-10 pr-9"
-              placeholder="Search cameras, laptops, desks…"
+              placeholder="Try 'study table under 3000', 'laptop', or 'sneakers'…"
               value={filters.q}
               onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
             />
@@ -255,6 +258,20 @@ export default function Browse() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-7">
           {/* Main catalog column */}
           <div className="min-w-0 flex-1">
+            {debouncedQ && searchHint && (
+              <p className="mb-3.5 text-xs text-[var(--color-muted)]">
+                Showing close matches for <span className="font-semibold text-[var(--color-fg)]">“{debouncedQ}”</span>
+                {searchHint.inferredMaxPrice != null && (
+                  <> · under <span className="font-mono font-semibold text-[var(--color-fg)]">₹{Number(searchHint.inferredMaxPrice).toLocaleString('en-IN')}</span></>
+                )}
+                {searchHint.inferredMinPrice != null && (
+                  <> · above <span className="font-mono font-semibold text-[var(--color-fg)]">₹{Number(searchHint.inferredMinPrice).toLocaleString('en-IN')}</span></>
+                )}
+                {searchHint.inferredCategory && !filters.category && (
+                  <> · includes <span className="capitalize font-medium text-[var(--color-fg)]">{searchHint.inferredCategory}</span></>
+                )}
+              </p>
+            )}
             <div className={`grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 sm:gap-5 ${freshListings.length > 0 ? 'lg:grid-cols-2 xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-4'}`}>
               {listings.map((l) => (
                 <ListingCard key={l.id} listing={l} />

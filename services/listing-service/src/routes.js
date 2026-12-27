@@ -7,6 +7,7 @@ const { stripe, stripeBreaker, FRONTEND_URL } = require('./stripe');
 const { processAndStoreImage, LOCAL_UPLOAD_DIR } = require('./imageProcessor');
 const { enqueueJob } = require('./queue');
 const { analyzeListingPhoto } = require('./listingAi');
+const { parseSmartQuery, buildOfferHint } = require('./smartSearch');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('./platform/redis');
 const { writeLimiter } = require('./platform/rateLimiter');
 const { idempotency } = require('./platform/idempotency');
@@ -128,6 +129,7 @@ router.get('/', async (req, res) => {
         conditions.push(`location ILIKE $${values.length} ESCAPE '\\'`);
       }
     }
+    let smart = null;
     if (minPrice !== undefined && minPrice !== '') {
       const minP = parseNonNegativeNumber(minPrice);
       if (minP === null) return res.status(400).json({ error: 'Invalid minPrice' });
@@ -140,11 +142,60 @@ router.get('/', async (req, res) => {
       values.push(maxP);
       conditions.push(`price <= $${values.length}`);
     }
+    let rankExpr = null;
     if (q) {
-      const term = escapeLike(sanitizeText(q, 120));
-      if (term) {
-        values.push(`%${term}%`);
-        conditions.push(`(title ILIKE $${values.length} ESCAPE '\\' OR description ILIKE $${values.length} ESCAPE '\\')`);
+      smart = parseSmartQuery(q);
+      // Apply natural-language price hints ("under 3000") when explicit filter isn't set
+      if ((minPrice === undefined || minPrice === '') && smart.inferredMinPrice !== null) {
+        values.push(smart.inferredMinPrice);
+        conditions.push(`price >= $${values.length}`);
+      }
+      if ((maxPrice === undefined || maxPrice === '') && smart.inferredMaxPrice !== null) {
+        values.push(smart.inferredMaxPrice);
+        conditions.push(`price <= $${values.length}`);
+      }
+
+      if (smart.expandedTerms.length > 0) {
+        const orClauses = [];
+        const scoreParts = [];
+
+        // Exact phrase bonus
+        const fullPhrase = escapeLike(smart.raw);
+        if (fullPhrase) {
+          values.push(`%${fullPhrase}%`);
+          const pIdx = values.length;
+          orClauses.push(`title ILIKE $${pIdx} ESCAPE '\\' OR description ILIKE $${pIdx} ESCAPE '\\'`);
+          scoreParts.push(`CASE WHEN title ILIKE $${pIdx} ESCAPE '\\' THEN 50 ELSE 0 END`);
+        }
+
+        // Core terms + synonym expansion (parameterized, SQLi-safe, valid Postgres ESCAPE syntax)
+        const patterns = smart.expandedTerms.map((t) => `%${t}%`);
+        values.push(patterns);
+        const arrIdx = values.length;
+        orClauses.push(`EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\' OR description ILIKE p ESCAPE '\\')`);
+        scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 20 ELSE 0 END`);
+
+        if (smart.coreTerms.length > 0) {
+          values.push(smart.coreTerms.map((t) => `%${t}%`));
+          const coreIdx = values.length;
+          scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${coreIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 30 ELSE 0 END`);
+        }
+
+        if (smart.inferredCategory && (!category || !VALID_CATEGORIES.has(String(category).toLowerCase()))) {
+          values.push(smart.inferredCategory);
+          const catIdx = values.length;
+          orClauses.push(`category = $${catIdx}`);
+          scoreParts.push(`CASE WHEN category = $${catIdx} THEN 10 ELSE 0 END`);
+        }
+
+        conditions.push(`(${orClauses.join(' OR ')})`);
+        rankExpr = `(${scoreParts.join(' + ')})`;
+      } else {
+        const term = escapeLike(smart.raw);
+        if (term) {
+          values.push(`%${term}%`);
+          conditions.push(`(title ILIKE $${values.length} ESCAPE '\\' OR description ILIKE $${values.length} ESCAPE '\\')`);
+        }
       }
     }
 
@@ -160,6 +211,10 @@ router.get('/', async (req, res) => {
       return res.json(cached);
     }
 
+    const finalOrderBy = rankExpr && String(sort) === 'newest'
+      ? `${rankExpr} DESC, ${orderBy}`
+      : orderBy;
+
     const whereClause = conditions.join(' AND ');
     const countQuery = `SELECT COUNT(*)::int AS total FROM listings WHERE ${whereClause}`;
     const dataValues = [...values, limit, offset];
@@ -169,7 +224,7 @@ router.get('/', async (req, res) => {
              pickup_location_3, is_sold, created_at
       FROM listings
       WHERE ${whereClause}
-      ORDER BY ${orderBy}
+      ORDER BY ${finalOrderBy}
       LIMIT $${dataValues.length - 1} OFFSET $${dataValues.length}
     `;
 
@@ -185,6 +240,16 @@ router.get('/', async (req, res) => {
       page,
       limit,
       total,
+      ...(smart && smart.isExpanded
+        ? {
+            searchHint: {
+              inferredMaxPrice: smart.inferredMaxPrice,
+              inferredMinPrice: smart.inferredMinPrice,
+              inferredCategory: smart.inferredCategory,
+              expanded: true,
+            },
+          }
+        : {}),
       pagination: {
         page,
         limit,
@@ -533,6 +598,52 @@ router.post('/checkout/cart', authenticate, writeLimiter, idempotency('checkout-
     res.status(err.status || 500).json({
       error: err.status === 503 ? 'Payment service temporarily unavailable — please retry shortly' : err.message || 'Internal server error',
     });
+  }
+});
+
+// Smart bargaining assistant: returns suggested offer range & polite tip (public, cached 60s)
+router.get('/:id/offer-hint', async (req, res) => {
+  try {
+    const listingId = parsePositiveInt(req.params.id);
+    if (!listingId) return res.status(400).json({ error: 'Invalid listing id' });
+
+    const cacheKey = `listings:offer-hint:${listingId}`;
+    const cached = await cacheGet(cacheKey);
+    if (cached) return res.json(cached);
+
+    const lRes = await pool.query(
+      'SELECT id, price, category, created_at FROM listings WHERE id = $1',
+      [listingId]
+    );
+    const listing = lRes.rows[0];
+    if (!listing) return res.status(404).json({ error: 'Listing not found' });
+
+    let categoryMedian = null;
+    if (listing.category) {
+      const mRes = await pool.query(
+        `SELECT COUNT(*)::int AS cnt,
+                percentile_cont(0.5) WITHIN GROUP (ORDER BY price) AS median_price
+         FROM listings
+         WHERE is_sold = FALSE AND category = $1 AND price > 0`,
+        [listing.category]
+      );
+      if (mRes.rows[0]?.cnt >= 3 && Number(mRes.rows[0]?.median_price) > 0) {
+        categoryMedian = Number(mRes.rows[0].median_price);
+      }
+    }
+
+    const hint = buildOfferHint({
+      askingPrice: listing.price,
+      categoryMedian,
+      createdAt: listing.created_at,
+    });
+    if (!hint) return res.status(404).json({ error: 'Offer hint unavailable' });
+
+    await cacheSet(cacheKey, hint, 60);
+    res.json(hint);
+  } catch (err) {
+    logger.error('offer_hint_failed', { error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 

@@ -411,11 +411,20 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   const [text, setText] = useState('');
   const [offerOpen, setOfferOpen] = useState(false);
   const [offerAmount, setOfferAmount] = useState('');
+  const [offerHint, setOfferHint] = useState(null);
   const scrollRef = useRef(null);
   const pollRef = useRef(null);
 
   const partnerId = isOwner ? partnerParam : listing.user_id;
   const myId = auth ? String(auth.id) : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch(`${API.listings}/${listing.id}/offer-hint`)
+      .then((hint) => { if (!cancelled) setOfferHint(hint); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [listing.id]);
 
   const loadMessages = useCallback(async () => {
     if (!auth || !partnerId) return;
@@ -620,6 +629,39 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
     }
   };
 
+  // Seller quick counteroffer reply right inside chat
+  const sendCounterReply = async (counterPrice) => {
+    if (!auth || !partnerId || !counterPrice) return;
+    const replyText = `Thanks for the offer! I could do ${formatPrice(counterPrice)} if that works for you.`;
+    const tempId = `tmp-${Date.now()}`;
+    const optimistic = {
+      _id: tempId,
+      listingId: String(listing.id),
+      senderId: myId,
+      receiverId: String(partnerId),
+      text: replyText,
+      type: 'text',
+      createdAt: new Date().toISOString(),
+      _optimistic: true,
+    };
+    setMessages((prev) => [...prev, optimistic]);
+    try {
+      const saved = await apiFetch(`${API.chat}/messages`, {
+        method: 'POST',
+        idempotent: true,
+        body: JSON.stringify({ listingId: listing.id, receiverId: partnerId, text: replyText }),
+      });
+      setMessages((prev) => prev.map((m) => (m._id === tempId ? saved : m)));
+      showToast('Counteroffer sent');
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m._id !== tempId));
+      showToast(err.message, true);
+    }
+  };
+
+  // Show a calm thread-level safety banner only if any message triggered Scam Guard
+  const flaggedMessage = [...messages].reverse().find((m) => m.safetyLevel && m.safetyLevel !== 'none');
+
   return (
     <div className="leafora-frost fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-[24px] lg:h-[560px]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-4 py-3.5 sm:px-6 sm:py-4">
@@ -634,6 +676,26 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
           <Badge tone="teal">Live</Badge>
         </div>
       </div>
+
+      {flaggedMessage && (
+        <div
+          role="note"
+          className={`flex items-start gap-2 border-b px-4 py-2.5 text-xs ${
+            flaggedMessage.safetyLevel === 'high'
+              ? 'border-[var(--color-sale)]/25 bg-[var(--color-sale)]/10 text-[var(--color-fg)]'
+              : 'border-[var(--color-amber)]/30 bg-[var(--color-amber-soft)]/70 text-[var(--color-fg)]'
+          }`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="mt-0.5 shrink-0 text-[var(--color-amber-deep)]">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <div className="min-w-0 leading-snug">
+            <span className="font-semibold">Safety reminder: </span>
+            {flaggedMessage.safetyReasons?.[0] || 'Keep payments and offer confirmations inside U-decide.'}
+          </div>
+        </div>
+      )}
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
         {messages.length === 0 && (
@@ -651,39 +713,83 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
               m={m}
               mine={String(m.senderId) === myId}
               isOwner={isOwner}
+              askingPrice={Number(listing.price)}
               onRespond={respondToOffer}
+              onCounter={sendCounterReply}
               onSignOffer={signAcceptedOffer}
             />
           ) : (
-            <div
-              key={m._id}
-              className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-xs transition-opacity ${
-                m._optimistic ? 'opacity-70' : 'opacity-100'
-              } ${
-                String(m.senderId) === myId
-                  ? 'ml-auto rounded-br-sm bg-[var(--color-accent)] text-white'
-                  : 'mr-auto rounded-bl-sm border border-[var(--color-border)] bg-white text-[var(--color-fg)]'
-              }`}
-            >
-              {m.text}
+            <div key={m._id} className="space-y-1">
+              <div
+                className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-xs transition-opacity ${
+                  m._optimistic ? 'opacity-70' : 'opacity-100'
+                } ${
+                  String(m.senderId) === myId
+                    ? 'ml-auto rounded-br-sm bg-[var(--color-accent)] text-white'
+                    : 'mr-auto rounded-bl-sm border border-[var(--color-border)] bg-white text-[var(--color-fg)]'
+                }`}
+              >
+                {m.text}
+              </div>
+              {m.safetyLevel && m.safetyLevel !== 'none' && String(m.senderId) !== myId && (
+                <div className="mr-auto max-w-[82%] px-1 text-[11px] font-medium text-[var(--color-amber-deep)]">
+                  {m.safetyReasons?.[0] || 'Reminder: inspect in person and keep payments inside U-decide.'}
+                </div>
+              )}
             </div>
           )
         )}
       </div>
 
       {offerOpen && (
-        <form onSubmit={sendOffer} className="flex gap-2 border-t border-[var(--color-border)] bg-[var(--color-amber-soft)]/50 px-4 py-3">
-          <input
-            type="number"
-            min="1"
-            step="1"
-            placeholder="Your offer (₹)"
-            value={offerAmount}
-            onChange={(e) => setOfferAmount(e.target.value)}
-            className="flex-1 rounded-xl border border-[var(--color-amber)]/35 bg-white px-3 py-2 text-sm text-[var(--color-fg)] outline-none focus:border-[var(--color-amber)]"
-          />
-          <Button variant="amber" size="sm" type="submit">Send offer</Button>
-        </form>
+        <div className="space-y-2 border-t border-[var(--color-border)] bg-[var(--color-amber-soft)]/45 px-4 py-3">
+          {offerHint && offerHint.chips?.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--color-muted)]">
+                <span className="font-semibold uppercase tracking-[0.1em] text-[var(--color-fg)]/80">
+                  Suggested offer
+                </span>
+                <span className="font-mono">
+                  {formatPrice(offerHint.low)} to {formatPrice(offerHint.high)}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {offerHint.chips.map((amt) => {
+                  const selected = Number(offerAmount) === amt;
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setOfferAmount(String(amt))}
+                      className={`cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
+                        selected
+                          ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-white'
+                          : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-fg)] hover:border-[var(--color-accent)]'
+                      }`}
+                    >
+                      {formatPrice(amt)}
+                    </button>
+                  );
+                })}
+              </div>
+              {offerHint.tip && (
+                <p className="text-[11px] leading-snug text-[var(--color-muted)]">{offerHint.tip}</p>
+              )}
+            </div>
+          )}
+          <form onSubmit={sendOffer} className="flex gap-2">
+            <input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Your offer (₹)"
+              value={offerAmount}
+              onChange={(e) => setOfferAmount(e.target.value)}
+              className="flex-1 rounded-xl border border-[var(--color-amber)]/35 bg-white px-3 py-2 text-sm text-[var(--color-fg)] outline-none focus:border-[var(--color-amber)]"
+            />
+            <Button variant="amber" size="sm" type="submit">Send offer</Button>
+          </form>
+        </div>
       )}
 
       <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-card)]/85 px-3 py-3 sm:px-4 sm:py-3.5">
@@ -711,9 +817,20 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
   );
 }
 
-function OfferBubble({ m, mine, isOwner, onRespond, onSignOffer }) {
+function OfferBubble({ m, mine, isOwner, askingPrice, onRespond, onCounter, onSignOffer }) {
+  const [counterOpen, setCounterOpen] = useState(false);
   const canRespond = isOwner && !mine && m.status === 'pending';
   const canSign = isOwner && !mine && m.status === 'accepted' && onSignOffer;
+
+  // Smart seller counteroffer chips (midpoint and ~5% below asking)
+  const counterChips = (() => {
+    if (!canRespond || !askingPrice || m.amount >= askingPrice) return [];
+    const roundNice = (n) => (n < 500 ? Math.round(n / 10) * 10 : n < 5000 ? Math.round(n / 50) * 50 : Math.round(n / 100) * 100);
+    const mid = roundNice((m.amount + askingPrice) / 2);
+    const firm = roundNice(askingPrice * 0.95);
+    return [...new Set([mid, firm].filter((v) => v > m.amount && v <= askingPrice))];
+  })();
+
   return (
     <div
       className={`max-w-[82%] rounded-2xl border p-3.5 text-sm ${
@@ -731,21 +848,47 @@ function OfferBubble({ m, mine, isOwner, onRespond, onSignOffer }) {
         {formatPrice(m.amount)}
       </div>
       {canRespond ? (
-        <div className="mt-2.5 flex gap-2">
-          <button
-            type="button"
-            onClick={() => onRespond(m._id, 'accepted', m.senderId, m.amount)}
-            className="cursor-pointer rounded-full bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[var(--color-accent-deep)]"
-          >
-            Accept
-          </button>
-          <button
-            type="button"
-            onClick={() => onRespond(m._id, 'rejected', m.senderId, m.amount)}
-            className="cursor-pointer rounded-full border border-[var(--color-sale)]/30 bg-white px-3 py-1 text-xs font-semibold text-[var(--color-sale)] transition hover:bg-[var(--color-sale)]/10"
-          >
-            Decline
-          </button>
+        <div className="mt-2.5 space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onRespond(m._id, 'accepted', m.senderId, m.amount)}
+              className="cursor-pointer rounded-full bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[var(--color-accent-deep)]"
+            >
+              Accept
+            </button>
+            {counterChips.length > 0 && onCounter && (
+              <button
+                type="button"
+                onClick={() => setCounterOpen((v) => !v)}
+                className="cursor-pointer rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1 text-xs font-semibold text-[var(--color-fg)] transition hover:border-[var(--color-accent)]"
+              >
+                Counter
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onRespond(m._id, 'rejected', m.senderId, m.amount)}
+              className="cursor-pointer rounded-full border border-[var(--color-sale)]/30 bg-white px-3 py-1 text-xs font-semibold text-[var(--color-sale)] transition hover:bg-[var(--color-sale)]/10"
+            >
+              Decline
+            </button>
+          </div>
+          {counterOpen && counterChips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] text-[var(--color-muted)]">Reply with:</span>
+              {counterChips.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => { setCounterOpen(false); onCounter(amt); }}
+                  className="cursor-pointer rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-card)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-accent-deep)] transition hover:border-[var(--color-accent)]"
+                >
+                  {formatPrice(amt)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="mt-1.5 flex flex-wrap items-center gap-2">

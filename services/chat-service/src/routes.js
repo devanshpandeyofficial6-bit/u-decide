@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const Message = require('./message.model');
+const { inspectMessageSafety } = require('./scamGuard');
 const { cacheGet, cacheSet, cacheDel } = require('./platform/redis');
 const { writeLimiter } = require('./platform/rateLimiter');
 const { idempotency } = require('./platform/idempotency');
@@ -25,7 +26,15 @@ router.post('/messages', authenticate, writeLimiter, idempotency('chat-send'), a
       return res.status(400).json({ error: 'You cannot message yourself' });
     }
 
-    const payload = { listingId, senderId, receiverId, text };
+    const safety = inspectMessageSafety(text);
+    const payload = {
+      listingId,
+      senderId,
+      receiverId,
+      text,
+      safetyLevel: safety.safetyLevel,
+      safetyReasons: safety.safetyReasons,
+    };
     if (type === 'offer') {
       const numericAmount = Number(amount);
       if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
