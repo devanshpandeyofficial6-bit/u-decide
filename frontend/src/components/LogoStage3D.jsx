@@ -26,22 +26,22 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
   const isSeller = activeTheme === 'seller';
 
-  // Soft subtle baby-pink pastel (Seller) + NORA/Leafora (Buyer)
-  const wordColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#161614';
-  const uBodyColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#1E3F39';
-  const uHeadColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#1E3F39';
-  const uSmileColor = isSeller ? '#B4CFA8' : '#E5AFC0';
-  const uHandColor = isSeller ? '#B4CFA8' : '#E5AFC0';
+  // Original teal + burgundy logo animation palette (amber swapped to burgundy)
+  const wordColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#4A0E22' : '#0D5C63';
+  const uBodyColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
+  const uHeadColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
+  const uSmileColor = isSeller ? '#3BB8A1' : '#B44C6B';
+  const uHandColor = isSeller ? '#3BB8A1' : '#9E3354';
 
-  const eBodyColor = isSeller ? (isDark ? '#F2C6D1' : '#D693A5') : isDark ? '#B4CFA8' : '#161614';
-  const eHeadColor = isSeller ? (isDark ? '#F9DDE4' : '#E9BAC6') : isDark ? '#B4CFA8' : '#1E3F39';
-  const eSmileColor = isDark ? '#2B0E17' : '#442C34';
-  const eHandColor = isSeller ? '#B4CFA8' : '#E5AFC0';
+  const eBodyColor = isSeller ? (isDark ? '#C96380' : '#7A1E3A') : isDark ? '#53CBB5' : '#0D5C63';
+  const eHeadColor = isSeller ? (isDark ? '#B44C6B' : '#8C2344') : '#3BB8A1';
+  const eSmileColor = isSeller ? '#FAF0F2' : '#082E32';
+  const eHandColor = isSeller ? '#3BB8A1' : '#9E3354';
 
-  const dashColor = isSeller ? '#E5AFC0' : isDark ? '#B4CFA8' : '#1E3F39';
-  const arrowColor = isSeller ? (isDark ? '#B4CFA8' : '#1E3F39') : isDark ? '#F2C6D1' : '#E5AFC0';
-  const dotArcColor = isSeller ? (isDark ? '#F2C6D1' : '#E5AFC0') : isDark ? '#B4CFA8' : '#1E3F39';
-  const ballColor = isSeller ? '#F2C6D1' : '#E5AFC0';
+  const dashColor = isSeller ? '#9E3354' : '#3BB8A1';
+  const arrowColor = isSeller ? (isDark ? '#3BB8A1' : '#0D5C63') : isDark ? '#C96380' : '#7A1E3A';
+  const dotArcColor = isSeller ? '#9E3354' : '#3BB8A1';
+  const ballColor = '#7A1E3A';
 
   const onMove = (e) => {
     const el = stageRef.current;
@@ -96,7 +96,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 bottom-5 h-10 w-3/4 -translate-x-1/2 rounded-full blur-2xl opacity-35 transition-colors duration-300"
-          style={{ background: isSeller ? '#D99FA8' : isDark ? '#B4CFA8' : '#1E3F39' }}
+          style={{ background: isSeller ? '#8C2344' : '#3BB8A1' }}
         />
 
         {/* Animated H2 Logo SVG — wide 540px viewBox guarantees crisp zero-overlap spacing */}
@@ -117,9 +117,9 @@ export default function LogoStage3D({ className = '', compact = false }) {
               </feMerge>
             </filter>
             <radialGradient id={`ball-3d-${uid}`} cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#FAF5F4" />
-              <stop offset="48%" stopColor="#D99FA8" />
-              <stop offset="100%" stopColor="#582D3B" />
+              <stop offset="0%" stopColor="#FCEEF2" />
+              <stop offset="48%" stopColor="#B44C6B" />
+              <stop offset="100%" stopColor="#4A0E22" />
             </radialGradient>
             <clipPath id={`decid-reveal-${uid}`}>
               <rect className="logo3d-clip-rect" x="190" y="60" width="0" height="125" rx="6" />
