@@ -8,6 +8,7 @@ const { processAndStoreImage, LOCAL_UPLOAD_DIR } = require('./imageProcessor');
 const { enqueueJob } = require('./queue');
 const { analyzeListingPhoto } = require('./listingAi');
 const { parseSmartQuery, buildOfferHint } = require('./smartSearch');
+const { evaluateListingSafety, verifyPhotoMatchesListing } = require('./listingGuard');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('./platform/redis');
 const { writeLimiter } = require('./platform/rateLimiter');
 const { idempotency } = require('./platform/idempotency');
@@ -225,7 +226,7 @@ router.get('/', async (req, res) => {
     const dataQuery = `
       SELECT id, user_id, title, description, price, category, location,
              image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-             pickup_location_3, is_sold, created_at
+             pickup_location_3, is_sold, safety_level, safety_reasons, created_at
       FROM listings
       WHERE ${whereClause}
       ORDER BY ${finalOrderBy}
@@ -285,7 +286,7 @@ router.post('/batch', optionalAuthenticate, async (req, res) => {
       ? await pool.query(
           `SELECT l.id, l.user_id, l.title, l.description, l.price, l.category, l.location,
                   l.image_url, l.image_thumb_url, l.pickup_location_1, l.pickup_location_2,
-                  l.pickup_location_3, l.is_sold, l.created_at,
+                  l.pickup_location_3, l.is_sold, l.safety_level, l.safety_reasons, l.created_at,
                   np.price AS negotiated_price
            FROM listings l
            LEFT JOIN negotiated_prices np
@@ -296,7 +297,7 @@ router.post('/batch', optionalAuthenticate, async (req, res) => {
       : await pool.query(
           `SELECT id, user_id, title, description, price, category, location,
                   image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-                  pickup_location_3, is_sold, created_at, NULL::numeric AS negotiated_price
+                  pickup_location_3, is_sold, safety_level, safety_reasons, created_at, NULL::numeric AS negotiated_price
            FROM listings
            WHERE id = ANY($1::int[])`,
           [ids]
@@ -331,7 +332,7 @@ router.get('/mine/:userId', authenticate, async (req, res) => {
       pool.query(
         `SELECT id, user_id, title, description, price, category, location,
                 image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-                pickup_location_3, is_sold, created_at
+                pickup_location_3, is_sold, safety_level, safety_reasons, created_at
          FROM listings
          WHERE user_id = $1
          ORDER BY created_at DESC
@@ -739,7 +740,7 @@ router.get('/:id', async (req, res) => {
     const result = await pool.query(
       `SELECT id, user_id, title, description, price, category, location,
               image_url, image_thumb_url, pickup_location_1, pickup_location_2,
-              pickup_location_3, is_sold, created_at
+              pickup_location_3, is_sold, safety_level, safety_reasons, created_at
        FROM listings WHERE id = $1`,
       [id]
     );
@@ -787,12 +788,29 @@ router.post('/', authenticate, writeLimiter, upload.single('image'), idempotency
       }
     }
 
+    // Fast Layer 1 safety check (price outliers, text lures, perceptual duplicate photo hash)
+    const safety = await evaluateListingSafety({
+      userId,
+      title,
+      description,
+      price,
+      category,
+      imageBuffer: req.file?.buffer || null,
+    });
+
     const result = await pool.query(
       `INSERT INTO listings (user_id, title, description, price, category, location,
-                             image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       RETURNING *`,
-      [userId, title, description, price, category, location, imageUrl, imageThumbUrl, pickupLocation1, pickupLocation2, pickupLocation3]
+                             image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3,
+                             image_hash, safety_level, safety_reasons, safety_checked_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, NOW())
+       RETURNING id, user_id, title, description, price, category, location,
+                 image_url, image_thumb_url, pickup_location_1, pickup_location_2, pickup_location_3,
+                 is_sold, safety_level, safety_reasons, created_at`,
+      [
+        userId, title, description, price, category, location,
+        imageUrl, imageThumbUrl, pickupLocation1, pickupLocation2, pickupLocation3,
+        safety.imageHash, safety.safetyLevel, JSON.stringify(safety.safetyReasons),
+      ]
     );
     const listing = result.rows[0];
 
@@ -801,6 +819,22 @@ router.post('/', authenticate, writeLimiter, upload.single('image'), idempotency
         listingId: listing.id,
         base64Buffer: req.file.buffer.toString('base64'),
         originalName: path.basename(req.file.originalname),
+      });
+    }
+
+    // Non-blocking Layer 2 photo-vs-title check (runs right after response so posting stays instant)
+    if (req.file?.buffer) {
+      const photoBuf = Buffer.from(req.file.buffer);
+      setImmediate(() => {
+        verifyPhotoMatchesListing({
+          listingId: listing.id,
+          imageBuffer: photoBuf,
+          title,
+          category,
+          currentPoints: safety.points,
+          currentReasons: safety.safetyReasons,
+          onUpdated: invalidateListingCaches,
+        }).catch(() => {});
       });
     }
 

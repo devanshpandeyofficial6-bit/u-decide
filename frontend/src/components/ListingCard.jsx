@@ -66,6 +66,8 @@ export default function ListingCard({ listing }) {
             <div className="flex flex-wrap gap-1.5">
               {listing.is_sold ? (
                 <Badge tone="sale" className="bg-[var(--color-card)]/95">Sold</Badge>
+              ) : listing.safety_level === 'high' ? (
+                <Badge tone="amber" className="bg-[var(--color-card)]/95">Inspect first</Badge>
               ) : isNewListing(listing) ? (
                 <Badge tone="solidTeal">New</Badge>
               ) : listing.category ? (

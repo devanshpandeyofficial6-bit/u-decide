@@ -217,6 +217,35 @@ export default function ListingDetail() {
               {listing.description || 'No description provided. Message the seller directly for details and condition.'}
             </p>
 
+            {/* Calm, non-technical buyer safety notice (shown only on medium/high signals) */}
+            {(listing.safety_level === 'medium' || listing.safety_level === 'high') &&
+              Array.isArray(listing.safety_reasons) &&
+              listing.safety_reasons.length > 0 && (
+                <div
+                  role="note"
+                  className={`mt-4 flex items-start gap-2.5 rounded-[12px] border px-3.5 py-3 text-xs leading-relaxed ${
+                    listing.safety_level === 'high'
+                      ? 'border-[var(--color-sale)]/30 bg-[var(--color-sale)]/8 text-[var(--color-fg)]'
+                      : 'border-[var(--color-amber)]/35 bg-[var(--color-amber-soft)]/55 text-[var(--color-fg)]'
+                  }`}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-[var(--color-amber-deep)]">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M12 8v4M12 16h.01" />
+                  </svg>
+                  <div className="min-w-0">
+                    <div className="font-semibold">
+                      {listing.safety_level === 'high' ? 'Quick reminder before you buy' : 'Helpful safety tip'}
+                    </div>
+                    <ul className="mt-1 space-y-0.5 text-[var(--color-fg)]/82">
+                      {listing.safety_reasons.map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
             {/* 4-column Leafora icon spec strip */}
             <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--color-border)]/80 py-4 sm:grid-cols-4">
               <div className="flex min-w-0 flex-col items-center text-center">
