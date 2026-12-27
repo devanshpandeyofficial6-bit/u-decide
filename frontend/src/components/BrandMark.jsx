@@ -77,9 +77,9 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
         x="196"
         y="162"
         fill={wordColor}
-        fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-        fontWeight="800"
-        fontSize="82"
+        fontFamily="'Cormorant Garamond', Georgia, serif"
+        fontWeight="700"
+        fontSize="102"
         textLength="196"
         lengthAdjust="spacing"
       >
