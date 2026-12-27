@@ -26,22 +26,49 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
   const isSeller = activeTheme === 'seller';
 
-  // Original teal + burgundy logo animation palette (amber swapped to burgundy)
-  const wordColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#4A0E22' : '#0D5C63';
-  const uBodyColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
-  const uHeadColor = isDark ? (isSeller ? '#FAF0F2' : '#EEF6F6') : isSeller ? '#0D5C63' : '#082E32';
-  const uSmileColor = isSeller ? '#3BB8A1' : '#B44C6B';
-  const uHandColor = isSeller ? '#3BB8A1' : '#9E3354';
+  // Dark mode keeps original teal + burgundy; light mode uses soft pastel green + pastel pink
+  const wordColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#8A4E61' : '#4A7559');
+  const uBodyColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#6E9C7B' : '#3D6249');
+  const uHeadColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#EEF6F6')
+    : (isSeller ? '#6E9C7B' : '#3D6249');
+  const uSmileColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#B44C6B')
+    : (isSeller ? '#FFF5F7' : '#F2C6D2');
+  const uHandColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#9E3354')
+    : (isSeller ? '#9BC4A4' : '#E5A2B4');
 
-  const eBodyColor = isSeller ? (isDark ? '#C96380' : '#7A1E3A') : isDark ? '#53CBB5' : '#0D5C63';
-  const eHeadColor = isSeller ? (isDark ? '#B44C6B' : '#8C2344') : '#3BB8A1';
-  const eSmileColor = isSeller ? '#FAF0F2' : '#082E32';
-  const eHandColor = isSeller ? '#3BB8A1' : '#9E3354';
+  const eBodyColor = isDark
+    ? (isSeller ? '#C96380' : '#53CBB5')
+    : (isSeller ? '#E09AB0' : '#7AA887');
+  const eHeadColor = isDark
+    ? (isSeller ? '#B44C6B' : '#3BB8A1')
+    : (isSeller ? '#ECB4C5' : '#9BC4A4');
+  const eSmileColor = isDark
+    ? (isSeller ? '#FAF0F2' : '#082E32')
+    : (isSeller ? '#5B3240' : '#2F4F3A');
+  const eHandColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#9E3354')
+    : (isSeller ? '#9BC4A4' : '#E5A2B4');
 
-  const dashColor = isSeller ? '#9E3354' : '#3BB8A1';
-  const arrowColor = isSeller ? (isDark ? '#3BB8A1' : '#0D5C63') : isDark ? '#C96380' : '#7A1E3A';
-  const dotArcColor = isSeller ? '#9E3354' : '#3BB8A1';
-  const ballColor = '#7A1E3A';
+  const dashColor = isDark
+    ? (isSeller ? '#9E3354' : '#3BB8A1')
+    : (isSeller ? '#E8A6B8' : '#9BC4A4');
+  const arrowColor = isDark
+    ? (isSeller ? '#3BB8A1' : '#C96380')
+    : (isSeller ? '#92BE9B' : '#E3A0B2');
+  const dotArcColor = isDark
+    ? (isSeller ? '#9E3354' : '#3BB8A1')
+    : (isSeller ? '#E8A6B8' : '#9BC4A4');
+  const eEyeColor = isDark ? '#082E32' : (isSeller ? '#5B3240' : '#2F4F3A');
+  const glowColor = isDark
+    ? (isSeller ? '#8C2344' : '#3BB8A1')
+    : (isSeller ? '#ECB4C5' : '#9BC4A4');
 
   const onMove = (e) => {
     const el = stageRef.current;
@@ -96,7 +123,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 bottom-5 h-10 w-3/4 -translate-x-1/2 rounded-full blur-2xl opacity-35 transition-colors duration-300"
-          style={{ background: isSeller ? '#8C2344' : '#3BB8A1' }}
+          style={{ background: glowColor }}
         />
 
         {/* Animated H2 Logo SVG — wide 540px viewBox guarantees crisp zero-overlap spacing */}
@@ -251,7 +278,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
           <g className="logo3d-e">
             <g className="logo3d-bob-e">
               <circle cx="440" cy="68" r="18" fill={eHeadColor} />
-              <circle cx="433" cy="63" r="3" fill="#082E32" />
+              <circle cx="433" cy="63" r="3" fill={eEyeColor} />
               <path d="M 430 71 Q 437 78 445 71" fill="none" stroke={eSmileColor} strokeWidth="2.8" strokeLinecap="round" />
               <text
                 x="440"
