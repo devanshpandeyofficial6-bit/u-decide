@@ -11,7 +11,7 @@ export const API = {
 const AUTH_KEY = 'udecide_auth';
 const PREV_AUTH_KEY = 'molbhaav_auth';
 const LEGACY_AUTH_KEY = 'tagg_auth';
-const DEFAULT_TIMEOUT_MS = 12000;
+const DEFAULT_TIMEOUT_MS = 20000;
 
 export function getCookie(name) {
   if (typeof document === 'undefined') return null;
@@ -111,60 +111,77 @@ export async function apiFetch(url, options = {}) {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     signal: externalSignal,
     idempotent = false,
+    retries,
     ...rest
   } = options;
 
   const method = (rest.method || 'GET').toUpperCase();
-  const headers = {
-    ...(rest.body && !(rest.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
-    ...(idempotent && !rest.headers?.['Idempotency-Key'] ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
-    ...securityHeaders(method, url, rest.headers || {}),
-  };
+  const maxRetries = typeof retries === 'number' ? retries : (method === 'GET' ? 1 : 0);
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), timeoutMs);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const headers = {
+      ...(rest.body && !(rest.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+      ...(idempotent && !rest.headers?.['Idempotency-Key'] ? { 'Idempotency-Key': createIdempotencyKey() } : {}),
+      ...securityHeaders(method, url, rest.headers || {}),
+    };
 
-  const onExternalAbort = () => controller.abort(externalSignal?.reason);
-  if (externalSignal) {
-    if (externalSignal.aborted) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), timeoutMs);
+
+    const onExternalAbort = () => controller.abort(externalSignal?.reason);
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        clearTimeout(timeoutId);
+        throw externalSignal.reason || new DOMException('Aborted', 'AbortError');
+      }
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    let res;
+    try {
+      res = await fetch(url, {
+        ...rest,
+        method,
+        headers,
+        credentials: 'include', // Sends HttpOnly mb_session cookie automatically
+        signal: controller.signal,
+      });
+    } catch (err) {
       clearTimeout(timeoutId);
-      throw externalSignal.reason || new DOMException('Aborted', 'AbortError');
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+      if (err?.name === 'AbortError' && externalSignal?.aborted) throw err;
+      if (attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 900));
+        continue;
+      }
+      if (err?.name === 'AbortError') {
+        throw new ApiError('Server is taking a moment to wake up. Please try again.', 408, 'TIMEOUT');
+      }
+      throw new ApiError('We could not connect right now. Please try again in a moment.', 0, 'NETWORK');
+    } finally {
+      clearTimeout(timeoutId);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
     }
-    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-  }
 
-  let res;
-  try {
-    res = await fetch(url, {
-      ...rest,
-      method,
-      headers,
-      credentials: 'include', // Sends HttpOnly mb_session cookie automatically
-      signal: controller.signal,
-    });
-  } catch (err) {
-    if (err?.name === 'AbortError') {
-      if (externalSignal?.aborted) throw err;
-      throw new ApiError('Request timed out. Please check your connection and try again.', 408, 'TIMEOUT');
+    if (res.status === 204) return null;
+
+    // Auto-retry transient cold-start / gateway blips once on safe GET requests
+    if (attempt < maxRetries && [502, 503, 504].includes(res.status)) {
+      await new Promise((r) => setTimeout(r, 900));
+      continue;
     }
-    throw new ApiError('We could not connect right now. Please try again in a moment.', 0, 'NETWORK');
-  } finally {
-    clearTimeout(timeoutId);
-    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-  }
 
-  if (res.status === 204) return null;
+    let data = null;
+    const text = await res.text();
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
 
-  let data = null;
-  const text = await res.text();
-  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-
-  if (!res.ok) {
-    const message = (data && data.error) || (data && data.message) || `Request failed (${res.status})`;
-    if (res.status === 401 && typeof window !== 'undefined' && !url.includes('/login') && !url.includes('/register')) {
-      window.dispatchEvent(new CustomEvent('udecide:unauthorized', { detail: { message } }));
+    if (!res.ok) {
+      const message = (data && data.error) || (data && data.message) || `Request failed (${res.status})`;
+      if (res.status === 401 && typeof window !== 'undefined' && !url.includes('/login') && !url.includes('/register')) {
+        window.dispatchEvent(new CustomEvent('udecide:unauthorized', { detail: { message } }));
+      }
+      throw new ApiError(message, res.status, data?.code || null);
     }
-    throw new ApiError(message, res.status, data?.code || null);
+    return data;
   }
-  return data;
 }

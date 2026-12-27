@@ -175,12 +175,6 @@ router.get('/', async (req, res) => {
         orClauses.push(`EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\' OR description ILIKE p ESCAPE '\\')`);
         scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${arrIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 20 ELSE 0 END`);
 
-        if (smart.coreTerms.length > 0) {
-          values.push(smart.coreTerms.map((t) => `%${t}%`));
-          const coreIdx = values.length;
-          scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${coreIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 30 ELSE 0 END`);
-        }
-
         if (smart.inferredCategory && (!category || !VALID_CATEGORIES.has(String(category).toLowerCase()))) {
           values.push(smart.inferredCategory);
           const catIdx = values.length;
@@ -189,7 +183,7 @@ router.get('/', async (req, res) => {
         }
 
         conditions.push(`(${orClauses.join(' OR ')})`);
-        rankExpr = `(${scoreParts.join(' + ')})`;
+        rankExpr = scoreParts;
       } else {
         const term = escapeLike(smart.raw);
         if (term) {
@@ -211,13 +205,23 @@ router.get('/', async (req, res) => {
       return res.json(cached);
     }
 
-    const finalOrderBy = rankExpr && String(sort) === 'newest'
-      ? `${rankExpr} DESC, ${orderBy}`
-      : orderBy;
-
     const whereClause = conditions.join(' AND ');
     const countQuery = `SELECT COUNT(*)::int AS total FROM listings WHERE ${whereClause}`;
-    const dataValues = [...values, limit, offset];
+
+    // Keep countQuery parameters strictly matched to whereClause; attach core-term boost ONLY to dataQuery
+    const dataValues = [...values];
+    let finalOrderBy = orderBy;
+    if (Array.isArray(rankExpr) && rankExpr.length > 0 && String(sort) === 'newest') {
+      const scoreParts = [...rankExpr];
+      if (smart?.coreTerms?.length > 0) {
+        dataValues.push(smart.coreTerms.map((t) => `%${t}%`));
+        const coreIdx = dataValues.length;
+        scoreParts.push(`CASE WHEN EXISTS (SELECT 1 FROM unnest($${coreIdx}::text[]) AS p WHERE title ILIKE p ESCAPE '\\') THEN 30 ELSE 0 END`);
+      }
+      finalOrderBy = `(${scoreParts.join(' + ')}) DESC, ${orderBy}`;
+    }
+
+    dataValues.push(limit, offset);
     const dataQuery = `
       SELECT id, user_id, title, description, price, category, location,
              image_url, image_thumb_url, pickup_location_1, pickup_location_2,
