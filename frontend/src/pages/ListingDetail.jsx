@@ -102,138 +102,258 @@ export default function ListingDetail() {
   const inCart = isInCart(id);
   const inWishlist = isInWishlist(id);
   const pickupSpots = [listing.pickup_location_1, listing.pickup_location_2, listing.pickup_location_3].filter(Boolean);
+  const canBuy = !canManage && !listing.is_sold && auth && mode === 'buyer';
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: listing.title, url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('Listing link copied');
+      }
+    } catch {
+      // user dismissed share dialog
+    }
+  };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 pb-28 lg:pb-10">
-      <div className="mb-5">
-        <Link
-          to="/browse"
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)] transition hover:text-[var(--color-accent)]"
-        >
-          ← Back to browse
-        </Link>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-        {/* Listing detail card */}
-        <div className="glass fade-up relative overflow-hidden rounded-3xl p-5 sm:p-8">
-          <div className="relative mb-6 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--color-surface-mint)]">
+    <div className="mx-auto max-w-6xl px-0 py-0 sm:px-6 sm:py-8 lg:px-8 pb-28 lg:pb-12">
+      <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
+        {/* Leafora-inspired Listing Showcase: Edge-to-edge hero + floating circles + overlapping frosted sheet */}
+        <article className="fade-up relative">
+          {/* Hero photo with floating circular glass actions */}
+          <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[var(--color-surface-mint)] sm:aspect-[4/3.6] sm:rounded-[24px]">
             <ImageWithFallback src={listing.image_url} alt={listing.title} eager />
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            {listing.category && <Badge tone="teal">{listing.category}</Badge>}
-            {listing.is_sold ? (
-              <Badge tone="sale">Sold</Badge>
-            ) : (
-              <Badge tone="amber">Open to offers</Badge>
-            )}
-          </div>
+            {/* Soft bottom vignette so overlapping glass sheet melts naturally */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+            />
 
-          <h1 className="font-display text-2xl sm:text-3xl text-[var(--color-fg)] leading-tight">
-            {listing.title}
-          </h1>
+            {/* Floating top-left Back circle */}
+            <Link
+              to="/browse"
+              aria-label="Back to catalog"
+              className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition hover:bg-black/45"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </Link>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {negotiatedPrice != null ? (
-              <>
-                <span className="font-mono text-lg text-[var(--color-muted)]/60 line-through sm:text-xl">
-                  {formatPrice(listing.price)}
-                </span>
-                <span className="font-mono text-2xl font-bold amber-text sm:text-3xl">
-                  {formatPrice(negotiatedPrice)}
-                </span>
-                <Badge tone="solidAmber">Your agreed price</Badge>
-              </>
-            ) : (
-              <span className="font-mono text-2xl font-bold grad-text sm:text-3xl">
-                {formatPrice(listing.price)}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-[var(--color-muted)]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-accent)]">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            {listing.location || 'Location not specified'}
-          </p>
-
-          <div className="mt-5 border-t border-[var(--color-border)] pt-5">
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-muted)]">Description</h2>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--color-fg)]/85 sm:text-base">
-              {listing.description || 'No description provided.'}
-            </p>
-          </div>
-
-          {pickupSpots.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-[var(--color-mint)]/70 bg-[var(--color-surface-mint)]/75 p-4">
-              <div className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-accent-deep)]">
-                Seller pickup spots
-              </div>
-              <ul className="mt-2 space-y-1 text-sm text-[var(--color-fg)]/85">
-                {pickupSpots.map((spot) => (
-                  <li key={spot} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
-                    {spot}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {canManage ? (
-            <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-              <p className="mb-4 text-xs text-[var(--color-muted)]">
-                {isOwner
-                  ? 'You own this listing, so seller management tools stay available in either mode.'
-                  : 'Moderator / admin management tools.'}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {!listing.is_sold && (
-                  <Button variant="outline" onClick={markSold}>Mark as sold</Button>
-                )}
-                <Button variant="danger" onClick={deleteListing}>Delete listing</Button>
-              </div>
-            </div>
-          ) : !listing.is_sold ? (
-            !auth ? (
-              <p className="mt-6 text-sm text-[var(--color-muted)]">
-                <Link to="/login" className="font-bold grad-text">Log in</Link> to buy or negotiate on this listing.
-              </p>
-            ) : mode === 'seller' ? (
-              <p className="mt-6 text-sm text-[var(--color-muted)]">
-                You’re in selling mode. <Link to="/choose-role" className="font-bold grad-text">Switch to buying</Link> to purchase this item.
-              </p>
-            ) : (
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button onClick={() => navigate(`/checkout-details/listing/${id}`)}>Buy now</Button>
-                <Button
-                  variant={inCart ? 'mint' : 'outline'}
-                  onClick={() => {
-                    if (inCart) { removeFromCart(id); showToast('Removed from cart'); }
-                    else { addToCart(id); showToast('Added to cart'); }
-                  }}
-                >
-                  {inCart ? '✓ In cart' : 'Add to cart'}
-                </Button>
-                <Button
-                  variant={inWishlist ? 'amber' : 'outline'}
+            {/* Floating top-right Save (Heart) & Share circles */}
+            <div className="absolute right-4 top-4 flex items-center gap-2.5">
+              {canBuy && (
+                <button
+                  type="button"
                   onClick={() => {
                     if (inWishlist) { removeFromWishlist(id); showToast('Removed from saved'); }
                     else { addToWishlist(id); showToast('Saved for later'); }
                   }}
+                  aria-label={inWishlist ? 'Remove from saved' : 'Save for later'}
+                  className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition ${
+                    inWishlist
+                      ? 'border-[var(--color-amber)] bg-[var(--color-amber)] text-[#3E272F]'
+                      : 'border-white/25 bg-black/30 text-white hover:bg-black/45'
+                  }`}
                 >
-                  {inWishlist ? '★ Saved' : '☆ Save'}
-                </Button>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill={inWishlist ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                  </svg>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share listing"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition hover:bg-black/45"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+                  <polyline points="16 6 12 2 8 6" />
+                  <line x1="12" y1="2" x2="12" y2="15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Overlapping Translucent Frosted Detail Sheet (Leafora bottom-left card) */}
+          <div className="relative z-10 mx-3 -mt-12 rounded-[24px] border border-[var(--color-border)] bg-[var(--color-card)]/94 p-5 shadow-[0_20px_50px_-24px_var(--shadow-tint)] backdrop-blur-xl sm:mx-4 sm:-mt-14 sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-3xl sm:text-4xl font-medium leading-[1.06] text-[var(--color-fg)]">
+                  {listing.title}
+                </h1>
+                <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                  {[listing.category, listing.location].filter(Boolean).join('  ·  ') || 'Local marketplace find'}
+                </p>
               </div>
-            )
-          ) : null}
-        </div>
+              {listing.is_sold ? (
+                <Badge tone="sale">Sold</Badge>
+              ) : negotiatedPrice != null ? (
+                <Badge tone="solidAmber">Agreed price</Badge>
+              ) : (
+                <Badge tone="teal">Open to offers</Badge>
+              )}
+            </div>
+
+            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[var(--color-fg)]/82">
+              {listing.description || 'No description provided. Message the seller directly for details and condition.'}
+            </p>
+
+            {/* 4-column Leafora icon spec strip */}
+            <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--color-border)]/80 py-4 sm:grid-cols-4">
+              <div className="flex flex-col items-center text-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-accent)]">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">Location</span>
+                <span className="mt-0.5 max-w-full truncate text-xs font-medium text-[var(--color-fg)]">
+                  {listing.location || 'Flexible'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center text-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-accent)]">
+                  <path d="M6 7h12l1 13H5L6 7z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                </svg>
+                <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">Handoff</span>
+                <span className="mt-0.5 text-xs font-medium text-[var(--color-fg)]">
+                  {pickupSpots.length > 0 ? 'Pickup / Ship' : 'Delivery'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center text-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-accent)]">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+                <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">Pricing</span>
+                <span className="mt-0.5 text-xs font-medium text-[var(--color-fg)]">
+                  {negotiatedPrice != null ? 'Agreed' : 'Negotiable'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center text-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-accent)]">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">Checkout</span>
+                <span className="mt-0.5 text-xs font-medium text-[var(--color-fg)]">Verified</span>
+              </div>
+            </div>
+
+            {pickupSpots.length > 0 && (
+              <div className="mt-4 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-mint)]/60 p-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                  Seller pickup spots
+                </div>
+                <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-[var(--color-fg)]/85">
+                  {pickupSpots.map((spot) => (
+                    <li key={spot} className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
+                      {spot}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Leafora bottom price + primary CTA bar inside the frosted sheet */}
+            {canManage ? (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="font-mono text-2xl font-semibold text-[var(--color-fg)]">
+                  {formatPrice(listing.price)}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {!listing.is_sold && (
+                    <Button variant="outline" size="sm" onClick={markSold}>Mark as sold</Button>
+                  )}
+                  <Button variant="danger" size="sm" onClick={deleteListing}>Delete listing</Button>
+                </div>
+              </div>
+            ) : !listing.is_sold ? (
+              !auth ? (
+                <div className="mt-5 flex items-center justify-between gap-4">
+                  <span className="font-mono text-2xl font-semibold text-[var(--color-fg)]">
+                    {formatPrice(listing.price)}
+                  </span>
+                  <Link to="/login" className="btn-grad rounded-[10px] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em]">
+                    Log in to buy
+                  </Link>
+                </div>
+              ) : mode === 'seller' ? (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-2xl font-semibold text-[var(--color-fg)]">
+                    {formatPrice(listing.price)}
+                  </span>
+                  <span className="text-xs text-[var(--color-muted)]">
+                    <Link to="/choose-role" className="font-semibold underline underline-offset-4">Switch to buying</Link> to purchase
+                  </span>
+                </div>
+              ) : (
+                <div className="mt-5 flex items-center gap-3">
+                  <div className="shrink-0">
+                    {negotiatedPrice != null && (
+                      <div className="font-mono text-[11px] text-[var(--color-muted)]/70 line-through leading-none">
+                        {formatPrice(listing.price)}
+                      </div>
+                    )}
+                    <div className="font-mono text-2xl font-semibold text-[var(--color-fg)]">
+                      {formatPrice(negotiatedPrice ?? listing.price)}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/checkout-details/listing/${id}`)}
+                    className="btn-grad flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                  >
+                    <span>Buy now</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 7h12l1 13H5L6 7z" />
+                      <path d="M9 7a3 3 0 0 1 6 0" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (inCart) { removeFromCart(id); showToast('Removed from cart'); }
+                      else { addToCart(id); showToast('Added to cart'); }
+                    }}
+                    aria-label={inCart ? 'Remove from cart' : 'Add to cart'}
+                    title={inCart ? 'In cart' : 'Add to cart'}
+                    className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[10px] border transition ${
+                      inCart
+                        ? 'border-[var(--color-accent)] bg-[var(--color-mint-soft)] text-[var(--color-accent-deep)]'
+                        : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg)] hover:border-[var(--color-fg)]'
+                    }`}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      {inCart ? (
+                        <polyline points="20 6 9 17 4 12" />
+                      ) : (
+                        <>
+                          <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+                          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+              )
+            ) : null}
+          </div>
+        </article>
 
         {/* Chat & Bargaining panel */}
-        <div ref={chatRef}>
+        <div ref={chatRef} className="px-3 sm:px-0">
           <ChatPanel
             listing={listing}
             isOwner={isOwner}
@@ -244,18 +364,28 @@ export default function ListingDetail() {
         </div>
       </div>
 
-      {/* Sticky mobile quick-buy bar with iPhone safe-area inset */}
-      {!canManage && !listing.is_sold && auth && mode === 'buyer' && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      {/* Sticky mobile quick-buy bar matching Leafora bottom action bar */}
+      {canBuy && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
-              {negotiatedPrice != null ? 'Your offer' : 'Price'}
+            <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+              {negotiatedPrice != null ? 'Agreed price' : 'Price'}
             </div>
-            <div className="font-mono text-lg font-bold grad-text">
+            <div className="font-mono text-xl font-semibold text-[var(--color-fg)]">
               {formatPrice(negotiatedPrice ?? listing.price)}
             </div>
           </div>
-          <Button onClick={() => navigate(`/checkout-details/listing/${id}`)}>Buy now</Button>
+          <button
+            type="button"
+            onClick={() => navigate(`/checkout-details/listing/${id}`)}
+            className="btn-grad flex flex-1 max-w-[220px] cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+          >
+            <span>Buy now</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 7h12l1 13H5L6 7z" />
+              <path d="M9 7a3 3 0 0 1 6 0" />
+            </svg>
+          </button>
         </div>
       )}
     </div>
