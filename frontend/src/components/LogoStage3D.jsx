@@ -32,16 +32,17 @@ export default function LogoStage3D({ className = '', compact = false }) {
     : (isSeller ? '#8A4E61' : '#4A7559');
   const uBodyColor = isDark
     ? (isSeller ? '#FAF0F2' : '#EEF6F6')
-    : (isSeller ? '#6E9C7B' : '#3D6249');
+    : (isSeller ? '#6E9C7B' : '#E09AB0');
   const uHeadColor = isDark
     ? (isSeller ? '#FAF0F2' : '#EEF6F6')
-    : (isSeller ? '#6E9C7B' : '#3D6249');
+    : (isSeller ? '#6E9C7B' : '#ECB4C5');
   const uSmileColor = isDark
     ? (isSeller ? '#3BB8A1' : '#B44C6B')
-    : (isSeller ? '#FFF5F7' : '#F2C6D2');
+    : (isSeller ? '#FFF5F7' : '#5B3240');
+  const uEyeColor = isDark ? '#082E32' : (isSeller ? '#FFFEFB' : '#5B3240');
   const uHandColor = isDark
     ? (isSeller ? '#3BB8A1' : '#9E3354')
-    : (isSeller ? '#9BC4A4' : '#E5A2B4');
+    : '#9BC4A4';
 
   const eBodyColor = isDark
     ? (isSeller ? '#C96380' : '#53CBB5')
@@ -257,7 +258,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
           <g className="logo3d-u">
             <g className="logo3d-bob-u">
               <circle cx="104" cy="68" r="18" fill={uHeadColor} />
-              <circle cx="111" cy="63" r="3" fill={isDark ? '#082E32' : '#FFFEFB'} />
+              <circle cx="111" cy="63" r="3" fill={uEyeColor} />
               <path d="M 99 72 Q 106 79 114 71" fill="none" stroke={uSmileColor} strokeWidth="2.8" strokeLinecap="round" />
               <text
                 x="104"
