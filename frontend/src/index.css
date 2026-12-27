@@ -22,6 +22,7 @@
   --color-muted: #706659;
   --color-border: #DDD5C7;
   --color-announcement: #786C5D;
+  --color-announcement-fg: #F4F0E8;
   --color-band: #141311;
   --color-band-fg: #F4F0E8;
 
@@ -38,28 +39,28 @@
   --color-mint: #B9CCC0;
   --color-mint-soft: #E5EAE4;
 
-  /* Fixed semantic companion tokens — rose/plum replaces amber for VELVETIQUE harmony */
+  /* Fixed semantic companion tokens — soft subtle baby-pink pastel */
   --color-teal: #1E3F39;
   --color-teal-soft: #E3EAE6;
-  --color-amber: #AD7078;
-  --color-amber-bright: #C88C95;
-  --color-amber-soft: #F4E1E4;
-  --color-amber-deep: #582D3B;
+  --color-amber: #E2A8B6;
+  --color-amber-bright: #EFC2CD;
+  --color-amber-soft: #FCEEF1;
+  --color-amber-deep: #7D4D5A;
   --color-promo-bg: #1E3F39;
   --color-promo-fg: #F4F0E8;
 
-  --color-sale: #9F3A26;
+  --color-sale: #B04A44;
   --color-success: #1E3F39;
 
   /* Glow & ambient RGB helpers */
   --accent-rgb: 30, 63, 57;
   --glow-a: rgba(185, 204, 192, 0.22);
   --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(173, 112, 120, 0.08);
+  --glow-c: rgba(242, 198, 209, 0.12);
   --shadow-tint: rgba(20, 19, 17, 0.09);
-  --alt-grad-a: #582D3B;
-  --alt-grad-b: #AD7078;
-  --alt-grad-c: #D49AA2;
+  --alt-grad-a: #9B5E6F;
+  --alt-grad-b: #D48FA1;
+  --alt-grad-c: #F0C2CE;
 }
 
 /* ── BUYER · LIGHT (NORA warm alabaster + obsidian + deep forest-teal) ── */
@@ -72,6 +73,7 @@ html[data-role="buyer"] {
   --color-muted: #706659;
   --color-border: #DDD5C7;
   --color-announcement: #786C5D;
+  --color-announcement-fg: #F4F0E8;
   --color-band: #141311;
   --color-band-fg: #F4F0E8;
   --color-promo-bg: #1E3F39;
@@ -89,42 +91,43 @@ html[data-role="buyer"] {
   --accent-rgb: 30, 63, 57;
   --glow-a: rgba(185, 204, 192, 0.24);
   --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(173, 112, 120, 0.08);
+  --glow-c: rgba(242, 198, 209, 0.12);
   --shadow-tint: rgba(20, 19, 17, 0.09);
-  --alt-grad-a: #582D3B;
-  --alt-grad-b: #AD7078;
-  --alt-grad-c: #D49AA2;
+  --alt-grad-a: #9B5E6F;
+  --alt-grad-b: #D48FA1;
+  --alt-grad-c: #F0C2CE;
 }
 
-/* ── SELLER · LIGHT (VELVETIQUE exact pastel blush pink + dusty rose + berry plum) ── */
+/* ── SELLER · LIGHT (soft subtle baby-pink pastel) ─────────────────────── */
 html[data-role="seller"] {
-  --color-bg: #FAF5F4;
+  --color-bg: #FFF8F9;
   --color-card: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-mint: #F2E4E6;
-  --color-fg: #3B1E28;
-  --color-muted: #84636E;
-  --color-border: #E8D6D8;
-  --color-announcement: #582D3B;
-  --color-band: #582D3B;
-  --color-band-fg: #FAF5F4;
-  --color-promo-bg: #B4848B;
-  --color-promo-fg: #FFFFFF;
-  --color-accent: #AD7078;
-  --color-accent-hover: #955B63;
-  --color-accent-deep: #582D3B;
-  --color-accent-light: #D49AA2;
-  --color-btn-bg: #AD7078;
-  --color-btn-fg: #FFFFFF;
-  --color-btn-bg-end: #9B5F68;
-  --color-mint: #E8C5CB;
-  --color-mint-soft: #F4E1E4;
+  --color-surface-mint: #FCEEF1;
+  --color-fg: #442C34;
+  --color-muted: #93757F;
+  --color-border: #F2DCE2;
+  --color-announcement: #E9C1CC;
+  --color-announcement-fg: #442C34;
+  --color-band: #F3D9E0;
+  --color-band-fg: #3E272F;
+  --color-promo-bg: #F6D8E0;
+  --color-promo-fg: #3E272F;
+  --color-accent: #D693A5;
+  --color-accent-hover: #C67F93;
+  --color-accent-deep: #7D4D5A;
+  --color-accent-light: #EFC2CE;
+  --color-btn-bg: #E8B4C2;
+  --color-btn-fg: #3E272F;
+  --color-btn-bg-end: #DF9FB0;
+  --color-mint: #F5D5DD;
+  --color-mint-soft: #FCEEF1;
   --color-success: #1E3F39;
-  --accent-rgb: 173, 112, 120;
-  --glow-a: rgba(232, 197, 203, 0.42);
-  --glow-b: rgba(180, 132, 139, 0.16);
-  --glow-c: rgba(88, 45, 59, 0.06);
-  --shadow-tint: rgba(88, 45, 59, 0.12);
+  --accent-rgb: 214, 147, 165;
+  --glow-a: rgba(249, 214, 224, 0.55);
+  --glow-b: rgba(235, 194, 206, 0.25);
+  --glow-c: rgba(255, 240, 244, 0.35);
+  --shadow-tint: rgba(125, 77, 90, 0.08);
   --alt-grad-a: #142D29;
   --alt-grad-b: #1E3F39;
   --alt-grad-c: #3D6B61;
@@ -140,6 +143,7 @@ html[data-theme="dark"][data-role="buyer"] {
   --color-muted: #9FB4A5;
   --color-border: rgba(220, 232, 212, 0.13);
   --color-announcement: #1A2C25;
+  --color-announcement-fg: #EDF2EC;
   --color-band: #0A120F;
   --color-band-fg: #EDF2EC;
   --color-promo-bg: #1F352C;
@@ -157,42 +161,43 @@ html[data-theme="dark"][data-role="buyer"] {
   --accent-rgb: 180, 207, 168;
   --glow-a: rgba(180, 207, 168, 0.10);
   --glow-b: rgba(36, 72, 56, 0.24);
-  --glow-c: rgba(217, 159, 168, 0.06);
+  --glow-c: rgba(242, 198, 209, 0.08);
   --shadow-tint: rgba(0, 0, 0, 0.45);
-  --alt-grad-a: #C78A94;
-  --alt-grad-b: #D99FA8;
-  --alt-grad-c: #F0CFD4;
+  --alt-grad-a: #E3B0BE;
+  --alt-grad-b: #F2C6D1;
+  --alt-grad-c: #F9DDE4;
 }
 
-/* ── SELLER · DARK (VELVETIQUE nocturnal velvet plum + pastel blush rose) ── */
+/* ── SELLER · DARK (soft warm charcoal + baby-pink pastel) ────────────── */
 html[data-theme="dark"][data-role="seller"] {
-  --color-bg: #1B1015;
-  --color-card: #271820;
-  --color-surface: #33202A;
-  --color-surface-mint: #38222E;
-  --color-fg: #F9EFF1;
-  --color-muted: #C8A8B1;
-  --color-border: rgba(242, 206, 214, 0.14);
-  --color-announcement: #3B1E28;
-  --color-band: #140B0F;
-  --color-band-fg: #F9EFF1;
-  --color-promo-bg: #4A2734;
-  --color-promo-fg: #F9EFF1;
-  --color-accent: #D99FA8;
-  --color-accent-hover: #E7B7BF;
-  --color-accent-deep: #F0CFD4;
-  --color-accent-light: #F0CFD4;
-  --color-btn-bg: #D99FA8;
-  --color-btn-fg: #1B1015;
-  --color-btn-bg-end: #F0CFD4;
-  --color-mint: #D99FA8;
-  --color-mint-soft: rgba(217, 159, 168, 0.16);
+  --color-bg: #181214;
+  --color-card: #231A1D;
+  --color-surface: #2D2126;
+  --color-surface-mint: #33252A;
+  --color-fg: #FCF2F4;
+  --color-muted: #CAAEB6;
+  --color-border: rgba(249, 221, 228, 0.14);
+  --color-announcement: #35232A;
+  --color-announcement-fg: #F9DDE4;
+  --color-band: #22171B;
+  --color-band-fg: #FCF2F4;
+  --color-promo-bg: #3D2830;
+  --color-promo-fg: #FCF2F4;
+  --color-accent: #F2C6D1;
+  --color-accent-hover: #F7D7DF;
+  --color-accent-deep: #F9DDE4;
+  --color-accent-light: #F9DDE4;
+  --color-btn-bg: #F2C6D1;
+  --color-btn-fg: #2A1C20;
+  --color-btn-bg-end: #F9DDE4;
+  --color-mint: #F2C6D1;
+  --color-mint-soft: rgba(242, 198, 209, 0.14);
   --color-success: #B4CFA8;
-  --accent-rgb: 217, 159, 168;
-  --glow-a: rgba(217, 159, 168, 0.14);
-  --glow-b: rgba(112, 54, 72, 0.24);
-  --glow-c: rgba(180, 207, 168, 0.05);
-  --shadow-tint: rgba(0, 0, 0, 0.50);
+  --accent-rgb: 242, 198, 209;
+  --glow-a: rgba(242, 198, 209, 0.13);
+  --glow-b: rgba(168, 108, 125, 0.16);
+  --glow-c: rgba(180, 207, 168, 0.04);
+  --shadow-tint: rgba(0, 0, 0, 0.45);
   --alt-grad-a: #95B488;
   --alt-grad-b: #B4CFA8;
   --alt-grad-c: #DCE8D4;
@@ -340,9 +345,9 @@ html[data-theme="dark"] body::after {
   color: transparent;
 }
 
-/* Companion rose highlight text (replaces old amber) */
+/* Companion soft baby-pink highlight text */
 .amber-text {
-  background-image: linear-gradient(110deg, #582D3B 0%, #AD7078 55%, #D49AA2 100%);
+  background-image: linear-gradient(110deg, #9B5E6F 0%, #D48FA1 55%, #ECAEC0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -410,19 +415,19 @@ html[data-theme="dark"] body::after {
 .btn-grad:active { transform: translateY(0) scale(0.99); }
 .btn-grad:disabled { opacity: 0.48; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* VELVETIQUE dusty-rose highlight button */
+/* Soft baby-pink pastel button */
 .btn-amber {
   position: relative;
   overflow: hidden;
-  background-image: linear-gradient(135deg, #AD7078 0%, #955B63 100%);
-  color: #FAF5F4;
-  box-shadow: 0 4px 14px -4px rgba(88, 45, 59, 0.34);
+  background-image: linear-gradient(135deg, #F0C4D0 0%, #E3A7B7 100%);
+  color: #3E272F;
+  box-shadow: 0 4px 12px -4px rgba(125, 77, 90, 0.25);
   transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-amber:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.03);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px -6px rgba(88, 45, 59, 0.44);
+  box-shadow: 0 8px 18px -6px rgba(125, 77, 90, 0.34);
 }
 .btn-amber:active { transform: translateY(0) scale(0.99); }
 

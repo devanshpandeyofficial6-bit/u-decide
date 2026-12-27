@@ -30,21 +30,21 @@ export function BrandWordmark({ height = 40, className = '', tone = 'auto' }) {
   const { activeTheme, isDark } = useAuth();
   const isSeller = tone === 'amber' ? true : tone === 'teal' ? false : activeTheme === 'seller';
 
-  const wordColor = isDark ? (isSeller ? '#F9EFF1' : '#EDF2EC') : isSeller ? '#3B1E28' : '#161614';
-  const uBodyColor = isDark ? (isSeller ? '#F9EFF1' : '#EDF2EC') : isSeller ? '#3B1E28' : '#1E3F39';
-  const uHeadColor = isDark ? (isSeller ? '#F9EFF1' : '#EDF2EC') : isSeller ? '#3B1E28' : '#1E3F39';
-  const uSmileColor = isSeller ? '#B4CFA8' : '#AD7078';
-  const uHandColor = isSeller ? '#B4CFA8' : '#AD7078';
+  const wordColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#161614';
+  const uBodyColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#1E3F39';
+  const uHeadColor = isDark ? (isSeller ? '#FCF2F4' : '#EDF2EC') : isSeller ? '#442C34' : '#1E3F39';
+  const uSmileColor = isSeller ? '#B4CFA8' : '#E5AFC0';
+  const uHandColor = isSeller ? '#B4CFA8' : '#E5AFC0';
 
-  const eBodyColor = isSeller ? (isDark ? '#D99FA8' : '#AD7078') : isDark ? '#EDF2EC' : '#161614';
-  const eHeadColor = isSeller ? (isDark ? '#F0CFD4' : '#582D3B') : isDark ? '#B4CFA8' : '#1E3F39';
-  const eSmileColor = isDark ? '#1B1015' : '#FAF5F4';
-  const eHandColor = isSeller ? '#B4CFA8' : '#AD7078';
+  const eBodyColor = isSeller ? (isDark ? '#F2C6D1' : '#D693A5') : isDark ? '#EDF2EC' : '#161614';
+  const eHeadColor = isSeller ? (isDark ? '#F9DDE4' : '#E9BAC6') : isDark ? '#B4CFA8' : '#1E3F39';
+  const eSmileColor = isDark ? '#181214' : '#442C34';
+  const eHandColor = isSeller ? '#B4CFA8' : '#E5AFC0';
 
-  const dashColor = isSeller ? '#AD7078' : isDark ? '#B4CFA8' : '#1E3F39';
-  const dotArcColor = isSeller ? (isDark ? '#D99FA8' : '#AD7078') : isDark ? '#B4CFA8' : '#1E3F39';
-  const centerDot = isSeller ? '#B4CFA8' : '#AD7078';
-  const arrowColor = isSeller ? (isDark ? '#B4CFA8' : '#1E3F39') : isDark ? '#D99FA8' : '#AD7078';
+  const dashColor = isSeller ? '#E5AFC0' : isDark ? '#B4CFA8' : '#1E3F39';
+  const dotArcColor = isSeller ? (isDark ? '#F2C6D1' : '#E5AFC0') : isDark ? '#B4CFA8' : '#1E3F39';
+  const centerDot = isSeller ? '#B4CFA8' : '#E5AFC0';
+  const arrowColor = isSeller ? (isDark ? '#B4CFA8' : '#1E3F39') : isDark ? '#F2C6D1' : '#E5AFC0';
 
   const width = Math.round((height * 430) / 228);
 

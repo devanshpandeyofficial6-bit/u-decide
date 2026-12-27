@@ -130,8 +130,8 @@ export default function Frontpage() {
 
   return (
     <div className="relative overflow-x-hidden">
-      {/* ── Announcement Strip (NORA / Velvetique) ─────────────────── */}
-      <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-[#F4F0E8]">
+      {/* ── Announcement Strip ────────────────────────────────────── */}
+      <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--color-announcement-fg)]">
         <span className="hidden sm:inline">Direct buyer &amp; seller bargaining  ·  Zero-gas signed offers  ·  Safe settlement</span>
         <span className="sm:hidden">Direct deals  ·  Zero-gas offers</span>
       </div>
@@ -252,16 +252,16 @@ export default function Frontpage() {
         </div>
       </div>
 
-      {/* ── Full-Width Dark Contrast Category Band (NORA) ────────── */}
-      <section className="bg-[var(--color-band)] text-[var(--color-band-fg)]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-white/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      {/* ── Full-Width Contrast Category Band ─────────────────────── */}
+      <section className="bg-[var(--color-band)] text-[var(--color-band-fg)] transition-colors duration-300">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-current/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {CATEGORY_BAND.map((cat) => (
             <Link
               key={cat.key}
               to={`/browse?category=${cat.key}`}
-              className="group flex items-center gap-5 px-6 py-8 transition-colors hover:bg-white/[0.04]"
+              className="group flex items-center gap-5 px-6 py-8 transition-colors hover:bg-current/[0.04]"
             >
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.05] text-[var(--color-band-fg)]/90 transition group-hover:border-white/30">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[10px] border border-current/15 bg-current/[0.05] transition group-hover:border-current/35">
                 {cat.icon}
               </div>
               <div className="min-w-0">

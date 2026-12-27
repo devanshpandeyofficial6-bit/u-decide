@@ -14,7 +14,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-20 bg-[var(--color-band)] text-[var(--color-band-fg)]">
+    <footer className="mt-20 bg-[var(--color-band)] text-[var(--color-band-fg)] transition-colors duration-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 sm:px-8">
         <div>
           <div className="font-display text-3xl font-medium tracking-wide">U-decide</div>
@@ -45,14 +45,14 @@ export default function Footer() {
         <div>
           <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] opacity-90">Fresh Drops</h4>
           <p className="mb-3 text-xs opacity-70">Occasional notes on curated finds and platform updates.</p>
-          <form onSubmit={onSubscribe} className="flex overflow-hidden rounded-[4px] border border-white/15 bg-white/8">
+          <form onSubmit={onSubscribe} className="flex overflow-hidden rounded-[4px] border border-current/20 bg-current/[0.06]">
             <input
               type="email"
               required
               placeholder="Enter email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-white placeholder-white/45 outline-none"
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-current placeholder-current/50 outline-none"
             />
             <button
               type="submit"
@@ -64,7 +64,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className="border-t border-current/12">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-[11px] opacity-55 sm:flex-row sm:px-8">
           <span>© {new Date().getFullYear()} U-decide. All rights reserved.</span>
           <span className="uppercase tracking-[0.16em]">Direct · Fair · Verified</span>

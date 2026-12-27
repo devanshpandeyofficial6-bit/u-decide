@@ -81,7 +81,7 @@ export function Badge({ tone = 'teal', children, className = '' }) {
     neutral: 'border-[var(--color-border)] bg-[var(--color-card)]/95 text-[var(--color-fg)]/80',
     sale: 'border-[var(--color-sale)]/25 bg-[var(--color-sale)]/10 text-[var(--color-sale)]',
     solidTeal: 'border-transparent bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]',
-    solidAmber: 'border-transparent bg-[var(--color-amber)] text-[#FAF7F2]',
+    solidAmber: 'border-transparent bg-[var(--color-amber)] text-[#3E272F]',
   };
   return (
     <span

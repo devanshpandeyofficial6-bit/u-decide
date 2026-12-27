@@ -49,8 +49,8 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]/94 backdrop-blur-md">
-      {/* Slim editorial announcement strip (NORA / Velvetique) */}
-      <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[#F4F0E8]">
+      {/* Slim editorial announcement strip */}
+      <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--color-announcement-fg)]">
         <span className="hidden sm:inline">Direct bargaining  ·  Zero-gas offers  ·  Atomic checkout on Base Sepolia</span>
         <span className="sm:hidden">Direct deals  ·  Zero-gas offers</span>
       </div>
