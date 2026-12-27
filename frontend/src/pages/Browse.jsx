@@ -154,8 +154,8 @@ export default function Browse() {
 
       {/* Debounced Search & Filter Bar */}
       <div className="glass mb-8 rounded-2xl p-3.5 sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="relative min-w-0 flex-1 lg:min-w-[220px]">
             <svg
               width="16"
               height="16"

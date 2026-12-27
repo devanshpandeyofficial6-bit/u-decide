@@ -120,28 +120,28 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
     }
     if (offset === -1) {
       return {
-        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(52px, 14vw, 155px)), 6px, 0) rotateZ(-8deg) rotateY(14deg) scale(0.9)',
+        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(38px, 12vw, 155px)), 6px, 0) rotateZ(-8deg) rotateY(14deg) scale(0.9)',
         opacity: 0.92,
         zIndex: 20,
       };
     }
     if (offset === 1) {
       return {
-        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(52px, 14vw, 155px)), 6px, 0) rotateZ(8deg) rotateY(-14deg) scale(0.9)',
+        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(38px, 12vw, 155px)), 6px, 0) rotateZ(8deg) rotateY(-14deg) scale(0.9)',
         opacity: 0.92,
         zIndex: 20,
       };
     }
     if (offset === -2) {
       return {
-        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(86px, 24vw, 265px)), 18px, 0) rotateZ(-15deg) rotateY(20deg) scale(0.83)',
+        transform: 'perspective(1200px) translate3d(calc(-50% - clamp(64px, 21vw, 265px)), 16px, 0) rotateZ(-15deg) rotateY(20deg) scale(0.83)',
         opacity: 0.72,
         zIndex: 10,
       };
     }
     if (offset === 2) {
       return {
-        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(86px, 24vw, 265px)), 18px, 0) rotateZ(15deg) rotateY(-20deg) scale(0.83)',
+        transform: 'perspective(1200px) translate3d(calc(-50% + clamp(64px, 21vw, 265px)), 16px, 0) rotateZ(15deg) rotateY(-20deg) scale(0.83)',
         opacity: 0.72,
         zIndex: 10,
       };
@@ -161,7 +161,7 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
       onMouseLeave={() => setHovered(false)}
     >
       {/* 2D Stacking Context with per-card 3D perspective prevents rotated back cards from intersecting the hero card */}
-      <div className="relative isolate mx-auto h-[490px] w-full max-w-[900px] sm:h-[530px]">
+      <div className="relative isolate mx-auto h-[465px] w-full max-w-[900px] sm:h-[530px]">
         {/* Decorative fanned backing cards when fewer than 5 real listings exist (keeps iconic 3D deck look!) */}
         {count < 5 &&
           phantomCards
@@ -177,7 +177,7 @@ export default function FreshFindsDeck3D({ listings = [], loading = false }) {
                 <div
                   key={p.key}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-2 h-[428px] w-[min(78vw,285px)] rounded-[24px] border border-white/18 p-3 shadow-2xl sm:h-[466px] sm:w-[332px]"
+                  className="pointer-events-none absolute left-1/2 top-2 h-[405px] w-[min(74vw,270px)] rounded-[24px] border border-white/18 p-3 shadow-2xl sm:h-[466px] sm:w-[332px]"
                   style={{
                     ...st,
                     background: p.gradient,

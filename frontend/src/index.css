@@ -236,6 +236,10 @@ html[data-theme="dark"] .amber-text {
   background-image: linear-gradient(110deg, #C78A94 0%, #D99FA8 55%, #F0CFD4 100%);
 }
 
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;

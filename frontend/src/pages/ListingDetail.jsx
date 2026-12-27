@@ -27,6 +27,7 @@ export default function ListingDetail() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [negotiatedPrice, setNegotiatedPrice] = useState(null);
+  const [chatFocused, setChatFocused] = useState(false);
   const chatRef = useRef(null);
 
   const isOwner = Boolean(auth && listing && String(auth.id) === String(listing.user_id));
@@ -118,7 +119,7 @@ export default function ListingDetail() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-0 py-0 sm:px-6 sm:py-8 lg:px-8 pb-28 lg:pb-12">
+    <div className="mx-auto max-w-6xl px-0 py-0 sm:px-6 sm:py-8 lg:px-8 pb-24 lg:pb-12">
       <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
         {/* Leafora-inspired Listing Showcase: Edge-to-edge hero + ambient photo blur + overlapping frosted glass sheet */}
         <article className="fade-up relative">
@@ -193,10 +194,10 @@ export default function ListingDetail() {
           </div>
 
           {/* Overlapping Translucent Frosted Detail Sheet (genuine backdrop-filter blur over photo) */}
-          <div className="leafora-frost relative z-10 mx-3 -mt-16 rounded-[24px] p-5 sm:mx-4 sm:-mt-20 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="leafora-frost relative z-10 mx-3 -mt-12 rounded-[22px] p-4 sm:mx-4 sm:-mt-20 sm:rounded-[24px] sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-2.5">
               <div className="min-w-0 flex-1">
-                <h1 className="font-display text-3xl sm:text-4xl font-medium leading-[1.06] text-[var(--color-fg)]">
+                <h1 className="break-words font-display text-2xl sm:text-4xl font-medium leading-[1.08] text-[var(--color-fg)]">
                   {listing.title}
                 </h1>
                 <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
@@ -218,7 +219,7 @@ export default function ListingDetail() {
 
             {/* 4-column Leafora icon spec strip */}
             <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--color-border)]/80 py-4 sm:grid-cols-4">
-              <div className="flex flex-col items-center text-center">
+              <div className="flex min-w-0 flex-col items-center text-center">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-accent)]">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
@@ -310,14 +311,14 @@ export default function ListingDetail() {
                   </span>
                 </div>
               ) : (
-                <div className="mt-5 flex items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <div className="shrink-0">
                     {negotiatedPrice != null && (
                       <div className="font-mono text-[11px] text-[var(--color-muted)]/70 line-through leading-none">
                         {formatPrice(listing.price)}
                       </div>
                     )}
-                    <div className="font-mono text-2xl font-semibold text-[var(--color-fg)]">
+                    <div className="font-mono text-xl sm:text-2xl font-semibold text-[var(--color-fg)]">
                       {formatPrice(negotiatedPrice ?? listing.price)}
                     </div>
                   </div>
@@ -325,7 +326,7 @@ export default function ListingDetail() {
                   <button
                     type="button"
                     onClick={() => navigate(`/checkout-details/listing/${id}`)}
-                    className="btn-grad flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                    className="btn-grad flex min-w-[140px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] sm:px-5 sm:tracking-[0.15em]"
                   >
                     <span>Buy now</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -366,7 +367,20 @@ export default function ListingDetail() {
         </article>
 
         {/* Chat & Bargaining panel */}
-        <div ref={chatRef} className="px-3 sm:px-0">
+        <div
+          ref={chatRef}
+          onFocus={(e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+              setChatFocused(true);
+            }
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setChatFocused(false);
+            }
+          }}
+          className="min-w-0 scroll-mt-24 px-3 sm:px-0"
+        >
           <ChatPanel
             listing={listing}
             isOwner={isOwner}
@@ -377,21 +391,21 @@ export default function ListingDetail() {
         </div>
       </div>
 
-      {/* Sticky mobile quick-buy bar matching Leafora bottom action bar */}
-      {canBuy && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
-          <div>
+      {/* Sticky mobile quick-buy bar matching Leafora bottom action bar (hides while typing in chat) */}
+      {canBuy && !chatFocused && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5 lg:hidden">
+          <div className="min-w-0">
             <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
               {negotiatedPrice != null ? 'Agreed price' : 'Price'}
             </div>
-            <div className="font-mono text-xl font-semibold text-[var(--color-fg)]">
+            <div className="truncate font-mono text-lg sm:text-xl font-semibold text-[var(--color-fg)]">
               {formatPrice(negotiatedPrice ?? listing.price)}
             </div>
           </div>
           <button
             type="button"
             onClick={() => navigate(`/checkout-details/listing/${id}`)}
-            className="btn-grad flex flex-1 max-w-[220px] cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+            className="btn-grad flex flex-1 max-w-[200px] sm:max-w-[220px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] sm:px-5 sm:tracking-[0.15em]"
           >
             <span>Buy now</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -664,14 +678,14 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
 
   return (
     <div className="leafora-frost fade-up flex h-[65dvh] min-h-[380px] max-h-[540px] flex-col overflow-hidden rounded-[24px] lg:h-[560px]">
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-4 py-3.5 sm:px-6 sm:py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-mint)]/55 px-4 py-3 sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <h2 className="font-display text-lg text-[var(--color-fg)]">
+          <h2 className="truncate font-display text-lg text-[var(--color-fg)]">
             {isOwner ? 'Reply to buyer' : 'Message & bargain'}
           </h2>
           <p className="text-[11px] font-medium text-[var(--color-muted)]">Private 1-on-1 negotiation</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <WalletButton size="xs" />
           <Badge tone="teal">Live</Badge>
         </div>
@@ -721,7 +735,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
           ) : (
             <div key={m._id} className="space-y-1">
               <div
-                className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-xs transition-opacity ${
+                className={`max-w-[85%] break-words rounded-2xl px-4 py-2.5 text-sm shadow-xs transition-opacity sm:max-w-[82%] ${
                   m._optimistic ? 'opacity-70' : 'opacity-100'
                 } ${
                   String(m.senderId) === myId

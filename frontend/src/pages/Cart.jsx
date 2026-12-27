@@ -38,7 +38,7 @@ function CartRow({ listing, forWishlist, onMove, onRemove }) {
           {hasDiscount && <Badge tone="amber">Negotiated</Badge>}
         </div>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto sm:justify-end">
         <Button variant="outline" size="sm" onClick={() => onMove(listing, forWishlist)}>
           {forWishlist ? 'Move to cart' : 'Save for later'}
         </Button>

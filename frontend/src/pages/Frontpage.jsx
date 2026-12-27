@@ -131,26 +131,26 @@ export default function Frontpage() {
   return (
     <div className="relative overflow-x-hidden">
       {/* ── Announcement Strip ────────────────────────────────────── */}
-      <div className="bg-[var(--color-announcement)] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.22em] text-[var(--color-announcement-fg)]">
+      <div className="bg-[var(--color-announcement)] px-3 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--color-announcement-fg)] sm:px-4 sm:tracking-[0.22em]">
         <span className="hidden sm:inline">Direct buyer &amp; seller bargaining  ·  Protected offers  ·  Simple checkout</span>
         <span className="sm:hidden">Direct deals  ·  Protected offers</span>
       </div>
 
       {/* ── Minimal Editorial Top Bar ────────────────────────────── */}
       <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/94 backdrop-blur-md">
-        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-4 lg:gap-6">
             <Link to="/" className="flex shrink-0 items-center transition-transform hover:scale-[1.02]">
-              <BrandWordmark height={34} className="!h-7 sm:!h-8" />
+              <BrandWordmark height={34} className="!h-6 min-[400px]:!h-7 sm:!h-8" />
             </Link>
-            <nav className="hidden md:flex items-center gap-6 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--color-muted)]">
-              <Link to="/browse" className="transition hover:text-[var(--color-fg)]">Catalog</Link>
-              <Link to={isLoggedIn ? '/sell' : '/login'} className="transition hover:text-[var(--color-fg)]">Sell</Link>
-              <a href="#how-it-works" className="transition hover:text-[var(--color-fg)]">How it works</a>
+            <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)]">
+              <Link to="/browse" className="whitespace-nowrap transition hover:text-[var(--color-fg)]">Catalog</Link>
+              <Link to={isLoggedIn ? '/sell' : '/login'} className="whitespace-nowrap transition hover:text-[var(--color-fg)]">Sell</Link>
+              <a href="#how-it-works" className="whitespace-nowrap transition hover:text-[var(--color-fg)]">How it works</a>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             {/* Compact Buyer / Seller switcher */}
             <div
               className="inline-flex items-center rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card)] p-0.5"
@@ -160,7 +160,7 @@ export default function Frontpage() {
               <button
                 type="button"
                 onClick={() => setPreviewTheme('buyer')}
-                className={`cursor-pointer rounded-[3px] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-[3px] px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors sm:px-2.5 sm:text-[10px] sm:tracking-[0.14em] ${
                   !isSeller ? 'bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >
@@ -169,7 +169,7 @@ export default function Frontpage() {
               <button
                 type="button"
                 onClick={() => setPreviewTheme('seller')}
-                className={`cursor-pointer rounded-[3px] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-[3px] px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors sm:px-2.5 sm:text-[10px] sm:tracking-[0.14em] ${
                   isSeller ? 'bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]' : 'text-[var(--color-muted)] hover:text-[var(--color-fg)]'
                 }`}
               >
@@ -181,7 +181,7 @@ export default function Frontpage() {
 
             <Link
               to={isLoggedIn ? '/browse' : '/login'}
-              className="hidden sm:inline-flex btn-grad rounded-[4px] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em]"
+              className="hidden sm:inline-flex shrink-0 whitespace-nowrap btn-grad rounded-[4px] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em]"
             >
               {isLoggedIn ? 'Open app' : 'Sign in'}
             </Link>
@@ -190,7 +190,7 @@ export default function Frontpage() {
       </header>
 
       {/* ── Editorial Hero Split ─────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+      <section className="mx-auto max-w-7xl overflow-x-clip px-4 py-9 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
           <div className="editorial-stagger max-w-md" style={{ animationDelay: '0.16s' }}>
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--color-muted)]">
@@ -246,12 +246,14 @@ export default function Frontpage() {
 
       {/* ── Full-Width Contrast Category Band ─────────────────────── */}
       <section className="bg-[var(--color-band)] text-[var(--color-band-fg)] transition-colors duration-300">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-current/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          {CATEGORY_BAND.map((cat) => (
+        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-current/10 sm:grid-cols-2 lg:grid-cols-4 lg:divide-y-0 lg:divide-x">
+          {CATEGORY_BAND.map((cat, idx) => (
             <Link
               key={cat.key}
               to={`/browse?category=${cat.key}`}
-              className="group flex items-center gap-5 px-6 py-8 transition-colors hover:bg-current/[0.04]"
+              className={`group flex items-center gap-4 px-5 py-7 transition-colors hover:bg-current/[0.04] sm:gap-5 sm:px-6 sm:py-8 ${
+                idx >= 2 ? 'sm:border-t sm:border-current/10 lg:border-t-0' : ''
+              } ${idx % 2 === 1 ? 'sm:border-l sm:border-current/10 lg:border-l-0' : ''}`}
             >
               <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[10px] border border-current/15 bg-current/[0.05] transition group-hover:border-current/35">
                 {cat.icon}
