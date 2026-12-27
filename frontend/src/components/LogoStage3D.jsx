@@ -35,7 +35,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
 
   const eBodyColor = isSeller ? (isDark ? '#F2C6D1' : '#D693A5') : isDark ? '#B4CFA8' : '#161614';
   const eHeadColor = isSeller ? (isDark ? '#F9DDE4' : '#E9BAC6') : isDark ? '#B4CFA8' : '#1E3F39';
-  const eSmileColor = isDark ? '#181214' : '#442C34';
+  const eSmileColor = isDark ? '#2B0E17' : '#442C34';
   const eHandColor = isSeller ? '#B4CFA8' : '#E5AFC0';
 
   const dashColor = isSeller ? '#E5AFC0' : isDark ? '#B4CFA8' : '#1E3F39';
@@ -83,7 +83,7 @@ export default function LogoStage3D({ className = '', compact = false }) {
           willChange: 'transform',
           transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease-out, border-color 0.24s ease-out, box-shadow 0.24s ease-out',
           backgroundColor: isDark
-            ? (isSeller ? '#271820' : '#162620')
+            ? (isSeller ? '#2D0F18' : '#162620')
             : (isSeller ? '#FFFFFF' : '#FAF7F2'),
           borderColor: 'var(--color-border)',
         }}

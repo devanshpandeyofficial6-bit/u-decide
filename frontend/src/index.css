@@ -168,36 +168,36 @@ html[data-theme="dark"][data-role="buyer"] {
   --alt-grad-c: #F9DDE4;
 }
 
-/* ── SELLER · DARK (soft warm charcoal + baby-pink pastel) ────────────── */
+/* ── SELLER · DARK (rich velvet maroon + soft baby-pink accents) ──────── */
 html[data-theme="dark"][data-role="seller"] {
-  --color-bg: #181214;
-  --color-card: #231A1D;
-  --color-surface: #2D2126;
-  --color-surface-mint: #33252A;
-  --color-fg: #FCF2F4;
-  --color-muted: #CAAEB6;
-  --color-border: rgba(249, 221, 228, 0.14);
-  --color-announcement: #35232A;
+  --color-bg: #1F0A10;
+  --color-card: #2D0F18;
+  --color-surface: #381420;
+  --color-surface-mint: #421826;
+  --color-fg: #FAF0F2;
+  --color-muted: #CFAEB7;
+  --color-border: rgba(242, 198, 209, 0.16);
+  --color-announcement: #3D1422;
   --color-announcement-fg: #F9DDE4;
-  --color-band: #22171B;
-  --color-band-fg: #FCF2F4;
-  --color-promo-bg: #3D2830;
-  --color-promo-fg: #FCF2F4;
+  --color-band: #16060B;
+  --color-band-fg: #FAF0F2;
+  --color-promo-bg: #4B1B2A;
+  --color-promo-fg: #FAF0F2;
   --color-accent: #F2C6D1;
   --color-accent-hover: #F7D7DF;
   --color-accent-deep: #F9DDE4;
   --color-accent-light: #F9DDE4;
   --color-btn-bg: #F2C6D1;
-  --color-btn-fg: #2A1C20;
+  --color-btn-fg: #2B0E17;
   --color-btn-bg-end: #F9DDE4;
   --color-mint: #F2C6D1;
-  --color-mint-soft: rgba(242, 198, 209, 0.14);
+  --color-mint-soft: rgba(242, 198, 209, 0.16);
   --color-success: #B4CFA8;
   --accent-rgb: 242, 198, 209;
-  --glow-a: rgba(242, 198, 209, 0.13);
-  --glow-b: rgba(168, 108, 125, 0.16);
-  --glow-c: rgba(180, 207, 168, 0.04);
-  --shadow-tint: rgba(0, 0, 0, 0.45);
+  --glow-a: rgba(155, 42, 74, 0.22);
+  --glow-b: rgba(102, 22, 46, 0.30);
+  --glow-c: rgba(242, 198, 209, 0.06);
+  --shadow-tint: rgba(0, 0, 0, 0.55);
   --alt-grad-a: #95B488;
   --alt-grad-b: #B4CFA8;
   --alt-grad-c: #DCE8D4;
