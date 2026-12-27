@@ -1,0 +1,26 @@
+name: Keep Render Services Warm (Daytime Window)
+
+# Keeps all 3 U-decide free Render services warm for 8 hours/day (11:30 AM to 7:20 PM IST)
+# so monthly usage stays around 720 hrs (safely under Render's 750 hr/month free workspace pool).
+# Note: GitHub only runs scheduled workflows from the repository default branch.
+# Use cron-job.org with hours 12-19 (Asia/Kolkata) if your default branch stays on the v3 backup.
+on:
+  schedule:
+    - cron: '*/10 6-13 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health/live on all backend services
+        run: |
+          for url in \
+            "https://udecide-user-service.onrender.com/health/live" \
+            "https://udecide-listing-service.onrender.com/health/live" \
+            "https://udecide-chat-service.onrender.com/health/live"; do
+            echo "Pinging $url"
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 --retry 2 --retry-delay 5 "$url" || echo "ERR")
+            echo "  -> HTTP $code"
+          done
