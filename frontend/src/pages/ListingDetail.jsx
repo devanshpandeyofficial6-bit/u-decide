@@ -28,6 +28,7 @@ export default function ListingDetail() {
   const [loadError, setLoadError] = useState('');
   const [negotiatedPrice, setNegotiatedPrice] = useState(null);
   const [chatFocused, setChatFocused] = useState(false);
+  const [chatInView, setChatInView] = useState(false);
   const chatRef = useRef(null);
 
   const isOwner = Boolean(auth && listing && String(auth.id) === String(listing.user_id));
@@ -61,6 +62,17 @@ export default function ListingDetail() {
       chatRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [search, listing]);
+
+  useEffect(() => {
+    const el = chatRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setChatInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [listing]);
 
   // Optimistic mark as sold (rolls back on error)
   const markSold = async () => {
@@ -420,8 +432,8 @@ export default function ListingDetail() {
         </div>
       </div>
 
-      {/* Sticky mobile quick-buy bar matching Leafora bottom action bar (hides while typing in chat) */}
-      {canBuy && !chatFocused && (
+      {/* Sticky mobile quick-buy bar matching Leafora bottom action bar (hides whenever chat is visible or focused) */}
+      {canBuy && !chatFocused && !chatInView && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-card)]/96 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5 lg:hidden">
           <div className="min-w-0">
             <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
@@ -768,8 +780,8 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
                   m._optimistic ? 'opacity-70' : 'opacity-100'
                 } ${
                   String(m.senderId) === myId
-                    ? 'ml-auto rounded-br-sm bg-[var(--color-accent)] text-white'
-                    : 'mr-auto rounded-bl-sm border border-[var(--color-border)] bg-white text-[var(--color-fg)]'
+                    ? 'ml-auto rounded-br-sm bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]'
+                    : 'mr-auto rounded-bl-sm border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-fg)]'
                 }`}
               >
                 {m.text}
@@ -806,7 +818,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
                       onClick={() => setOfferAmount(String(amt))}
                       className={`cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition ${
                         selected
-                          ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-white'
+                          ? 'border-[var(--color-accent)] bg-[var(--color-btn-bg)] text-[var(--color-btn-fg)]'
                           : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-fg)] hover:border-[var(--color-accent)]'
                       }`}
                     >
@@ -828,7 +840,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
               placeholder="Your offer (₹)"
               value={offerAmount}
               onChange={(e) => setOfferAmount(e.target.value)}
-              className="flex-1 rounded-xl border border-[var(--color-amber)]/35 bg-white px-3 py-2 text-sm text-[var(--color-fg)] outline-none focus:border-[var(--color-amber)]"
+              className="flex-1 rounded-xl border border-[var(--color-amber)]/35 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-fg)] outline-none focus:border-[var(--color-amber)]"
             />
             <Button variant="amber" size="sm" type="submit">Send offer</Button>
           </form>
@@ -849,6 +861,7 @@ function ChatPanel({ listing, isOwner, partnerParam, auth, onOfferAccepted }) {
             variant={offerOpen ? 'amber' : 'outline'}
             size="sm"
             title="Make an offer"
+            className="shrink-0"
             onClick={() => setOfferOpen((v) => !v)}
           >
             Offer
@@ -896,7 +909,7 @@ function OfferBubble({ m, mine, isOwner, askingPrice, onRespond, onCounter, onSi
             <button
               type="button"
               onClick={() => onRespond(m._id, 'accepted', m.senderId, m.amount)}
-              className="cursor-pointer rounded-full bg-[var(--color-accent)] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[var(--color-accent-deep)]"
+              className="cursor-pointer rounded-full bg-[var(--color-btn-bg)] px-3 py-1 text-xs font-semibold text-[var(--color-btn-fg)] transition hover:opacity-90"
             >
               Accept
             </button>
@@ -912,7 +925,7 @@ function OfferBubble({ m, mine, isOwner, askingPrice, onRespond, onCounter, onSi
             <button
               type="button"
               onClick={() => onRespond(m._id, 'rejected', m.senderId, m.amount)}
-              className="cursor-pointer rounded-full border border-[var(--color-sale)]/30 bg-white px-3 py-1 text-xs font-semibold text-[var(--color-sale)] transition hover:bg-[var(--color-sale)]/10"
+              className="cursor-pointer rounded-full border border-[var(--color-sale)]/30 bg-[var(--color-card)] px-3 py-1 text-xs font-semibold text-[var(--color-sale)] transition hover:bg-[var(--color-sale)]/10"
             >
               Decline
             </button>

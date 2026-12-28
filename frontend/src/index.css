@@ -13,86 +13,86 @@
   --radius-control: 8px;
   --radius-btn: 4px;
 
-  /* Base palette tokens — Buyer Light (NORA warm alabaster + obsidian + deep forest-teal) */
-  --color-bg: #F4F0E8;
-  --color-card: #FAF7F2;
+  /* Base palette tokens — Buyer Light (soft botanical sage pastel, matching Seller Light) */
+  --color-bg: #F6FAF5;
+  --color-card: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-mint: #EAE4D9;
-  --color-fg: #161614;
-  --color-muted: #706659;
-  --color-border: #DDD5C7;
-  --color-announcement: #786C5D;
-  --color-announcement-fg: #F4F0E8;
-  --color-band: #141311;
-  --color-band-fg: #F4F0E8;
+  --color-surface-mint: #EAF1E8;
+  --color-fg: #24382E;
+  --color-muted: #64796C;
+  --color-border: #D5E2D4;
+  --color-announcement: #CEE0CC;
+  --color-announcement-fg: #21362B;
+  --color-band: #DCE8DA;
+  --color-band-fg: #21362B;
 
   /* Primary active accent */
-  --color-accent: #1E3F39;
-  --color-accent-hover: #142D29;
-  --color-accent-deep: #141311;
-  --color-accent-light: #3D6B61;
-  --color-btn-bg: #161614;
-  --color-btn-fg: #F4F0E8;
-  --color-btn-bg-end: #2B2823;
+  --color-accent: #5A8767;
+  --color-accent-hover: #477153;
+  --color-accent-deep: #24382E;
+  --color-accent-light: #8DB598;
+  --color-btn-bg: #C5DCC2;
+  --color-btn-fg: #20352A;
+  --color-btn-bg-end: #B1CFAF;
 
   /* Secondary highlight */
-  --color-mint: #B9CCC0;
-  --color-mint-soft: #E5EAE4;
+  --color-mint: #C8DAC6;
+  --color-mint-soft: #EAF1E8;
 
   /* Fixed semantic companion tokens — soft subtle baby-pink pastel */
-  --color-teal: #1E3F39;
-  --color-teal-soft: #E3EAE6;
+  --color-teal: #5A8767;
+  --color-teal-soft: #EAF1E8;
   --color-amber: #E2A8B6;
   --color-amber-bright: #EFC2CD;
   --color-amber-soft: #FCEEF1;
   --color-amber-deep: #7D4D5A;
-  --color-promo-bg: #1E3F39;
-  --color-promo-fg: #F4F0E8;
+  --color-promo-bg: #DAE8D8;
+  --color-promo-fg: #21362B;
 
   --color-sale: #B04A44;
-  --color-success: #1E3F39;
+  --color-success: #3E6B4D;
 
   /* Glow & ambient RGB helpers */
-  --accent-rgb: 30, 63, 57;
-  --glow-a: rgba(185, 204, 192, 0.22);
-  --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(242, 198, 209, 0.12);
-  --shadow-tint: rgba(20, 19, 17, 0.09);
+  --accent-rgb: 90, 135, 103;
+  --glow-a: rgba(197, 220, 194, 0.36);
+  --glow-b: rgba(141, 181, 152, 0.16);
+  --glow-c: rgba(242, 198, 209, 0.14);
+  --shadow-tint: rgba(36, 56, 46, 0.08);
   --alt-grad-a: #9B5E6F;
   --alt-grad-b: #D48FA1;
   --alt-grad-c: #F0C2CE;
 }
 
-/* ── BUYER · LIGHT (NORA warm alabaster + obsidian + deep forest-teal) ── */
+/* ── BUYER · LIGHT (soft botanical sage pastel, matching Seller Light) ── */
 html[data-role="buyer"] {
-  --color-bg: #F4F0E8;
-  --color-card: #FAF7F2;
+  --color-bg: #F6FAF5;
+  --color-card: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-mint: #EAE4D9;
-  --color-fg: #161614;
-  --color-muted: #706659;
-  --color-border: #DDD5C7;
-  --color-announcement: #786C5D;
-  --color-announcement-fg: #F4F0E8;
-  --color-band: #141311;
-  --color-band-fg: #F4F0E8;
-  --color-promo-bg: #1E3F39;
-  --color-promo-fg: #F4F0E8;
-  --color-accent: #1E3F39;
-  --color-accent-hover: #142D29;
-  --color-accent-deep: #141311;
-  --color-accent-light: #3D6B61;
-  --color-btn-bg: #161614;
-  --color-btn-fg: #F4F0E8;
-  --color-btn-bg-end: #2C2924;
-  --color-mint: #B9CCC0;
-  --color-mint-soft: #E5EAE4;
-  --color-success: #1E3F39;
-  --accent-rgb: 30, 63, 57;
-  --glow-a: rgba(185, 204, 192, 0.24);
-  --glow-b: rgba(120, 108, 93, 0.10);
-  --glow-c: rgba(242, 198, 209, 0.12);
-  --shadow-tint: rgba(20, 19, 17, 0.09);
+  --color-surface-mint: #EAF1E8;
+  --color-fg: #24382E;
+  --color-muted: #64796C;
+  --color-border: #D5E2D4;
+  --color-announcement: #CEE0CC;
+  --color-announcement-fg: #21362B;
+  --color-band: #DCE8DA;
+  --color-band-fg: #21362B;
+  --color-promo-bg: #DAE8D8;
+  --color-promo-fg: #21362B;
+  --color-accent: #5A8767;
+  --color-accent-hover: #477153;
+  --color-accent-deep: #24382E;
+  --color-accent-light: #8DB598;
+  --color-btn-bg: #C5DCC2;
+  --color-btn-fg: #20352A;
+  --color-btn-bg-end: #B1CFAF;
+  --color-mint: #C8DAC6;
+  --color-mint-soft: #EAF1E8;
+  --color-success: #3E6B4D;
+  --accent-rgb: 90, 135, 103;
+  --glow-a: rgba(197, 220, 194, 0.36);
+  --glow-b: rgba(141, 181, 152, 0.16);
+  --glow-c: rgba(242, 198, 209, 0.14);
+  --shadow-tint: rgba(36, 56, 46, 0.08);
   --alt-grad-a: #9B5E6F;
   --alt-grad-b: #D48FA1;
   --alt-grad-c: #F0C2CE;
@@ -427,7 +427,7 @@ html[data-theme="dark"] body::after {
   transition: filter 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.24s ease;
 }
 .btn-grad:hover {
-  filter: brightness(1.08);
+  filter: brightness(0.96);
   transform: translateY(-1px);
   box-shadow: 0 8px 20px -6px var(--shadow-tint);
 }
